@@ -1591,6 +1591,7 @@
   "run": {
     "a5_changes": {
       "available": true,
+      "compared_run": "8215450ee",
       "reference": "13d9f3ff",
       "reference_path": "docs/epic-e/matched-comparison-results.csv",
       "reference_rows_missing": 0,
@@ -2752,85 +2753,85 @@
       "HH/H1": [
         [
           "oa_cat:Public Service|Social",
-          1.141
+          1.0787
         ],
         [
           "oa_cat:Retail|Tech",
-          0.8848
+          0.9092
         ],
         [
           "oa_cat:Retail|Print",
-          -0.7991
+          -0.7627
         ],
         [
           "oa_cat:Public Service|Health",
-          -0.7331
+          -0.7361
         ],
         [
           "oa_cat:Services|Travel",
-          0.6484
+          0.5502
         ],
         [
           "oa_cat:Tourism|Accommodation",
-          -0.5606
+          -0.5339
         ],
         [
           "oa_cat:Gastronomy|Cafe",
-          -0.5585
+          -0.5319
         ],
         [
-          "oa_cat:Retail|Other Goods",
-          -0.4869
+          "oa_cat:Retail|Toys and Gifts",
+          -0.4475
+        ],
+        [
+          "oa_cat:Entertainment|Bar",
+          -0.4383
         ],
         [
           "oa_cat:Retail|Workshop",
-          0.4256
-        ],
-        [
-          "oa_cat:Public Service|Bank",
-          0.4239
+          0.4329
         ]
       ],
       "HH/H2": [
         [
           "oa_cat:Services|Massage",
-          0.3804
+          0.4121
         ],
         [
           "oa_cat:Public Space|Recycling",
-          0.3735
+          0.3585
         ],
         [
           "oa_cat:Public Space|Bench",
-          0.3561
-        ],
-        [
-          "oa_cat:Services|Hairdresser",
-          -0.3325
+          0.3363
         ],
         [
           "oa_cat:Entertainment|Nightlife",
-          0.3178
+          0.3142
         ],
         [
           "oa_cat:Retail|Hardware",
-          -0.2995
+          -0.3068
+        ],
+        [
+          "oa_cat:Services|Hairdresser",
+          -0.3049
         ],
         [
           "oa_cat:Retail|Tech",
-          -0.2993
-        ],
-        [
-          "oa_cat:Retail|Medical",
-          -0.2844
+          -0.3032
         ],
         [
           "oa_cat:Public Service|Social",
-          -0.2719
+          -0.2743
         ],
         [
-          "oa_cat:Sports and Recreation|Recreation",
-          -0.2549
+          "oa_cat:Retail|Medical",
+          -0.2654
+        ],
+        [
+          "oa_cat:Entertainment|Leisure",
+          -0.2398
         ]
       ]
     },
@@ -2884,6 +2885,5057 @@
         "rho_with_K": 0.839641
       }
     ],
+    "dc374_changes": {
+      "available": true,
+      "n_estimate_changed": 211,
+      "n_flags_changed": 3,
+      "n_primary_verdict_changed": 0,
+      "n_verdict_changed": 2,
+      "reference": "8215450ee",
+      "reference_path": "docs/epic-e/matched-comparison-results.csv",
+      "reference_rows_missing": 0,
+      "reference_sha256": "404fb322cd46785a11d9537e71471ac654ac36a3d0fe72479e90cd83dd79fcb4",
+      "rows": [
+        {
+          "ci_high": [
+            "0.844152",
+            "0.821246"
+          ],
+          "ci_low": [
+            "0.646094",
+            "0.615693"
+          ],
+          "city": "HH",
+          "cluster_unit": "spatial_block_k24",
+          "estimate": [
+            "0.754286",
+            "0.730204"
+          ],
+          "family": "T8",
+          "hypothesis": "H1",
+          "role": "primary",
+          "row": "category OA 2025 (44 common fixed features, flagged cells imputed in-fold) => K_2025 > 0; "
+        },
+        {
+          "ci_high": [
+            "-0.190106",
+            "-0.191125"
+          ],
+          "city": "HH",
+          "cluster_unit": "spatial_block_k24",
+          "estimate": [
+            "-0.485552",
+            "-0.486510"
+          ],
+          "family": "T8",
+          "hypothesis": "H1a",
+          "role": "primary",
+          "row": "Spearman(OA category Cafe 2025, K_2025), min-base flag dropped"
+        },
+        {
+          "ci_high": [
+            "0.574903",
+            "0.573512"
+          ],
+          "ci_low": [
+            "0.429739",
+            "0.426877"
+          ],
+          "city": "HH",
+          "cluster_unit": "spatial_block_k24",
+          "estimate": [
+            "0.508481",
+            "0.509025"
+          ],
+          "family": "T8",
+          "hypothesis": "H2",
+          "p_bh": [
+            "0.835418",
+            "0.826413"
+          ],
+          "p_boot": [
+            "0.835418",
+            "0.826413"
+          ],
+          "role": "primary",
+          "row": "category OA at window start (42 common fixed features) => dK_W > 0, W1-W3 pooled; GroupKFo"
+        },
+        {
+          "ci_high": [
+            "0.221804",
+            "0.218629"
+          ],
+          "ci_low": [
+            "-0.115959",
+            "-0.117772"
+          ],
+          "city": "HH",
+          "cluster_unit": "spatial_block_k24",
+          "estimate": [
+            "0.047596",
+            "0.043589"
+          ],
+          "family": "T8",
+          "flags": {
+            "added": [
+              "maup_flip"
+            ],
+            "removed": []
+          },
+          "hypothesis": "H3a",
+          "p_bh": [
+            "0.81374",
+            "0.826413"
+          ],
+          "p_boot": [
+            "0.610305",
+            "0.647324"
+          ],
+          "role": "primary",
+          "row": "partial Spearman(g(c)_P, dK_F | dK_P, K_pivot), pivots 2021 and 2023 pooled"
+        },
+        {
+          "ci_high": [
+            "0.100059",
+            "0.104575"
+          ],
+          "ci_low": [
+            "-0.236121",
+            "-0.233754"
+          ],
+          "city": "HH",
+          "cluster_unit": "spatial_block_k24",
+          "estimate": [
+            "-0.070705",
+            "-0.067426"
+          ],
+          "family": "T8",
+          "hypothesis": "H3b",
+          "p_bh": [
+            "0.702751",
+            "0.745973"
+          ],
+          "p_boot": [
+            "0.43922",
+            "0.466233"
+          ],
+          "role": "primary",
+          "row": "partial Spearman(dK_P, g(c)_F | g(c)_P, K_start(P)), pivots 2021 and 2023 pooled"
+        },
+        {
+          "ci_high": [
+            "0.144491",
+            "0.143715"
+          ],
+          "ci_low": [
+            "-0.089519",
+            "-0.095091"
+          ],
+          "city": "HH",
+          "cluster_unit": "spatial_block_k24",
+          "estimate": [
+            "0.020383",
+            "0.018019"
+          ],
+          "family": "T8",
+          "hypothesis": "H3c",
+          "p_bh": [
+            "0.818695",
+            "0.826413"
+          ],
+          "p_boot": [
+            "0.716358",
+            "0.748374"
+          ],
+          "role": "primary",
+          "row": "Spearman(g(c)_W, dK_W), same window, W1-W3 pooled"
+        },
+        {
+          "ci_high": [
+            "0.235249",
+            "0.238570"
+          ],
+          "ci_low": [
+            "-0.200816",
+            "-0.198279"
+          ],
+          "city": "HH",
+          "cluster_unit": "spatial_block_k24",
+          "estimate": [
+            "0.013637",
+            "0.015531"
+          ],
+          "family": "N",
+          "hypothesis": "N1",
+          "p_bh": [
+            "0.975488",
+            "0.956478"
+          ],
+          "p_boot": [
+            "0.975488",
+            "0.956478"
+          ],
+          "role": "primary",
+          "row": "H3a restricted to units with K_pivot above the city's median at the pivot (partial Spearma"
+        },
+        {
+          "ci_high": [
+            "0.309808",
+            "0.307230"
+          ],
+          "ci_low": [
+            "-0.051115",
+            "-0.055095"
+          ],
+          "city": "HH",
+          "cluster_unit": "spatial_block_k24",
+          "estimate": [
+            "0.130482",
+            "0.129051"
+          ],
+          "family": "N",
+          "hypothesis": "N2",
+          "p_bh": [
+            "0.332166",
+            "0.334167"
+          ],
+          "p_boot": [
+            "0.166083",
+            "0.167084"
+          ],
+          "role": "primary",
+          "row": "partial Spearman(Delta r_P, dK_F | dK_P, K_pivot), r = ln((Cafe + 0.5) / (Fast Food + 0.5)"
+        },
+        {
+          "ci_high": [
+            "0.114081",
+            "0.114486"
+          ],
+          "ci_low": [
+            "-0.213538",
+            "-0.211734"
+          ],
+          "city": "HH",
+          "cluster_unit": "spatial_block_k24",
+          "estimate": [
+            "-0.054602",
+            "-0.051575"
+          ],
+          "family": "none",
+          "hypothesis": "N3",
+          "p_boot": [
+            "0.483242",
+            "0.504252"
+          ],
+          "role": "exploratory",
+          "row": "partial Spearman(Wg(c)_P, dK_F | g(c)_P, dK_P, K_pivot); W = row-standardised queen contig"
+        },
+        {
+          "ci_high": [
+            "0.160324",
+            "0.190341"
+          ],
+          "ci_low": [
+            "-0.098578",
+            "-0.075792"
+          ],
+          "city": "BER-HH",
+          "cluster_unit": "spatial_block_k24",
+          "estimate": [
+            "0.030051",
+            "0.054133"
+          ],
+          "family": "X8",
+          "flags": {
+            "added": [
+              "core2_flip"
+            ],
+            "removed": []
+          },
+          "hypothesis": "H1",
+          "p_bh": [
+            "0.903452",
+            "0.621111"
+          ],
+          "p_boot": [
+            "0.629315",
+            "0.388194"
+          ],
+          "role": "interaction",
+          "row": "Delta = theta_BER - theta_HH (oof_auc_logit; category OA 2025 (44 common fixed features, f"
+        },
+        {
+          "ci_high": [
+            "0.528500",
+            "0.528519"
+          ],
+          "city": "BER-HH",
+          "cluster_unit": "spatial_block_k24",
+          "estimate": [
+            "0.236375",
+            "0.237333"
+          ],
+          "family": "X8",
+          "hypothesis": "H1a",
+          "p_boot": [
+            "0.197099",
+            "0.193097"
+          ],
+          "role": "interaction",
+          "row": "Delta = theta_BER - theta_HH (spearman; Spearman(OA category Cafe 2025, K_2025), min-base "
+        },
+        {
+          "ci_high": [
+            "0.175167",
+            "0.174152"
+          ],
+          "ci_low": [
+            "-0.018152",
+            "-0.020173"
+          ],
+          "city": "BER-HH",
+          "cluster_unit": "spatial_block_k24",
+          "estimate": [
+            "0.073896",
+            "0.073352"
+          ],
+          "family": "X8",
+          "hypothesis": "H2",
+          "role": "interaction",
+          "row": "Delta = theta_BER - theta_HH (oof_auc_logit; category OA at window start (42 common fixed "
+        },
+        {
+          "ci_high": [
+            "0.189455",
+            "0.192385"
+          ],
+          "ci_low": [
+            "-0.229676",
+            "-0.229550"
+          ],
+          "city": "BER-HH",
+          "cluster_unit": "spatial_block_k24",
+          "estimate": [
+            "-0.011460",
+            "-0.007453"
+          ],
+          "family": "X8",
+          "flags": {
+            "added": [
+              "maup_flip"
+            ],
+            "removed": []
+          },
+          "hypothesis": "H3a",
+          "p_bh": [
+            "0.903452",
+            "0.935468"
+          ],
+          "p_boot": [
+            "0.903452",
+            "0.935468"
+          ],
+          "role": "interaction",
+          "row": "Delta = theta_BER - theta_HH (partial_spearman; partial Spearman(g(c)_P, dK_F | dK_P, K_pi"
+        },
+        {
+          "ci_high": [
+            "0.241427",
+            "0.241802"
+          ],
+          "ci_low": [
+            "-0.181274",
+            "-0.184310"
+          ],
+          "city": "BER-HH",
+          "cluster_unit": "spatial_block_k24",
+          "estimate": [
+            "0.034274",
+            "0.030994"
+          ],
+          "family": "X8",
+          "hypothesis": "H3b",
+          "p_bh": [
+            "0.903452",
+            "0.935468"
+          ],
+          "p_boot": [
+            "0.787394",
+            "0.808404"
+          ],
+          "role": "interaction",
+          "row": "Delta = theta_BER - theta_HH (partial_spearman; partial Spearman(dK_P, g(c)_F | g(c)_P, K_"
+        },
+        {
+          "ci_high": [
+            "0.153103",
+            "0.155983"
+          ],
+          "ci_low": [
+            "-0.147322",
+            "-0.147685"
+          ],
+          "city": "BER-HH",
+          "cluster_unit": "spatial_block_k24",
+          "estimate": [
+            "0.005623",
+            "0.007987"
+          ],
+          "family": "X8",
+          "hypothesis": "H3c",
+          "p_bh": [
+            "0.903452",
+            "0.935468"
+          ],
+          "p_boot": [
+            "0.888444",
+            "0.870435"
+          ],
+          "role": "interaction",
+          "row": "Delta = theta_BER - theta_HH (spearman; Spearman(g(c)_W, dK_W), same window, W1-W3 pooled)"
+        },
+        {
+          "ci_high": [
+            "0.603674",
+            "0.613238"
+          ],
+          "ci_low": [
+            "0.436636",
+            "0.447349"
+          ],
+          "city": "HH",
+          "cluster_unit": "spatial_block_k24",
+          "estimate": [
+            "0.521224",
+            "0.531020"
+          ],
+          "family": "none",
+          "hypothesis": "H1",
+          "p_boot": [
+            "0.644322",
+            "0.505253"
+          ],
+          "role": "secondary",
+          "row": "domain-level OA 2025 (common domains) => K_2025 > 0"
+        },
+        {
+          "ci_high": [
+            "0.791072",
+            "0.782131"
+          ],
+          "ci_low": [
+            "0.636352",
+            "0.613302"
+          ],
+          "city": "HH",
+          "cluster_unit": "spatial_block_k24",
+          "estimate": [
+            "0.722653",
+            "0.709184"
+          ],
+          "family": "none",
+          "hypothesis": "H1",
+          "role": "secondary",
+          "row": "commercial-only category OA (4 commercial domains, common list) => K_2025 > 0"
+        },
+        {
+          "ci_high": [
+            "0.857998",
+            "0.846893"
+          ],
+          "ci_low": [
+            "0.650735",
+            "0.639238"
+          ],
+          "city": "HH",
+          "cluster_unit": "spatial_block_k24",
+          "estimate": [
+            "0.760408",
+            "0.749796"
+          ],
+          "family": "none",
+          "hypothesis": "H1",
+          "role": "sensitivity",
+          "row": "category OA + one base indicator per domain (A1.1 (i))"
+        },
+        {
+          "ci_high": [
+            "0.064356",
+            "0.063052"
+          ],
+          "city": "HH",
+          "cluster_unit": "spatial_block_k24",
+          "estimate": [
+            "-0.145551",
+            "-0.145539"
+          ],
+          "family": "none",
+          "hypothesis": "H1a",
+          "role": "sensitivity",
+          "row": "Spearman(Gastronomy|Cafe POIs per 1,000 residents (31.12.2024, all children), K_2025), ful"
+        },
+        {
+          "ci_high": [
+            "0.374312",
+            "0.376554"
+          ],
+          "ci_low": [
+            "0.012444",
+            "0.013969"
+          ],
+          "city": "HH",
+          "cluster_unit": "spatial_block_k24",
+          "estimate": [
+            "0.207118",
+            "0.207739"
+          ],
+          "family": "none",
+          "hypothesis": "H1b",
+          "p_boot": [
+            "0.0390195",
+            "0.038019"
+          ],
+          "role": "sensitivity",
+          "row": "Spearman(Gastronomy|Fast Food POIs per 1,000 residents (31.12.2024, all children), K_2025)"
+        },
+        {
+          "ci_high": [
+            "0.327105",
+            "0.326188"
+          ],
+          "ci_low": [
+            "-0.116599",
+            "-0.113268"
+          ],
+          "city": "HH",
+          "cluster_unit": "spatial_block_k24",
+          "estimate": [
+            "0.116423",
+            "0.117068"
+          ],
+          "family": "none",
+          "hypothesis": "H1c",
+          "p_boot": [
+            "0.322161",
+            "0.32016"
+          ],
+          "role": "sensitivity",
+          "row": "Spearman(Sports and Recreation POIs per 1,000 residents (31.12.2024, all children), K_2025"
+        },
+        {
+          "ci_high": [
+            "0.536930",
+            "0.541989"
+          ],
+          "ci_low": [
+            "0.425964",
+            "0.427310"
+          ],
+          "city": "HH",
+          "cluster_unit": "spatial_block_k24",
+          "estimate": [
+            "0.477506",
+            "0.479773"
+          ],
+          "family": "none",
+          "hypothesis": "H2",
+          "p_boot": [
+            "0.509255",
+            "0.565283"
+          ],
+          "role": "secondary",
+          "row": "domain-level OA at window start (common domains) => dK_W > 0"
+        },
+        {
+          "ci_high": [
+            "0.586250",
+            "0.588434"
+          ],
+          "ci_low": [
+            "0.456529",
+            "0.454860"
+          ],
+          "city": "HH",
+          "cluster_unit": "spatial_block_k24",
+          "estimate": [
+            "0.527891",
+            "0.529252"
+          ],
+          "family": "none",
+          "hypothesis": "H2",
+          "p_boot": [
+            "0.417209",
+            "0.395198"
+          ],
+          "role": "sensitivity",
+          "row": "category OA + one base indicator per domain (A1.1 (i))"
+        },
+        {
+          "ci_high": [
+            "0.025888",
+            "0.029867"
+          ],
+          "ci_low": [
+            "-0.149973",
+            "-0.153907"
+          ],
+          "city": "HH",
+          "cluster_unit": "spatial_block_k24",
+          "estimate": [
+            "-0.050658",
+            "-0.048980"
+          ],
+          "family": "none",
+          "hypothesis": "H2",
+          "p_boot": [
+            "0.213107",
+            "0.245123"
+          ],
+          "role": "secondary",
+          "row": "H2 incremental: delta AUC of (K at window start + category OA) over K at window start alon"
+        },
+        {
+          "ci_high": [
+            "0.015970",
+            "0.016943"
+          ],
+          "ci_low": [
+            "-0.175749",
+            "-0.176492"
+          ],
+          "city": "HH",
+          "cluster_unit": "spatial_block_k24",
+          "estimate": [
+            "-0.078278",
+            "-0.078567"
+          ],
+          "family": "none",
+          "hypothesis": "H2",
+          "p_boot": [
+            "0.105053",
+            "0.103052"
+          ],
+          "role": "exploratory",
+          "row": "directional continuity: Spearman(OA basket of the 4 commercial domains at window start, dK"
+        },
+        {
+          "ci_high": [
+            "0.627407",
+            "0.636201"
+          ],
+          "ci_low": [
+            "0.460799",
+            "0.461439"
+          ],
+          "city": "HH",
+          "cluster_unit": "spatial_block_k24",
+          "estimate": [
+            "0.547054",
+            "0.551964"
+          ],
+          "family": "none",
+          "hypothesis": "H2",
+          "p_boot": [
+            "0.283142",
+            "0.263132"
+          ],
+          "role": "sensitivity",
+          "row": "H2 window 2019-2021 only"
+        },
+        {
+          "ci_high": [
+            "0.616115",
+            "0.615045"
+          ],
+          "ci_low": [
+            "0.329931",
+            "0.326001"
+          ],
+          "city": "HH",
+          "cluster_unit": "spatial_block_k24",
+          "estimate": [
+            "0.471405",
+            "0.470997"
+          ],
+          "family": "none",
+          "hypothesis": "H2",
+          "p_boot": [
+            "0.648324",
+            "0.647324"
+          ],
+          "role": "sensitivity",
+          "row": "H2 window 2021-2023 only"
+        },
+        {
+          "ci_high": [
+            "0.626414",
+            "0.626445"
+          ],
+          "ci_low": [
+            "0.406498",
+            "0.410946"
+          ],
+          "city": "HH",
+          "cluster_unit": "spatial_block_k24",
+          "estimate": [
+            "0.518412",
+            "0.520458"
+          ],
+          "family": "none",
+          "hypothesis": "H2",
+          "p_boot": [
+            "0.727364",
+            "0.694347"
+          ],
+          "role": "sensitivity",
+          "row": "H2 window 2023-2025 only"
+        },
+        {
+          "ci_high": [
+            "0.225775",
+            "0.219954"
+          ],
+          "ci_low": [
+            "-0.115455",
+            "-0.116279"
+          ],
+          "city": "HH",
+          "cluster_unit": "spatial_block_k24",
+          "estimate": [
+            "0.049751",
+            "0.045940"
+          ],
+          "family": "none",
+          "hypothesis": "H3a",
+          "p_boot": [
+            "0.590295",
+            "0.623312"
+          ],
+          "role": "sensitivity",
+          "row": "H3a with the alternative level control (window_start)"
+        },
+        {
+          "ci_high": [
+            "0.289815",
+            "0.270877"
+          ],
+          "ci_low": [
+            "-0.200219",
+            "-0.204377"
+          ],
+          "city": "HH",
+          "cluster_unit": "spatial_block_k24",
+          "estimate": [
+            "0.025158",
+            "0.015365"
+          ],
+          "family": "none",
+          "hypothesis": "H3a",
+          "p_boot": [
+            "0.847424",
+            "0.914457"
+          ],
+          "role": "sensitivity",
+          "row": "H3a at pivot 2021 only"
+        },
+        {
+          "ci_high": [
+            "0.218459",
+            "0.220305"
+          ],
+          "ci_low": [
+            "-0.123925",
+            "-0.122836"
+          ],
+          "city": "HH",
+          "cluster_unit": "spatial_block_k24",
+          "estimate": [
+            "0.054272",
+            "0.049288"
+          ],
+          "family": "none",
+          "hypothesis": "H3a",
+          "p_boot": [
+            "0.622311",
+            "0.641321"
+          ],
+          "role": "sensitivity",
+          "row": "H3a at pivot 2023 only"
+        },
+        {
+          "ci_high": [
+            "0.278678",
+            "0.277226"
+          ],
+          "ci_low": [
+            "-0.257814",
+            "-0.235555"
+          ],
+          "city": "HH",
+          "cluster_unit": "spatial_block_k24",
+          "estimate": [
+            "0.029115",
+            "0.033922"
+          ],
+          "family": "none",
+          "hypothesis": "H3a",
+          "p_boot": [
+            "0.896448",
+            "0.833417"
+          ],
+          "role": "sensitivity",
+          "row": "pivot difference: rho(pivot 2023) - rho(pivot 2021) (P354 §3.4)"
+        },
+        {
+          "ci_high": [
+            "0.066170",
+            "0.069541"
+          ],
+          "ci_low": [
+            "-0.213583",
+            "-0.214692"
+          ],
+          "city": "HH",
+          "cluster_unit": "spatial_block_k24",
+          "estimate": [
+            "-0.082271",
+            "-0.082303"
+          ],
+          "family": "none",
+          "hypothesis": "H3a",
+          "p_boot": [
+            "0.289145",
+            "0.29915"
+          ],
+          "role": "secondary",
+          "row": "H3a with total-share growth of all POIs (continuity with E1/E5)"
+        },
+        {
+          "ci_high": [
+            "0.153247",
+            "0.150217"
+          ],
+          "ci_low": [
+            "-0.035408",
+            "-0.039241"
+          ],
+          "city": "HH",
+          "cluster_unit": "spatial_block_k24",
+          "estimate": [
+            "0.062381",
+            "0.058248"
+          ],
+          "family": "none",
+          "hypothesis": "H3a",
+          "p_boot": [
+            "0.235118",
+            "0.258129"
+          ],
+          "role": "secondary",
+          "row": "H3a with OA-basket change (mean OA of the 4 commercial domains)"
+        },
+        {
+          "ci_high": [
+            "0.181472",
+            "0.176777"
+          ],
+          "ci_low": [
+            "-0.138577",
+            "-0.136445"
+          ],
+          "city": "HH",
+          "cluster_unit": "spatial_block_k24",
+          "estimate": [
+            "0.020901",
+            "0.019862"
+          ],
+          "family": "none",
+          "hypothesis": "H3a",
+          "p_boot": [
+            "0.805403",
+            "0.808404"
+          ],
+          "role": "exploratory",
+          "row": "H3a with café-growth cross-lag, g(café C5 share) (P354 R4)"
+        },
+        {
+          "ci_high": [
+            "0.120867",
+            "0.124243"
+          ],
+          "ci_low": [
+            "-0.224004",
+            "-0.221113"
+          ],
+          "city": "HH",
+          "cluster_unit": "spatial_block_k24",
+          "estimate": [
+            "-0.052483",
+            "-0.049551"
+          ],
+          "family": "none",
+          "hypothesis": "H3b",
+          "p_boot": [
+            "0.592296",
+            "0.622311"
+          ],
+          "role": "sensitivity",
+          "row": "H3b with the alternative level control (pivot)"
+        },
+        {
+          "ci_high": [
+            "0.198957",
+            "0.215064"
+          ],
+          "ci_low": [
+            "-0.184851",
+            "-0.182931"
+          ],
+          "city": "HH",
+          "cluster_unit": "spatial_block_k24",
+          "estimate": [
+            "0.006693",
+            "0.012118"
+          ],
+          "family": "none",
+          "hypothesis": "H3b",
+          "p_boot": [
+            "0.878439",
+            "0.84042"
+          ],
+          "role": "sensitivity",
+          "row": "H3b at pivot 2021 only"
+        },
+        {
+          "ci_high": [
+            "0.000136",
+            "-0.001072"
+          ],
+          "ci_low": [
+            "-0.469844",
+            "-0.468738"
+          ],
+          "city": "HH",
+          "cluster_unit": "spatial_block_k24",
+          "estimate": [
+            "-0.238704",
+            "-0.237917"
+          ],
+          "family": "none",
+          "hypothesis": "H3b",
+          "p_boot": [
+            "0.052026",
+            "0.0490245"
+          ],
+          "role": "sensitivity",
+          "row": "H3b at pivot 2023 only",
+          "verdict": [
+            "NOT SIGNIFICANT",
+            "SUPPORTED"
+          ]
+        },
+        {
+          "ci_high": [
+            "0.026639",
+            "0.016111"
+          ],
+          "ci_low": [
+            "-0.532032",
+            "-0.545572"
+          ],
+          "city": "HH",
+          "cluster_unit": "spatial_block_k24",
+          "estimate": [
+            "-0.245398",
+            "-0.250035"
+          ],
+          "family": "none",
+          "hypothesis": "H3b",
+          "p_boot": [
+            "0.078039",
+            "0.066033"
+          ],
+          "role": "sensitivity",
+          "row": "pivot difference: rho(pivot 2023) - rho(pivot 2021) (P354 §3.4)"
+        },
+        {
+          "ci_high": [
+            "0.110262",
+            "0.090561"
+          ],
+          "ci_low": [
+            "-0.220672",
+            "-0.222913"
+          ],
+          "city": "HH",
+          "cluster_unit": "spatial_block_k24",
+          "estimate": [
+            "-0.059347",
+            "-0.069971"
+          ],
+          "family": "none",
+          "hypothesis": "H3b",
+          "p_boot": [
+            "0.51926",
+            "0.406203"
+          ],
+          "role": "secondary",
+          "row": "H3b with total-share growth of all POIs (continuity with E1/E5)"
+        },
+        {
+          "ci_high": [
+            "0.156618",
+            "0.167111"
+          ],
+          "ci_low": [
+            "-0.220291",
+            "-0.188582"
+          ],
+          "city": "HH",
+          "cluster_unit": "spatial_block_k24",
+          "estimate": [
+            "-0.034163",
+            "-0.018074"
+          ],
+          "family": "none",
+          "hypothesis": "H3b",
+          "p_boot": [
+            "0.737369",
+            "0.854427"
+          ],
+          "role": "secondary",
+          "row": "H3b with OA-basket change (mean OA of the 4 commercial domains)"
+        },
+        {
+          "ci_high": [
+            "0.095824",
+            "0.077393"
+          ],
+          "ci_low": [
+            "-0.171660",
+            "-0.194864"
+          ],
+          "city": "HH",
+          "cluster_unit": "spatial_block_k24",
+          "estimate": [
+            "-0.039581",
+            "-0.060026"
+          ],
+          "family": "none",
+          "hypothesis": "H3b",
+          "p_boot": [
+            "0.596298",
+            "0.424212"
+          ],
+          "role": "exploratory",
+          "row": "H3b with café-growth cross-lag, g(café C5 share) (P354 R4)"
+        },
+        {
+          "ci_high": [
+            "0.015312",
+            "0.014785"
+          ],
+          "ci_low": [
+            "-0.196025",
+            "-0.198401"
+          ],
+          "city": "HH",
+          "cluster_unit": "spatial_block_k24",
+          "estimate": [
+            "-0.093595",
+            "-0.094251"
+          ],
+          "family": "none",
+          "hypothesis": "H3c",
+          "p_boot": [
+            "0.086043",
+            "0.0870435"
+          ],
+          "role": "secondary",
+          "row": "H3c with total-share growth"
+        },
+        {
+          "ci_high": [
+            "0.171844",
+            "0.162004"
+          ],
+          "ci_low": [
+            "0.002825",
+            "-0.000283"
+          ],
+          "city": "HH",
+          "cluster_unit": "spatial_block_k24",
+          "estimate": [
+            "0.087940",
+            "0.082233"
+          ],
+          "family": "none",
+          "hypothesis": "H3c",
+          "p_boot": [
+            "0.044022",
+            "0.052026"
+          ],
+          "role": "secondary",
+          "row": "H3c with OA-basket change",
+          "verdict": [
+            "CONTRADICTED",
+            "NOT SIGNIFICANT"
+          ]
+        },
+        {
+          "ci_high": [
+            "0.421760",
+            "0.415782"
+          ],
+          "ci_low": [
+            "-0.086586",
+            "-0.096801"
+          ],
+          "city": "HH",
+          "cluster_unit": "spatial_block_k24",
+          "estimate": [
+            "0.165252",
+            "0.154584"
+          ],
+          "family": "none",
+          "hypothesis": "H3c",
+          "p_boot": [
+            "0.197099",
+            "0.227114"
+          ],
+          "role": "sensitivity",
+          "row": "H3c window 2019-2021 only"
+        },
+        {
+          "ci_high": [
+            "0.038425",
+            "0.056743"
+          ],
+          "ci_low": [
+            "-0.256015",
+            "-0.237575"
+          ],
+          "city": "HH",
+          "cluster_unit": "spatial_block_k24",
+          "estimate": [
+            "-0.104780",
+            "-0.088750"
+          ],
+          "family": "none",
+          "hypothesis": "H3c",
+          "p_boot": [
+            "0.141071",
+            "0.230115"
+          ],
+          "role": "sensitivity",
+          "row": "H3c window 2021-2023 only"
+        },
+        {
+          "ci_high": [
+            "0.295020",
+            "0.294340"
+          ],
+          "ci_low": [
+            "-0.192086",
+            "-0.189688"
+          ],
+          "city": "HH",
+          "cluster_unit": "spatial_block_k24",
+          "estimate": [
+            "0.053094",
+            "0.054065"
+          ],
+          "family": "none",
+          "hypothesis": "H3c",
+          "p_boot": [
+            "0.643322",
+            "0.632316"
+          ],
+          "role": "sensitivity",
+          "row": "H3c window 2023-2025 only"
+        },
+        {
+          "ci_high": [
+            "0.143989",
+            "0.147260"
+          ],
+          "ci_low": [
+            "-0.355221",
+            "-0.355578"
+          ],
+          "city": "HH",
+          "cluster_unit": "spatial_block_k24",
+          "estimate": [
+            "-0.083214",
+            "-0.079023"
+          ],
+          "family": "none",
+          "hypothesis": "N1",
+          "p_boot": [
+            "0.433217",
+            "0.451226"
+          ],
+          "role": "exploratory",
+          "row": "stratum difference rho(K_pivot above median) - rho(below), H3a form"
+        },
+        {
+          "ci_high": [
+            "0.283260",
+            "0.282632"
+          ],
+          "ci_low": [
+            "-0.041478",
+            "-0.041761"
+          ],
+          "city": "HH",
+          "cluster_unit": "spatial_block_k24",
+          "estimate": [
+            "0.109903",
+            "0.109061"
+          ],
+          "family": "none",
+          "hypothesis": "N2",
+          "p_boot": [
+            "0.157079",
+            "0.15908"
+          ],
+          "role": "secondary",
+          "row": "N2 component: partial Spearman(g(café share within Gastronomy)_P, dK_F | dK_P, K_pivot) (D"
+        },
+        {
+          "ci_high": [
+            "0.087151",
+            "0.085686"
+          ],
+          "ci_low": [
+            "-0.233114",
+            "-0.230162"
+          ],
+          "city": "HH",
+          "cluster_unit": "spatial_block_k24",
+          "estimate": [
+            "-0.086012",
+            "-0.084635"
+          ],
+          "family": "none",
+          "hypothesis": "N2",
+          "p_boot": [
+            "0.348174",
+            "0.353177"
+          ],
+          "role": "secondary",
+          "row": "N2 component: partial Spearman(g(fast-food share within Gastronomy)_P, dK_F | dK_P, K_pivo"
+        },
+        {
+          "ci_high": [
+            "0.255244",
+            "0.251878"
+          ],
+          "ci_low": [
+            "-0.104650",
+            "-0.107393"
+          ],
+          "city": "HH",
+          "cluster_unit": "spatial_block_k24",
+          "estimate": [
+            "0.067890",
+            "0.064947"
+          ],
+          "family": "none",
+          "hypothesis": "H3a",
+          "p_boot": [
+            "0.456228",
+            "0.472236"
+          ],
+          "role": "sensitivity",
+          "row": "H3a primary without the 10 units in the top decile of OSM total-POI growth 2019-2025"
+        },
+        {
+          "ci_high": [
+            "0.126198",
+            "0.128767"
+          ],
+          "ci_low": [
+            "-0.187100",
+            "-0.191476"
+          ],
+          "city": "HH",
+          "cluster_unit": "spatial_block_k24",
+          "estimate": [
+            "-0.030899",
+            "-0.031295"
+          ],
+          "family": "none",
+          "hypothesis": "H3b",
+          "p_boot": [
+            "0.738369",
+            "0.742371"
+          ],
+          "role": "sensitivity",
+          "row": "H3b primary without the 10 units in the top decile of OSM total-POI growth 2019-2025"
+        },
+        {
+          "ci_high": [
+            "0.129383",
+            "0.130032"
+          ],
+          "ci_low": [
+            "-0.119332",
+            "-0.125169"
+          ],
+          "city": "HH",
+          "cluster_unit": "spatial_block_k24",
+          "estimate": [
+            "0.005708",
+            "0.002232"
+          ],
+          "family": "none",
+          "hypothesis": "H3c",
+          "p_boot": [
+            "0.932466",
+            "0.970485"
+          ],
+          "role": "sensitivity",
+          "row": "H3c primary without the 10 units in the top decile of OSM total-POI growth 2019-2025"
+        },
+        {
+          "ci_high": [
+            "0.240640",
+            "0.237883"
+          ],
+          "ci_low": [
+            "-0.129261",
+            "-0.132888"
+          ],
+          "city": "HH",
+          "cluster_unit": "spatial_block_k24",
+          "estimate": [
+            "0.051307",
+            "0.048693"
+          ],
+          "family": "none",
+          "hypothesis": "H3a",
+          "p_boot": [
+            "0.593297",
+            "0.626313"
+          ],
+          "role": "sensitivity",
+          "row": "H3a primary without the 10 units in the top decile of population growth 31.12.2018-31.12.2"
+        },
+        {
+          "ci_high": [
+            "0.120556",
+            "0.123288"
+          ],
+          "ci_low": [
+            "-0.243495",
+            "-0.244911"
+          ],
+          "city": "HH",
+          "cluster_unit": "spatial_block_k24",
+          "estimate": [
+            "-0.061286",
+            "-0.061079"
+          ],
+          "family": "none",
+          "hypothesis": "H3b",
+          "p_boot": [
+            "0.505253",
+            "0.509255"
+          ],
+          "role": "sensitivity",
+          "row": "H3b primary without the 10 units in the top decile of population growth 31.12.2018-31.12.2"
+        },
+        {
+          "ci_high": [
+            "0.140198",
+            "0.138417"
+          ],
+          "ci_low": [
+            "-0.106520",
+            "-0.110747"
+          ],
+          "city": "HH",
+          "cluster_unit": "spatial_block_k24",
+          "estimate": [
+            "0.008710",
+            "0.005770"
+          ],
+          "family": "none",
+          "hypothesis": "H3c",
+          "p_boot": [
+            "0.887444",
+            "0.924462"
+          ],
+          "role": "sensitivity",
+          "row": "H3c primary without the 10 units in the top decile of population growth 31.12.2018-31.12.2"
+        },
+        {
+          "ci_high": [
+            "0.086643",
+            "0.088470"
+          ],
+          "ci_low": [
+            "-0.373131",
+            "-0.370474"
+          ],
+          "city": "BER-HH",
+          "cluster_unit": "spatial_block_k24",
+          "estimate": [
+            "-0.140484",
+            "-0.139053"
+          ],
+          "family": "none",
+          "hypothesis": "N2",
+          "p_boot": [
+            "0.207104",
+            "0.213107"
+          ],
+          "role": "exploratory",
+          "row": "Delta = theta_BER - theta_HH (partial_spearman; partial Spearman(Delta r_P, dK_F | dK_P, K"
+        },
+        {
+          "ci_high": [
+            "0.240180",
+            "0.237775"
+          ],
+          "ci_low": [
+            "-0.162225",
+            "-0.163376"
+          ],
+          "city": "BER-HH",
+          "cluster_unit": "spatial_block_k24",
+          "estimate": [
+            "0.036000",
+            "0.032973"
+          ],
+          "family": "none",
+          "hypothesis": "N3",
+          "p_boot": [
+            "0.72036",
+            "0.742371"
+          ],
+          "role": "exploratory",
+          "row": "Delta = theta_BER - theta_HH (partial_spearman; partial Spearman(Wg(c)_P, dK_F | g(c)_P, d"
+        },
+        {
+          "ci_high": [
+            "0.005511",
+            "0.002143"
+          ],
+          "ci_low": [
+            "-0.264068",
+            "-0.269831"
+          ],
+          "city": "BER-HH",
+          "cluster_unit": "spatial_block_k24",
+          "estimate": [
+            "-0.124414",
+            "-0.129324"
+          ],
+          "family": "none",
+          "hypothesis": "H2",
+          "p_boot": [
+            "0.066033",
+            "0.0590295"
+          ],
+          "role": "exploratory",
+          "row": "Delta = theta_BER - theta_HH (oof_auc_logit; H2 window 2019-2021 only); independent block "
+        },
+        {
+          "ci_high": [
+            "0.439503",
+            "0.440944"
+          ],
+          "ci_low": [
+            "0.110852",
+            "0.109448"
+          ],
+          "city": "BER-HH",
+          "cluster_unit": "spatial_block_k24",
+          "estimate": [
+            "0.271256",
+            "0.271665"
+          ],
+          "family": "none",
+          "hypothesis": "H2",
+          "p_boot": [
+            "0.002001",
+            "0.004002"
+          ],
+          "role": "exploratory",
+          "row": "Delta = theta_BER - theta_HH (oof_auc_logit; H2 window 2021-2023 only); independent block "
+        },
+        {
+          "ci_high": [
+            "0.158484",
+            "0.158538"
+          ],
+          "ci_low": [
+            "-0.120856",
+            "-0.120546"
+          ],
+          "city": "BER-HH",
+          "cluster_unit": "spatial_block_k24",
+          "estimate": [
+            "0.017819",
+            "0.015774"
+          ],
+          "family": "none",
+          "hypothesis": "H2",
+          "p_boot": [
+            "0.81941",
+            "0.838419"
+          ],
+          "role": "exploratory",
+          "row": "Delta = theta_BER - theta_HH (oof_auc_logit; H2 window 2023-2025 only); independent block "
+        },
+        {
+          "ci_high": [
+            "0.172745",
+            "0.179289"
+          ],
+          "ci_low": [
+            "-0.375947",
+            "-0.372953"
+          ],
+          "city": "BER-HH",
+          "cluster_unit": "spatial_block_k24",
+          "estimate": [
+            "-0.105443",
+            "-0.094775"
+          ],
+          "family": "none",
+          "hypothesis": "H3c",
+          "p_boot": [
+            "0.449225",
+            "0.50025"
+          ],
+          "role": "exploratory",
+          "row": "Delta = theta_BER - theta_HH (spearman; H3c window 2019-2021 only); independent block boot"
+        },
+        {
+          "ci_high": [
+            "0.361648",
+            "0.345555"
+          ],
+          "ci_low": [
+            "-0.115751",
+            "-0.130096"
+          ],
+          "city": "BER-HH",
+          "cluster_unit": "spatial_block_k24",
+          "estimate": [
+            "0.106988",
+            "0.090958"
+          ],
+          "family": "none",
+          "hypothesis": "H3c",
+          "p_boot": [
+            "0.34017",
+            "0.41921"
+          ],
+          "role": "exploratory",
+          "row": "Delta = theta_BER - theta_HH (spearman; H3c window 2021-2023 only); independent block boot"
+        },
+        {
+          "ci_high": [
+            "0.291539",
+            "0.288463"
+          ],
+          "ci_low": [
+            "-0.351307",
+            "-0.350657"
+          ],
+          "city": "BER-HH",
+          "cluster_unit": "spatial_block_k24",
+          "estimate": [
+            "-0.023568",
+            "-0.024540"
+          ],
+          "family": "none",
+          "hypothesis": "H3c",
+          "p_boot": [
+            "0.858429",
+            "0.855428"
+          ],
+          "role": "exploratory",
+          "row": "Delta = theta_BER - theta_HH (spearman; H3c window 2023-2025 only); independent block boot"
+        },
+        {
+          "ci_high": [
+            "0.849678",
+            "0.825987"
+          ],
+          "ci_low": [
+            "0.627539",
+            "0.592232"
+          ],
+          "city": "HH",
+          "cluster_unit": "spatial_block_k16",
+          "estimate": [
+            "0.754286",
+            "0.730204"
+          ],
+          "family": "none",
+          "hypothesis": "H1",
+          "p_boot": [
+            "0.0005",
+            "0.0010005"
+          ],
+          "role": "sensitivity",
+          "row": "[k16] category OA 2025 (44 common fixed features, flagged cells imputed in-fold) => K_2025"
+        },
+        {
+          "ci_high": [
+            "-0.162947",
+            "-0.167272"
+          ],
+          "ci_low": [
+            "-0.695364",
+            "-0.697929"
+          ],
+          "city": "HH",
+          "cluster_unit": "spatial_block_k16",
+          "estimate": [
+            "-0.485552",
+            "-0.486510"
+          ],
+          "family": "none",
+          "hypothesis": "H1a",
+          "role": "sensitivity",
+          "row": "[k16] Spearman(OA category Cafe 2025, K_2025), min-base flag dropped"
+        },
+        {
+          "ci_high": [
+            "0.586117",
+            "0.588102"
+          ],
+          "ci_low": [
+            "0.425633",
+            "0.424019"
+          ],
+          "city": "HH",
+          "cluster_unit": "spatial_block_k16",
+          "estimate": [
+            "0.508481",
+            "0.509025"
+          ],
+          "family": "none",
+          "hypothesis": "H2",
+          "p_boot": [
+            "0.850425",
+            "0.83942"
+          ],
+          "role": "sensitivity",
+          "row": "[k16] category OA at window start (42 common fixed features) => dK_W > 0, W1-W3 pooled; Gr"
+        },
+        {
+          "ci_high": [
+            "0.225688",
+            "0.223671"
+          ],
+          "ci_low": [
+            "-0.112590",
+            "-0.118693"
+          ],
+          "city": "HH",
+          "cluster_unit": "spatial_block_k16",
+          "estimate": [
+            "0.047596",
+            "0.043589"
+          ],
+          "family": "none",
+          "hypothesis": "H3a",
+          "p_boot": [
+            "0.57929",
+            "0.622311"
+          ],
+          "role": "sensitivity",
+          "row": "[k16] partial Spearman(g(c)_P, dK_F | dK_P, K_pivot), pivots 2021 and 2023 pooled"
+        },
+        {
+          "ci_high": [
+            "0.109376",
+            "0.111216"
+          ],
+          "ci_low": [
+            "-0.246916",
+            "-0.245409"
+          ],
+          "city": "HH",
+          "cluster_unit": "spatial_block_k16",
+          "estimate": [
+            "-0.070705",
+            "-0.067426"
+          ],
+          "family": "none",
+          "hypothesis": "H3b",
+          "p_boot": [
+            "0.477239",
+            "0.507254"
+          ],
+          "role": "sensitivity",
+          "row": "[k16] partial Spearman(dK_P, g(c)_F | g(c)_P, K_start(P)), pivots 2021 and 2023 pooled"
+        },
+        {
+          "ci_high": [
+            "0.139238",
+            "0.141789"
+          ],
+          "ci_low": [
+            "-0.088121",
+            "-0.093035"
+          ],
+          "city": "HH",
+          "cluster_unit": "spatial_block_k16",
+          "estimate": [
+            "0.020383",
+            "0.018019"
+          ],
+          "family": "none",
+          "hypothesis": "H3c",
+          "p_boot": [
+            "0.757379",
+            "0.796398"
+          ],
+          "role": "sensitivity",
+          "row": "[k16] Spearman(g(c)_W, dK_W), same window, W1-W3 pooled"
+        },
+        {
+          "ci_high": [
+            "0.266865",
+            "0.271348"
+          ],
+          "ci_low": [
+            "-0.263537",
+            "-0.258786"
+          ],
+          "city": "HH",
+          "cluster_unit": "spatial_block_k16",
+          "estimate": [
+            "0.013637",
+            "0.015531"
+          ],
+          "family": "none",
+          "hypothesis": "N1",
+          "p_boot": [
+            "0.942471",
+            "0.929465"
+          ],
+          "role": "sensitivity",
+          "row": "[k16] H3a restricted to units with K_pivot above the city's median at the pivot (partial S"
+        },
+        {
+          "ci_high": [
+            "0.245145",
+            "0.241040"
+          ],
+          "ci_low": [
+            "0.017146",
+            "0.017474"
+          ],
+          "city": "HH",
+          "cluster_unit": "spatial_block_k16",
+          "estimate": [
+            "0.130482",
+            "0.129051"
+          ],
+          "family": "none",
+          "hypothesis": "N2",
+          "role": "sensitivity",
+          "row": "[k16] partial Spearman(Delta r_P, dK_F | dK_P, K_pivot), r = ln((Cafe + 0.5) / (Fast Food "
+        },
+        {
+          "ci_high": [
+            "0.194018",
+            "0.219616"
+          ],
+          "ci_low": [
+            "-0.103598",
+            "-0.079075"
+          ],
+          "city": "BER-HH",
+          "cluster_unit": "spatial_block_k16",
+          "estimate": [
+            "0.030051",
+            "0.054133"
+          ],
+          "family": "none",
+          "hypothesis": "H1",
+          "p_boot": [
+            "0.62031",
+            "0.3992"
+          ],
+          "role": "sensitivity",
+          "row": "[k16] Delta = theta_BER - theta_HH (oof_auc_logit; category OA 2025 (44 common fixed featu"
+        },
+        {
+          "ci_high": [
+            "0.510836",
+            "0.513915"
+          ],
+          "ci_low": [
+            "-0.135247",
+            "-0.134593"
+          ],
+          "city": "BER-HH",
+          "cluster_unit": "spatial_block_k16",
+          "estimate": [
+            "0.236375",
+            "0.237333"
+          ],
+          "family": "none",
+          "hypothesis": "H1a",
+          "p_boot": [
+            "0.221111",
+            "0.214107"
+          ],
+          "role": "sensitivity",
+          "row": "[k16] Delta = theta_BER - theta_HH (spearman; Spearman(OA category Cafe 2025, K_2025), min"
+        },
+        {
+          "ci_high": [
+            "0.173285",
+            "0.175633"
+          ],
+          "ci_low": [
+            "-0.020694",
+            "-0.022629"
+          ],
+          "city": "BER-HH",
+          "cluster_unit": "spatial_block_k16",
+          "estimate": [
+            "0.073896",
+            "0.073352"
+          ],
+          "family": "none",
+          "hypothesis": "H2",
+          "p_boot": [
+            "0.113057",
+            "0.11906"
+          ],
+          "role": "sensitivity",
+          "row": "[k16] Delta = theta_BER - theta_HH (oof_auc_logit; category OA at window start (42 common "
+        },
+        {
+          "ci_high": [
+            "0.195393",
+            "0.199863"
+          ],
+          "ci_low": [
+            "-0.246855",
+            "-0.245424"
+          ],
+          "city": "BER-HH",
+          "cluster_unit": "spatial_block_k16",
+          "estimate": [
+            "-0.011460",
+            "-0.007453"
+          ],
+          "family": "none",
+          "hypothesis": "H3a",
+          "p_boot": [
+            "0.906453",
+            "0.933467"
+          ],
+          "role": "sensitivity",
+          "row": "[k16] Delta = theta_BER - theta_HH (partial_spearman; partial Spearman(g(c)_P, dK_F | dK_P"
+        },
+        {
+          "ci_high": [
+            "0.247252",
+            "0.244814"
+          ],
+          "ci_low": [
+            "-0.196150",
+            "-0.197842"
+          ],
+          "city": "BER-HH",
+          "cluster_unit": "spatial_block_k16",
+          "estimate": [
+            "0.034274",
+            "0.030994"
+          ],
+          "family": "none",
+          "hypothesis": "H3b",
+          "p_boot": [
+            "0.838419",
+            "0.866433"
+          ],
+          "role": "sensitivity",
+          "row": "[k16] Delta = theta_BER - theta_HH (partial_spearman; partial Spearman(dK_P, g(c)_F | g(c)"
+        },
+        {
+          "ci_high": [
+            "0.156336",
+            "0.160023"
+          ],
+          "ci_low": [
+            "-0.131710",
+            "-0.131074"
+          ],
+          "city": "BER-HH",
+          "cluster_unit": "spatial_block_k16",
+          "estimate": [
+            "0.005623",
+            "0.007987"
+          ],
+          "family": "none",
+          "hypothesis": "H3c",
+          "p_boot": [
+            "0.953477",
+            "0.928464"
+          ],
+          "role": "sensitivity",
+          "row": "[k16] Delta = theta_BER - theta_HH (spearman; Spearman(g(c)_W, dK_W), same window, W1-W3 p"
+        },
+        {
+          "ci_high": [
+            "0.839624",
+            "0.817683"
+          ],
+          "ci_low": [
+            "0.663592",
+            "0.636255"
+          ],
+          "city": "HH",
+          "cluster_unit": "spatial_block_k36",
+          "estimate": [
+            "0.754286",
+            "0.730204"
+          ],
+          "family": "none",
+          "hypothesis": "H1",
+          "role": "sensitivity",
+          "row": "[k36] category OA 2025 (44 common fixed features, flagged cells imputed in-fold) => K_2025"
+        },
+        {
+          "ci_high": [
+            "-0.199882",
+            "-0.202112"
+          ],
+          "ci_low": [
+            "-0.673095",
+            "-0.675331"
+          ],
+          "city": "HH",
+          "cluster_unit": "spatial_block_k36",
+          "estimate": [
+            "-0.485552",
+            "-0.486510"
+          ],
+          "family": "none",
+          "hypothesis": "H1a",
+          "role": "sensitivity",
+          "row": "[k36] Spearman(OA category Cafe 2025, K_2025), min-base flag dropped"
+        },
+        {
+          "ci_high": [
+            "0.577162",
+            "0.577972"
+          ],
+          "ci_low": [
+            "0.429162",
+            "0.429780"
+          ],
+          "city": "HH",
+          "cluster_unit": "spatial_block_k36",
+          "estimate": [
+            "0.508481",
+            "0.509025"
+          ],
+          "family": "none",
+          "hypothesis": "H2",
+          "p_boot": [
+            "0.842421",
+            "0.835418"
+          ],
+          "role": "sensitivity",
+          "row": "[k36] category OA at window start (42 common fixed features) => dK_W > 0, W1-W3 pooled; Gr"
+        },
+        {
+          "ci_high": [
+            "0.210868",
+            "0.207276"
+          ],
+          "ci_low": [
+            "-0.112148",
+            "-0.114269"
+          ],
+          "city": "HH",
+          "cluster_unit": "spatial_block_k36",
+          "estimate": [
+            "0.047596",
+            "0.043589"
+          ],
+          "family": "none",
+          "hypothesis": "H3a",
+          "p_boot": [
+            "0.562281",
+            "0.607304"
+          ],
+          "role": "sensitivity",
+          "row": "[k36] partial Spearman(g(c)_P, dK_F | dK_P, K_pivot), pivots 2021 and 2023 pooled"
+        },
+        {
+          "ci_high": [
+            "0.074233",
+            "0.075995"
+          ],
+          "ci_low": [
+            "-0.214084",
+            "-0.210562"
+          ],
+          "city": "HH",
+          "cluster_unit": "spatial_block_k36",
+          "estimate": [
+            "-0.070705",
+            "-0.067426"
+          ],
+          "family": "none",
+          "hypothesis": "H3b",
+          "p_boot": [
+            "0.309155",
+            "0.327164"
+          ],
+          "role": "sensitivity",
+          "row": "[k36] partial Spearman(dK_P, g(c)_F | g(c)_P, K_start(P)), pivots 2021 and 2023 pooled"
+        },
+        {
+          "ci_high": [
+            "0.129523",
+            "0.127203"
+          ],
+          "ci_low": [
+            "-0.083791",
+            "-0.085807"
+          ],
+          "city": "HH",
+          "cluster_unit": "spatial_block_k36",
+          "estimate": [
+            "0.020383",
+            "0.018019"
+          ],
+          "family": "none",
+          "hypothesis": "H3c",
+          "p_boot": [
+            "0.705353",
+            "0.747374"
+          ],
+          "role": "sensitivity",
+          "row": "[k36] Spearman(g(c)_W, dK_W), same window, W1-W3 pooled"
+        },
+        {
+          "ci_high": [
+            "0.251416",
+            "0.254037"
+          ],
+          "ci_low": [
+            "-0.238549",
+            "-0.235771"
+          ],
+          "city": "HH",
+          "cluster_unit": "spatial_block_k36",
+          "estimate": [
+            "0.013637",
+            "0.015531"
+          ],
+          "family": "none",
+          "hypothesis": "N1",
+          "p_boot": [
+            "0.924462",
+            "0.903452"
+          ],
+          "role": "sensitivity",
+          "row": "[k36] H3a restricted to units with K_pivot above the city's median at the pivot (partial S"
+        },
+        {
+          "ci_high": [
+            "0.295333",
+            "0.294399"
+          ],
+          "ci_low": [
+            "-0.020065",
+            "-0.020572"
+          ],
+          "city": "HH",
+          "cluster_unit": "spatial_block_k36",
+          "estimate": [
+            "0.130482",
+            "0.129051"
+          ],
+          "family": "none",
+          "hypothesis": "N2",
+          "p_boot": [
+            "0.0930465",
+            "0.094047"
+          ],
+          "role": "sensitivity",
+          "row": "[k36] partial Spearman(Delta r_P, dK_F | dK_P, K_pivot), r = ln((Cafe + 0.5) / (Fast Food "
+        },
+        {
+          "ci_high": [
+            "0.150871",
+            "0.178546"
+          ],
+          "ci_low": [
+            "-0.089029",
+            "-0.065882"
+          ],
+          "city": "BER-HH",
+          "cluster_unit": "spatial_block_k36",
+          "estimate": [
+            "0.030051",
+            "0.054133"
+          ],
+          "family": "none",
+          "hypothesis": "H1",
+          "p_boot": [
+            "0.631316",
+            "0.36018"
+          ],
+          "role": "sensitivity",
+          "row": "[k36] Delta = theta_BER - theta_HH (oof_auc_logit; category OA 2025 (44 common fixed featu"
+        },
+        {
+          "ci_high": [
+            "0.578956",
+            "0.579890"
+          ],
+          "ci_low": [
+            "-0.165457",
+            "-0.162199"
+          ],
+          "city": "BER-HH",
+          "cluster_unit": "spatial_block_k36",
+          "estimate": [
+            "0.236375",
+            "0.237333"
+          ],
+          "family": "none",
+          "hypothesis": "H1a",
+          "p_boot": [
+            "0.272136",
+            "0.269135"
+          ],
+          "role": "sensitivity",
+          "row": "[k36] Delta = theta_BER - theta_HH (spearman; Spearman(OA category Cafe 2025, K_2025), min"
+        },
+        {
+          "ci_high": [
+            "0.170242",
+            "0.169580"
+          ],
+          "ci_low": [
+            "-0.012322",
+            "-0.015175"
+          ],
+          "city": "BER-HH",
+          "cluster_unit": "spatial_block_k36",
+          "estimate": [
+            "0.073896",
+            "0.073352"
+          ],
+          "family": "none",
+          "hypothesis": "H2",
+          "p_boot": [
+            "0.106053",
+            "0.109055"
+          ],
+          "role": "sensitivity",
+          "row": "[k36] Delta = theta_BER - theta_HH (oof_auc_logit; category OA at window start (42 common "
+        },
+        {
+          "ci_high": [
+            "0.172876",
+            "0.177531"
+          ],
+          "ci_low": [
+            "-0.207085",
+            "-0.203728"
+          ],
+          "city": "BER-HH",
+          "cluster_unit": "spatial_block_k36",
+          "estimate": [
+            "-0.011460",
+            "-0.007453"
+          ],
+          "family": "none",
+          "hypothesis": "H3a",
+          "p_boot": [
+            "0.907454",
+            "0.935468"
+          ],
+          "role": "sensitivity",
+          "row": "[k36] Delta = theta_BER - theta_HH (partial_spearman; partial Spearman(g(c)_P, dK_F | dK_P"
+        },
+        {
+          "ci_high": [
+            "0.231138",
+            "0.224562"
+          ],
+          "ci_low": [
+            "-0.170799",
+            "-0.173589"
+          ],
+          "city": "BER-HH",
+          "cluster_unit": "spatial_block_k36",
+          "estimate": [
+            "0.034274",
+            "0.030994"
+          ],
+          "family": "none",
+          "hypothesis": "H3b",
+          "p_boot": [
+            "0.74037",
+            "0.766383"
+          ],
+          "role": "sensitivity",
+          "row": "[k36] Delta = theta_BER - theta_HH (partial_spearman; partial Spearman(dK_P, g(c)_F | g(c)"
+        },
+        {
+          "ci_high": [
+            "0.141204",
+            "0.144188"
+          ],
+          "ci_low": [
+            "-0.133144",
+            "-0.126622"
+          ],
+          "city": "BER-HH",
+          "cluster_unit": "spatial_block_k36",
+          "estimate": [
+            "0.005623",
+            "0.007987"
+          ],
+          "family": "none",
+          "hypothesis": "H3c",
+          "p_boot": [
+            "0.954477",
+            "0.924462"
+          ],
+          "role": "sensitivity",
+          "row": "[k36] Delta = theta_BER - theta_HH (spearman; Spearman(g(c)_W, dK_W), same window, W1-W3 p"
+        },
+        {
+          "ci_high": [
+            "0.844447",
+            "0.824174"
+          ],
+          "ci_low": [
+            "0.651206",
+            "0.629050"
+          ],
+          "city": "HH",
+          "cluster_unit": "iid",
+          "estimate": [
+            "0.754286",
+            "0.730204"
+          ],
+          "family": "none",
+          "hypothesis": "H1",
+          "role": "sensitivity",
+          "row": "[iid] category OA 2025 (44 common fixed features, flagged cells imputed in-fold) => K_2025"
+        },
+        {
+          "ci_high": [
+            "-0.250619",
+            "-0.252208"
+          ],
+          "ci_low": [
+            "-0.674192",
+            "-0.674256"
+          ],
+          "city": "HH",
+          "cluster_unit": "iid",
+          "estimate": [
+            "-0.485552",
+            "-0.486510"
+          ],
+          "family": "none",
+          "hypothesis": "H1a",
+          "role": "sensitivity",
+          "row": "[iid] Spearman(OA category Cafe 2025, K_2025), min-base flag dropped"
+        },
+        {
+          "ci_high": [
+            "0.579327",
+            "0.578141"
+          ],
+          "ci_low": [
+            "0.433237",
+            "0.432842"
+          ],
+          "city": "HH",
+          "cluster_unit": "iid",
+          "estimate": [
+            "0.508481",
+            "0.509025"
+          ],
+          "family": "none",
+          "hypothesis": "H2",
+          "p_boot": [
+            "0.855428",
+            "0.844422"
+          ],
+          "role": "sensitivity",
+          "row": "[iid] category OA at window start (42 common fixed features) => dK_W > 0, W1-W3 pooled; Gr"
+        },
+        {
+          "ci_high": [
+            "0.175265",
+            "0.173122"
+          ],
+          "ci_low": [
+            "-0.087578",
+            "-0.090776"
+          ],
+          "city": "HH",
+          "cluster_unit": "iid",
+          "estimate": [
+            "0.047596",
+            "0.043589"
+          ],
+          "family": "none",
+          "hypothesis": "H3a",
+          "p_boot": [
+            "0.483242",
+            "0.530265"
+          ],
+          "role": "sensitivity",
+          "row": "[iid] partial Spearman(g(c)_P, dK_F | dK_P, K_pivot), pivots 2021 and 2023 pooled"
+        },
+        {
+          "ci_high": [
+            "0.094915",
+            "0.097618"
+          ],
+          "ci_low": [
+            "-0.209775",
+            "-0.207453"
+          ],
+          "city": "HH",
+          "cluster_unit": "iid",
+          "estimate": [
+            "-0.070705",
+            "-0.067426"
+          ],
+          "family": "none",
+          "hypothesis": "H3b",
+          "p_boot": [
+            "0.394197",
+            "0.417209"
+          ],
+          "role": "sensitivity",
+          "row": "[iid] partial Spearman(dK_P, g(c)_F | g(c)_P, K_start(P)), pivots 2021 and 2023 pooled"
+        },
+        {
+          "ci_high": [
+            "0.141092",
+            "0.138909"
+          ],
+          "ci_low": [
+            "-0.095992",
+            "-0.099722"
+          ],
+          "city": "HH",
+          "cluster_unit": "iid",
+          "estimate": [
+            "0.020383",
+            "0.018019"
+          ],
+          "family": "none",
+          "hypothesis": "H3c",
+          "p_boot": [
+            "0.734367",
+            "0.762381"
+          ],
+          "role": "sensitivity",
+          "row": "[iid] Spearman(g(c)_W, dK_W), same window, W1-W3 pooled"
+        },
+        {
+          "ci_high": [
+            "0.218851",
+            "0.223362"
+          ],
+          "ci_low": [
+            "-0.203191",
+            "-0.200128"
+          ],
+          "city": "HH",
+          "cluster_unit": "iid",
+          "estimate": [
+            "0.013637",
+            "0.015531"
+          ],
+          "family": "none",
+          "hypothesis": "N1",
+          "p_boot": [
+            "0.948474",
+            "0.932466"
+          ],
+          "role": "sensitivity",
+          "row": "[iid] H3a restricted to units with K_pivot above the city's median at the pivot (partial S"
+        },
+        {
+          "ci_high": [
+            "0.290265",
+            "0.289301"
+          ],
+          "ci_low": [
+            "-0.033412",
+            "-0.033251"
+          ],
+          "city": "HH",
+          "cluster_unit": "iid",
+          "estimate": [
+            "0.130482",
+            "0.129051"
+          ],
+          "family": "none",
+          "hypothesis": "N2",
+          "p_boot": [
+            "0.116058",
+            "0.121061"
+          ],
+          "role": "sensitivity",
+          "row": "[iid] partial Spearman(Delta r_P, dK_F | dK_P, K_pivot), r = ln((Cafe + 0.5) / (Fast Food "
+        },
+        {
+          "ci_high": [
+            "0.151620",
+            "0.179830"
+          ],
+          "ci_low": [
+            "-0.094686",
+            "-0.074818"
+          ],
+          "city": "BER-HH",
+          "cluster_unit": "iid",
+          "estimate": [
+            "0.030051",
+            "0.054133"
+          ],
+          "family": "none",
+          "hypothesis": "H1",
+          "p_boot": [
+            "0.648324",
+            "0.401201"
+          ],
+          "role": "sensitivity",
+          "row": "[iid] Delta = theta_BER - theta_HH (oof_auc_logit; category OA 2025 (44 common fixed featu"
+        },
+        {
+          "ci_high": [
+            "0.515133",
+            "0.515897"
+          ],
+          "ci_low": [
+            "-0.056421",
+            "-0.054891"
+          ],
+          "city": "BER-HH",
+          "cluster_unit": "iid",
+          "estimate": [
+            "0.236375",
+            "0.237333"
+          ],
+          "family": "none",
+          "hypothesis": "H1a",
+          "p_boot": [
+            "0.110055",
+            "0.109055"
+          ],
+          "role": "sensitivity",
+          "row": "[iid] Delta = theta_BER - theta_HH (spearman; Spearman(OA category Cafe 2025, K_2025), min"
+        },
+        {
+          "ci_high": [
+            "0.166637",
+            "0.166346"
+          ],
+          "ci_low": [
+            "-0.011348",
+            "-0.012392"
+          ],
+          "city": "BER-HH",
+          "cluster_unit": "iid",
+          "estimate": [
+            "0.073896",
+            "0.073352"
+          ],
+          "family": "none",
+          "hypothesis": "H2",
+          "p_boot": [
+            "0.092046",
+            "0.10005"
+          ],
+          "role": "sensitivity",
+          "row": "[iid] Delta = theta_BER - theta_HH (oof_auc_logit; category OA at window start (42 common "
+        },
+        {
+          "ci_high": [
+            "0.166693",
+            "0.170749"
+          ],
+          "ci_low": [
+            "-0.196845",
+            "-0.193105"
+          ],
+          "city": "BER-HH",
+          "cluster_unit": "iid",
+          "estimate": [
+            "-0.011460",
+            "-0.007453"
+          ],
+          "family": "none",
+          "hypothesis": "H3a",
+          "p_boot": [
+            "0.91946",
+            "0.955478"
+          ],
+          "role": "sensitivity",
+          "row": "[iid] Delta = theta_BER - theta_HH (partial_spearman; partial Spearman(g(c)_P, dK_F | dK_P"
+        },
+        {
+          "ci_high": [
+            "0.227190",
+            "0.226713"
+          ],
+          "ci_low": [
+            "-0.148876",
+            "-0.154158"
+          ],
+          "city": "BER-HH",
+          "cluster_unit": "iid",
+          "estimate": [
+            "0.034274",
+            "0.030994"
+          ],
+          "family": "none",
+          "hypothesis": "H3b",
+          "p_boot": [
+            "0.730365",
+            "0.752376"
+          ],
+          "role": "sensitivity",
+          "row": "[iid] Delta = theta_BER - theta_HH (partial_spearman; partial Spearman(dK_P, g(c)_F | g(c)"
+        },
+        {
+          "ci_high": [
+            "0.156990",
+            "0.163642"
+          ],
+          "ci_low": [
+            "-0.136674",
+            "-0.135996"
+          ],
+          "city": "BER-HH",
+          "cluster_unit": "iid",
+          "estimate": [
+            "0.005623",
+            "0.007987"
+          ],
+          "family": "none",
+          "hypothesis": "H3c",
+          "p_boot": [
+            "0.906453",
+            "0.884442"
+          ],
+          "role": "sensitivity",
+          "row": "[iid] Delta = theta_BER - theta_HH (spearman; Spearman(g(c)_W, dK_W), same window, W1-W3 p"
+        },
+        {
+          "ci_high": [
+            "0.835041",
+            "0.811321"
+          ],
+          "ci_low": [
+            "0.616167",
+            "0.562180"
+          ],
+          "city": "HH",
+          "cluster_unit": "bezirk",
+          "estimate": [
+            "0.754286",
+            "0.730204"
+          ],
+          "family": "none",
+          "hypothesis": "H1",
+          "p_boot": [
+            "0.0010005",
+            "0.0130065"
+          ],
+          "role": "sensitivity",
+          "row": "[bezirk] category OA 2025 (44 common fixed features, flagged cells imputed in-fold) => K_2"
+        },
+        {
+          "ci_low": [
+            "-0.684439",
+            "-0.690834"
+          ],
+          "city": "HH",
+          "cluster_unit": "bezirk",
+          "estimate": [
+            "-0.485552",
+            "-0.486510"
+          ],
+          "family": "none",
+          "hypothesis": "H1a",
+          "role": "sensitivity",
+          "row": "[bezirk] Spearman(OA category Cafe 2025, K_2025), min-base flag dropped"
+        },
+        {
+          "ci_high": [
+            "0.567632",
+            "0.569367"
+          ],
+          "ci_low": [
+            "0.440534",
+            "0.439118"
+          ],
+          "city": "HH",
+          "cluster_unit": "bezirk",
+          "estimate": [
+            "0.508481",
+            "0.509025"
+          ],
+          "family": "none",
+          "hypothesis": "H2",
+          "p_boot": [
+            "0.749375",
+            "0.787394"
+          ],
+          "role": "sensitivity",
+          "row": "[bezirk] category OA at window start (42 common fixed features) => dK_W > 0, W1-W3 pooled;"
+        },
+        {
+          "ci_high": [
+            "0.296178",
+            "0.305909"
+          ],
+          "ci_low": [
+            "-0.166009",
+            "-0.169322"
+          ],
+          "city": "HH",
+          "cluster_unit": "bezirk",
+          "estimate": [
+            "0.047596",
+            "0.043589"
+          ],
+          "family": "none",
+          "hypothesis": "H3a",
+          "p_boot": [
+            "0.754377",
+            "0.763382"
+          ],
+          "role": "sensitivity",
+          "row": "[bezirk] partial Spearman(g(c)_P, dK_F | dK_P, K_pivot), pivots 2021 and 2023 pooled"
+        },
+        {
+          "ci_high": [
+            "0.128583",
+            "0.133952"
+          ],
+          "ci_low": [
+            "-0.204093",
+            "-0.201316"
+          ],
+          "city": "HH",
+          "cluster_unit": "bezirk",
+          "estimate": [
+            "-0.070705",
+            "-0.067426"
+          ],
+          "family": "none",
+          "hypothesis": "H3b",
+          "p_boot": [
+            "0.488244",
+            "0.51926"
+          ],
+          "role": "sensitivity",
+          "row": "[bezirk] partial Spearman(dK_P, g(c)_F | g(c)_P, K_start(P)), pivots 2021 and 2023 pooled"
+        },
+        {
+          "ci_high": [
+            "0.080103",
+            "0.074560"
+          ],
+          "ci_low": [
+            "-0.027817",
+            "-0.028385"
+          ],
+          "city": "HH",
+          "cluster_unit": "bezirk",
+          "estimate": [
+            "0.020383",
+            "0.018019"
+          ],
+          "family": "none",
+          "hypothesis": "H3c",
+          "p_boot": [
+            "0.384192",
+            "0.388194"
+          ],
+          "role": "sensitivity",
+          "row": "[bezirk] Spearman(g(c)_W, dK_W), same window, W1-W3 pooled"
+        },
+        {
+          "ci_high": [
+            "0.348575",
+            "0.367019"
+          ],
+          "ci_low": [
+            "-0.309624",
+            "-0.312428"
+          ],
+          "city": "HH",
+          "cluster_unit": "bezirk",
+          "estimate": [
+            "0.013637",
+            "0.015531"
+          ],
+          "family": "none",
+          "hypothesis": "N1",
+          "p_boot": [
+            "0.983492",
+            "0.968484"
+          ],
+          "role": "sensitivity",
+          "row": "[bezirk] H3a restricted to units with K_pivot above the city's median at the pivot (partia"
+        },
+        {
+          "ci_high": [
+            "0.254999",
+            "0.253634"
+          ],
+          "ci_low": [
+            "0.003710",
+            "0.002111"
+          ],
+          "city": "HH",
+          "cluster_unit": "bezirk",
+          "estimate": [
+            "0.130482",
+            "0.129051"
+          ],
+          "family": "none",
+          "hypothesis": "N2",
+          "p_boot": [
+            "0.0390195",
+            "0.0410205"
+          ],
+          "role": "sensitivity",
+          "row": "[bezirk] partial Spearman(Delta r_P, dK_F | dK_P, K_pivot), r = ln((Cafe + 0.5) / (Fast Fo"
+        },
+        {
+          "ci_high": [
+            "0.178837",
+            "0.219989"
+          ],
+          "ci_low": [
+            "-0.104859",
+            "-0.083655"
+          ],
+          "city": "BER-HH",
+          "cluster_unit": "bezirk",
+          "estimate": [
+            "0.030051",
+            "0.054133"
+          ],
+          "family": "none",
+          "hypothesis": "H1",
+          "p_boot": [
+            "0.64032",
+            "0.424212"
+          ],
+          "role": "sensitivity",
+          "row": "[bezirk] Delta = theta_BER - theta_HH (oof_auc_logit; category OA 2025 (44 common fixed fe"
+        },
+        {
+          "ci_high": [
+            "0.572610",
+            "0.574316"
+          ],
+          "city": "BER-HH",
+          "cluster_unit": "bezirk",
+          "estimate": [
+            "0.236375",
+            "0.237333"
+          ],
+          "family": "none",
+          "hypothesis": "H1a",
+          "role": "sensitivity",
+          "row": "[bezirk] Delta = theta_BER - theta_HH (spearman; Spearman(OA category Cafe 2025, K_2025), "
+        },
+        {
+          "ci_high": [
+            "0.164565",
+            "0.167954"
+          ],
+          "ci_low": [
+            "-0.012036",
+            "-0.014157"
+          ],
+          "city": "BER-HH",
+          "cluster_unit": "bezirk",
+          "estimate": [
+            "0.073896",
+            "0.073352"
+          ],
+          "family": "none",
+          "hypothesis": "H2",
+          "p_boot": [
+            "0.086043",
+            "0.088044"
+          ],
+          "role": "sensitivity",
+          "row": "[bezirk] Delta = theta_BER - theta_HH (oof_auc_logit; category OA at window start (42 comm"
+        },
+        {
+          "ci_high": [
+            "0.269737",
+            "0.273465"
+          ],
+          "ci_low": [
+            "-0.285435",
+            "-0.287178"
+          ],
+          "city": "BER-HH",
+          "cluster_unit": "bezirk",
+          "estimate": [
+            "-0.011460",
+            "-0.007453"
+          ],
+          "family": "none",
+          "hypothesis": "H3a",
+          "p_boot": [
+            "0.975488",
+            "0.957479"
+          ],
+          "role": "sensitivity",
+          "row": "[bezirk] Delta = theta_BER - theta_HH (partial_spearman; partial Spearman(g(c)_P, dK_F | d"
+        },
+        {
+          "ci_high": [
+            "0.207467",
+            "0.207902"
+          ],
+          "ci_low": [
+            "-0.198939",
+            "-0.204687"
+          ],
+          "city": "BER-HH",
+          "cluster_unit": "bezirk",
+          "estimate": [
+            "0.034274",
+            "0.030994"
+          ],
+          "family": "none",
+          "hypothesis": "H3b",
+          "p_boot": [
+            "0.803402",
+            "0.833417"
+          ],
+          "role": "sensitivity",
+          "row": "[bezirk] Delta = theta_BER - theta_HH (partial_spearman; partial Spearman(dK_P, g(c)_F | g"
+        },
+        {
+          "ci_high": [
+            "0.120344",
+            "0.119843"
+          ],
+          "ci_low": [
+            "-0.115454",
+            "-0.113152"
+          ],
+          "city": "BER-HH",
+          "cluster_unit": "bezirk",
+          "estimate": [
+            "0.005623",
+            "0.007987"
+          ],
+          "family": "none",
+          "hypothesis": "H3c",
+          "p_boot": [
+            "0.950475",
+            "0.930465"
+          ],
+          "role": "sensitivity",
+          "row": "[bezirk] Delta = theta_BER - theta_HH (spearman; Spearman(g(c)_W, dK_W), same window, W1-W"
+        },
+        {
+          "ci_high": [
+            "0.160324",
+            "0.190341"
+          ],
+          "ci_low": [
+            "-0.098578",
+            "-0.075792"
+          ],
+          "city": "BER-HH",
+          "cluster_unit": "spatial_block_k24",
+          "estimate": [
+            "0.030051",
+            "0.054133"
+          ],
+          "family": "none",
+          "hypothesis": "H1",
+          "p_boot": [
+            "0.629315",
+            "0.388194"
+          ],
+          "role": "sensitivity",
+          "row": "[core3m] Delta = theta_BER - theta_HH (oof_auc_logit; category OA 2025 (44 common fixed fe"
+        },
+        {
+          "ci_high": [
+            "0.523511",
+            "0.524239"
+          ],
+          "ci_low": [
+            "-0.113186",
+            "-0.112564"
+          ],
+          "city": "BER-HH",
+          "cluster_unit": "spatial_block_k24",
+          "estimate": [
+            "0.232833",
+            "0.233791"
+          ],
+          "family": "none",
+          "hypothesis": "H1a",
+          "p_boot": [
+            "0.202101",
+            "0.1991"
+          ],
+          "role": "sensitivity",
+          "row": "[core3m] Delta = theta_BER - theta_HH (spearman; Spearman(OA category Cafe 2025, K_2025), "
+        },
+        {
+          "ci_high": [
+            "0.238389",
+            "0.237294"
+          ],
+          "ci_low": [
+            "0.035289",
+            "0.033813"
+          ],
+          "city": "BER-HH",
+          "cluster_unit": "spatial_block_k24",
+          "estimate": [
+            "0.132569",
+            "0.132025"
+          ],
+          "family": "none",
+          "hypothesis": "H2",
+          "p_boot": [
+            "0.0050025",
+            "0.006003"
+          ],
+          "role": "sensitivity",
+          "row": "[core3m] Delta = theta_BER - theta_HH (oof_auc_logit; category OA at window start (42 comm"
+        },
+        {
+          "ci_high": [
+            "0.185885",
+            "0.188943"
+          ],
+          "ci_low": [
+            "-0.238512",
+            "-0.233103"
+          ],
+          "city": "BER-HH",
+          "cluster_unit": "spatial_block_k24",
+          "estimate": [
+            "-0.014881",
+            "-0.010874"
+          ],
+          "family": "none",
+          "hypothesis": "H3a",
+          "p_boot": [
+            "0.888444",
+            "0.908454"
+          ],
+          "role": "sensitivity",
+          "row": "[core3m] Delta = theta_BER - theta_HH (partial_spearman; partial Spearman(g(c)_P, dK_F | d"
+        },
+        {
+          "ci_high": [
+            "0.243350",
+            "0.238670"
+          ],
+          "ci_low": [
+            "-0.173042",
+            "-0.178437"
+          ],
+          "city": "BER-HH",
+          "cluster_unit": "spatial_block_k24",
+          "estimate": [
+            "0.033010",
+            "0.029731"
+          ],
+          "family": "none",
+          "hypothesis": "H3b",
+          "p_boot": [
+            "0.781391",
+            "0.803402"
+          ],
+          "role": "sensitivity",
+          "row": "[core3m] Delta = theta_BER - theta_HH (partial_spearman; partial Spearman(dK_P, g(c)_F | g"
+        },
+        {
+          "ci_high": [
+            "0.150101",
+            "0.154104"
+          ],
+          "ci_low": [
+            "-0.164784",
+            "-0.160405"
+          ],
+          "city": "BER-HH",
+          "cluster_unit": "spatial_block_k24",
+          "estimate": [
+            "-0.004866",
+            "-0.002502"
+          ],
+          "family": "none",
+          "hypothesis": "H3c",
+          "p_boot": [
+            "0.988494",
+            "0.970485"
+          ],
+          "role": "sensitivity",
+          "row": "[core3m] Delta = theta_BER - theta_HH (spearman; Spearman(g(c)_W, dK_W), same window, W1-W"
+        },
+        {
+          "ci_high": [
+            "0.829529",
+            "0.827196"
+          ],
+          "ci_low": [
+            "0.599974",
+            "0.615498"
+          ],
+          "city": "HH",
+          "cluster_unit": "spatial_block_k24",
+          "estimate": [
+            "0.726531",
+            "0.732245"
+          ],
+          "family": "none",
+          "hypothesis": "H1",
+          "role": "sensitivity",
+          "row": "[core2] category OA 2025 (44 common fixed features, flagged cells imputed in-fold) => K_20"
+        },
+        {
+          "ci_high": [
+            "-0.178468",
+            "-0.180495"
+          ],
+          "ci_low": [
+            "-0.692372",
+            "-0.693915"
+          ],
+          "city": "HH",
+          "cluster_unit": "spatial_block_k24",
+          "estimate": [
+            "-0.474596",
+            "-0.475713"
+          ],
+          "family": "none",
+          "hypothesis": "H1a",
+          "role": "sensitivity",
+          "row": "[core2] Spearman(OA category Cafe 2025, K_2025), min-base flag dropped"
+        },
+        {
+          "ci_high": [
+            "0.565393",
+            "0.564225"
+          ],
+          "ci_low": [
+            "0.451119",
+            "0.449391"
+          ],
+          "city": "HH",
+          "cluster_unit": "spatial_block_k24",
+          "estimate": [
+            "0.511020",
+            "0.510249"
+          ],
+          "family": "none",
+          "hypothesis": "H2",
+          "p_boot": [
+            "0.711356",
+            "0.71936"
+          ],
+          "role": "sensitivity",
+          "row": "[core2] category OA at window start (42 common fixed features) => dK_W > 0, W1-W3 pooled; "
+        },
+        {
+          "ci_high": [
+            "0.196689",
+            "0.199451"
+          ],
+          "ci_low": [
+            "-0.146213",
+            "-0.145816"
+          ],
+          "city": "HH",
+          "cluster_unit": "spatial_block_k24",
+          "estimate": [
+            "0.022274",
+            "0.021658"
+          ],
+          "family": "none",
+          "hypothesis": "H3a",
+          "p_boot": [
+            "0.822411",
+            "0.829415"
+          ],
+          "role": "sensitivity",
+          "row": "[core2] partial Spearman(g(c)_P, dK_F | dK_P, K_pivot), pivots 2021 and 2023 pooled"
+        },
+        {
+          "ci_high": [
+            "0.133384",
+            "0.136418"
+          ],
+          "ci_low": [
+            "-0.218217",
+            "-0.217066"
+          ],
+          "city": "HH",
+          "cluster_unit": "spatial_block_k24",
+          "estimate": [
+            "-0.049270",
+            "-0.046939"
+          ],
+          "family": "none",
+          "hypothesis": "H3b",
+          "p_boot": [
+            "0.621311",
+            "0.638319"
+          ],
+          "role": "sensitivity",
+          "row": "[core2] partial Spearman(dK_P, g(c)_F | g(c)_P, K_start(P)), pivots 2021 and 2023 pooled"
+        },
+        {
+          "ci_high": [
+            "0.125791",
+            "0.125665"
+          ],
+          "ci_low": [
+            "-0.074580",
+            "-0.076120"
+          ],
+          "city": "HH",
+          "cluster_unit": "spatial_block_k24",
+          "estimate": [
+            "0.021261",
+            "0.019231"
+          ],
+          "family": "none",
+          "hypothesis": "H3c",
+          "p_boot": [
+            "0.657329",
+            "0.703352"
+          ],
+          "role": "sensitivity",
+          "row": "[core2] Spearman(g(c)_W, dK_W), same window, W1-W3 pooled"
+        },
+        {
+          "ci_high": [
+            "0.156388",
+            "0.158619"
+          ],
+          "ci_low": [
+            "-0.296808",
+            "-0.291702"
+          ],
+          "city": "HH",
+          "cluster_unit": "spatial_block_k24",
+          "estimate": [
+            "-0.057534",
+            "-0.054529"
+          ],
+          "family": "none",
+          "hypothesis": "N1",
+          "p_boot": [
+            "0.582291",
+            "0.606303"
+          ],
+          "role": "sensitivity",
+          "row": "[core2] H3a restricted to units with K_pivot above the city's median at the pivot (partial"
+        },
+        {
+          "ci_high": [
+            "0.345766",
+            "0.344182"
+          ],
+          "ci_low": [
+            "-0.025451",
+            "-0.028920"
+          ],
+          "city": "HH",
+          "cluster_unit": "spatial_block_k24",
+          "estimate": [
+            "0.152033",
+            "0.148392"
+          ],
+          "family": "none",
+          "hypothesis": "N2",
+          "p_boot": [
+            "0.088044",
+            "0.092046"
+          ],
+          "role": "sensitivity",
+          "row": "[core2] partial Spearman(Delta r_P, dK_F | dK_P, K_pivot), r = ln((Cafe + 0.5) / (Fast Foo"
+        },
+        {
+          "ci_high": [
+            "0.107798",
+            "0.110195"
+          ],
+          "ci_low": [
+            "-0.244654",
+            "-0.243701"
+          ],
+          "city": "HH",
+          "cluster_unit": "spatial_block_k24",
+          "estimate": [
+            "-0.069261",
+            "-0.067035"
+          ],
+          "family": "none",
+          "hypothesis": "N3",
+          "p_boot": [
+            "0.41921",
+            "0.431216"
+          ],
+          "role": "sensitivity",
+          "row": "[core2] partial Spearman(Wg(c)_P, dK_F | g(c)_P, dK_P, K_pivot); W = row-standardised quee"
+        },
+        {
+          "ci_high": [
+            "0.162563",
+            "0.149850"
+          ],
+          "ci_low": [
+            "-0.147552",
+            "-0.149750"
+          ],
+          "city": "BER-HH",
+          "cluster_unit": "spatial_block_k24",
+          "estimate": [
+            "0.004633",
+            "-0.001081"
+          ],
+          "family": "none",
+          "hypothesis": "H1",
+          "p_boot": [
+            "0.921461",
+            "0.971486"
+          ],
+          "role": "sensitivity",
+          "row": "[core2] Delta = theta_BER - theta_HH (oof_auc_logit; category OA 2025 (44 common fixed fea"
+        },
+        {
+          "ci_low": [
+            "-0.143068",
+            "-0.141699"
+          ],
+          "city": "BER-HH",
+          "cluster_unit": "spatial_block_k24",
+          "estimate": [
+            "0.201402",
+            "0.202519"
+          ],
+          "family": "none",
+          "hypothesis": "H1a",
+          "p_boot": [
+            "0.262131",
+            "0.26013"
+          ],
+          "role": "sensitivity",
+          "row": "[core2] Delta = theta_BER - theta_HH (spearman; Spearman(OA category Cafe 2025, K_2025), m"
+        },
+        {
+          "ci_high": [
+            "0.078025",
+            "0.079099"
+          ],
+          "ci_low": [
+            "-0.082857",
+            "-0.082847"
+          ],
+          "city": "BER-HH",
+          "cluster_unit": "spatial_block_k24",
+          "estimate": [
+            "-0.007257",
+            "-0.006486"
+          ],
+          "family": "none",
+          "hypothesis": "H2",
+          "p_boot": [
+            "0.874437",
+            "0.888444"
+          ],
+          "role": "sensitivity",
+          "row": "[core2] Delta = theta_BER - theta_HH (oof_auc_logit; category OA at window start (42 commo"
+        },
+        {
+          "ci_high": [
+            "0.220813",
+            "0.221040"
+          ],
+          "ci_low": [
+            "-0.201926",
+            "-0.205632"
+          ],
+          "city": "BER-HH",
+          "cluster_unit": "spatial_block_k24",
+          "estimate": [
+            "0.016855",
+            "0.017470"
+          ],
+          "family": "none",
+          "hypothesis": "H3a",
+          "p_boot": [
+            "0.874437",
+            "0.87944"
+          ],
+          "role": "sensitivity",
+          "row": "[core2] Delta = theta_BER - theta_HH (partial_spearman; partial Spearman(g(c)_P, dK_F | dK"
+        },
+        {
+          "ci_high": [
+            "0.227850",
+            "0.223689"
+          ],
+          "ci_low": [
+            "-0.200745",
+            "-0.205450"
+          ],
+          "city": "BER-HH",
+          "cluster_unit": "spatial_block_k24",
+          "estimate": [
+            "0.017707",
+            "0.015377"
+          ],
+          "family": "none",
+          "hypothesis": "H3b",
+          "p_boot": [
+            "0.902451",
+            "0.922461"
+          ],
+          "role": "sensitivity",
+          "row": "[core2] Delta = theta_BER - theta_HH (partial_spearman; partial Spearman(dK_P, g(c)_F | g("
+        },
+        {
+          "ci_high": [
+            "0.155253",
+            "0.157315"
+          ],
+          "ci_low": [
+            "-0.118098",
+            "-0.117173"
+          ],
+          "city": "BER-HH",
+          "cluster_unit": "spatial_block_k24",
+          "estimate": [
+            "0.017283",
+            "0.019313"
+          ],
+          "family": "none",
+          "hypothesis": "H3c",
+          "p_boot": [
+            "0.765383",
+            "0.736368"
+          ],
+          "role": "sensitivity",
+          "row": "[core2] Delta = theta_BER - theta_HH (spearman; Spearman(g(c)_W, dK_W), same window, W1-W3"
+        },
+        {
+          "ci_high": [
+            "0.872279",
+            "0.869543"
+          ],
+          "ci_low": [
+            "0.640844",
+            "0.625661"
+          ],
+          "city": "HH",
+          "cluster_unit": "spatial_block_k24",
+          "estimate": [
+            "0.772605",
+            "0.764507"
+          ],
+          "family": "none",
+          "hypothesis": "H1",
+          "role": "sensitivity",
+          "row": "[ge5000] category OA 2025 (44 common fixed features, flagged cells imputed in-fold) => K_2"
+        },
+        {
+          "ci_high": [
+            "-0.321044",
+            "-0.322214"
+          ],
+          "ci_low": [
+            "-0.708621",
+            "-0.709157"
+          ],
+          "city": "HH",
+          "cluster_unit": "spatial_block_k24",
+          "estimate": [
+            "-0.556498",
+            "-0.557328"
+          ],
+          "family": "none",
+          "hypothesis": "H1a",
+          "role": "sensitivity",
+          "row": "[ge5000] Spearman(OA category Cafe 2025, K_2025), min-base flag dropped"
+        },
+        {
+          "ci_high": [
+            "0.567612",
+            "0.569177"
+          ],
+          "ci_low": [
+            "0.419431",
+            "0.425587"
+          ],
+          "city": "HH",
+          "cluster_unit": "spatial_block_k24",
+          "estimate": [
+            "0.495648",
+            "0.499100"
+          ],
+          "family": "none",
+          "hypothesis": "H2",
+          "p_boot": [
+            "0.89945",
+            "0.953477"
+          ],
+          "role": "sensitivity",
+          "row": "[ge5000] category OA at window start (42 common fixed features) => dK_W > 0, W1-W3 pooled;"
+        },
+        {
+          "ci_high": [
+            "0.140382",
+            "0.136557"
+          ],
+          "ci_low": [
+            "-0.157839",
+            "-0.159035"
+          ],
+          "city": "HH",
+          "cluster_unit": "spatial_block_k24",
+          "estimate": [
+            "-0.024843",
+            "-0.027552"
+          ],
+          "family": "none",
+          "hypothesis": "H3a",
+          "p_boot": [
+            "0.757379",
+            "0.731366"
+          ],
+          "role": "sensitivity",
+          "row": "[ge5000] partial Spearman(g(c)_P, dK_F | dK_P, K_pivot), pivots 2021 and 2023 pooled"
+        },
+        {
+          "ci_high": [
+            "0.143722",
+            "0.145555"
+          ],
+          "ci_low": [
+            "-0.168138",
+            "-0.164867"
+          ],
+          "city": "HH",
+          "cluster_unit": "spatial_block_k24",
+          "estimate": [
+            "-0.006952",
+            "-0.003123"
+          ],
+          "family": "none",
+          "hypothesis": "H3b",
+          "p_boot": [
+            "0.952476",
+            "0.996498"
+          ],
+          "role": "sensitivity",
+          "row": "[ge5000] partial Spearman(dK_P, g(c)_F | g(c)_P, K_start(P)), pivots 2021 and 2023 pooled"
+        },
+        {
+          "ci_high": [
+            "0.087339",
+            "0.082258"
+          ],
+          "ci_low": [
+            "-0.157308",
+            "-0.160967"
+          ],
+          "city": "HH",
+          "cluster_unit": "spatial_block_k24",
+          "estimate": [
+            "-0.033402",
+            "-0.038994"
+          ],
+          "family": "none",
+          "hypothesis": "H3c",
+          "p_boot": [
+            "0.592296",
+            "0.530265"
+          ],
+          "role": "sensitivity",
+          "row": "[ge5000] Spearman(g(c)_W, dK_W), same window, W1-W3 pooled"
+        },
+        {
+          "ci_high": [
+            "0.322652",
+            "0.321732"
+          ],
+          "ci_low": [
+            "-0.022107",
+            "-0.021304"
+          ],
+          "city": "HH",
+          "cluster_unit": "spatial_block_k24",
+          "estimate": [
+            "0.149116",
+            "0.148165"
+          ],
+          "family": "none",
+          "hypothesis": "N2",
+          "role": "sensitivity",
+          "row": "[ge5000] partial Spearman(Delta r_P, dK_F | dK_P, K_pivot), r = ln((Cafe + 0.5) / (Fast Fo"
+        },
+        {
+          "ci_high": [
+            "0.190715",
+            "0.192945"
+          ],
+          "ci_low": [
+            "-0.152579",
+            "-0.148979"
+          ],
+          "city": "HH",
+          "cluster_unit": "spatial_block_k24",
+          "estimate": [
+            "0.019671",
+            "0.022613"
+          ],
+          "family": "none",
+          "hypothesis": "N3",
+          "p_boot": [
+            "0.873437",
+            "0.853427"
+          ],
+          "role": "sensitivity",
+          "row": "[ge5000] partial Spearman(Wg(c)_P, dK_F | g(c)_P, dK_P, K_pivot); W = row-standardised que"
+        },
+        {
+          "ci_high": [
+            "0.111203",
+            "0.124237"
+          ],
+          "ci_low": [
+            "-0.191187",
+            "-0.185610"
+          ],
+          "city": "BER-HH",
+          "cluster_unit": "spatial_block_k24",
+          "estimate": [
+            "-0.052028",
+            "-0.043931"
+          ],
+          "family": "X8_ge5000",
+          "hypothesis": "H1",
+          "p_bh": [
+            "0.594583",
+            "0.614307"
+          ],
+          "p_boot": [
+            "0.496248",
+            "0.57929"
+          ],
+          "role": "sensitivity",
+          "row": "[ge5000] Delta = theta_BER - theta_HH (oof_auc_logit; category OA 2025 (44 common fixed fe"
+        },
+        {
+          "ci_high": [
+            "0.557908",
+            "0.558412"
+          ],
+          "ci_low": [
+            "-0.014948",
+            "-0.013969"
+          ],
+          "city": "BER-HH",
+          "cluster_unit": "spatial_block_k24",
+          "estimate": [
+            "0.302736",
+            "0.303566"
+          ],
+          "family": "X8_ge5000",
+          "hypothesis": "H1a",
+          "p_boot": [
+            "0.0590295",
+            "0.058029"
+          ],
+          "role": "sensitivity",
+          "row": "[ge5000] Delta = theta_BER - theta_HH (spearman; Spearman(OA category Cafe 2025, K_2025), "
+        },
+        {
+          "city": "BER-HH",
+          "cluster_unit": "spatial_block_k24",
+          "family": "X8_ge5000",
+          "hypothesis": "H1c",
+          "p_bh": [
+            "0.594583",
+            "0.565083"
+          ],
+          "role": "sensitivity",
+          "row": "[ge5000] Delta = theta_BER - theta_HH (spearman; Spearman(OA domain Sports and Recreation "
+        },
+        {
+          "ci_high": [
+            "0.162661",
+            "0.154854"
+          ],
+          "ci_low": [
+            "-0.037969",
+            "-0.036196"
+          ],
+          "city": "BER-HH",
+          "cluster_unit": "spatial_block_k24",
+          "estimate": [
+            "0.057235",
+            "0.053784"
+          ],
+          "family": "X8_ge5000",
+          "hypothesis": "H2",
+          "p_bh": [
+            "0.594583",
+            "0.565083"
+          ],
+          "p_boot": [
+            "0.231116",
+            "0.263132"
+          ],
+          "role": "sensitivity",
+          "row": "[ge5000] Delta = theta_BER - theta_HH (oof_auc_logit; category OA at window start (42 comm"
+        },
+        {
+          "ci_high": [
+            "0.251569",
+            "0.253573"
+          ],
+          "ci_low": [
+            "-0.135843",
+            "-0.132629"
+          ],
+          "city": "BER-HH",
+          "cluster_unit": "spatial_block_k24",
+          "estimate": [
+            "0.069782",
+            "0.072492"
+          ],
+          "family": "X8_ge5000",
+          "hypothesis": "H3a",
+          "p_bh": [
+            "0.594583",
+            "0.614307"
+          ],
+          "p_boot": [
+            "0.52026",
+            "0.50025"
+          ],
+          "role": "sensitivity",
+          "row": "[ge5000] Delta = theta_BER - theta_HH (partial_spearman; partial Spearman(g(c)_P, dK_F | d"
+        },
+        {
+          "ci_high": [
+            "0.147738",
+            "0.142435"
+          ],
+          "ci_low": [
+            "-0.247668",
+            "-0.250938"
+          ],
+          "city": "BER-HH",
+          "cluster_unit": "spatial_block_k24",
+          "estimate": [
+            "-0.044907",
+            "-0.048737"
+          ],
+          "family": "X8_ge5000",
+          "hypothesis": "H3b",
+          "p_bh": [
+            "0.64032",
+            "0.614307"
+          ],
+          "p_boot": [
+            "0.64032",
+            "0.614307"
+          ],
+          "role": "sensitivity",
+          "row": "[ge5000] Delta = theta_BER - theta_HH (partial_spearman; partial Spearman(dK_P, g(c)_F | g"
+        },
+        {
+          "ci_high": [
+            "0.234532",
+            "0.240218"
+          ],
+          "ci_low": [
+            "-0.087429",
+            "-0.081466"
+          ],
+          "city": "BER-HH",
+          "cluster_unit": "spatial_block_k24",
+          "estimate": [
+            "0.065669",
+            "0.071261"
+          ],
+          "family": "X8_ge5000",
+          "hypothesis": "H3c",
+          "p_bh": [
+            "0.594583",
+            "0.565083"
+          ],
+          "p_boot": [
+            "0.391196",
+            "0.353177"
+          ],
+          "role": "sensitivity",
+          "row": "[ge5000] Delta = theta_BER - theta_HH (spearman; Spearman(g(c)_W, dK_W), same window, W1-W"
+        },
+        {
+          "ci_high": [
+            "0.160324",
+            "0.190341"
+          ],
+          "ci_low": [
+            "-0.098578",
+            "-0.075792"
+          ],
+          "city": "BER-HH",
+          "cluster_unit": "spatial_block_k24",
+          "estimate": [
+            "0.030051",
+            "0.054133"
+          ],
+          "family": "none",
+          "hypothesis": "H1",
+          "p_boot": [
+            "0.629315",
+            "0.388194"
+          ],
+          "role": "sensitivity",
+          "row": "[W24] Delta = theta_BER - theta_HH (oof_auc_logit; category OA 2025 (44 common fixed featu"
+        },
+        {
+          "ci_high": [
+            "0.528500",
+            "0.528519"
+          ],
+          "city": "BER-HH",
+          "cluster_unit": "spatial_block_k24",
+          "estimate": [
+            "0.236375",
+            "0.237333"
+          ],
+          "family": "none",
+          "hypothesis": "H1a",
+          "p_boot": [
+            "0.197099",
+            "0.193097"
+          ],
+          "role": "sensitivity",
+          "row": "[W24] Delta = theta_BER - theta_HH (spearman; Spearman(OA category Cafe 2025, K_2025), min"
+        },
+        {
+          "ci_high": [
+            "0.213036",
+            "0.213334"
+          ],
+          "ci_low": [
+            "0.014742",
+            "0.014047"
+          ],
+          "city": "BER-HH",
+          "cluster_unit": "spatial_block_k24",
+          "estimate": [
+            "0.104890",
+            "0.104346"
+          ],
+          "family": "none",
+          "hypothesis": "H2",
+          "p_boot": [
+            "0.026013",
+            "0.024012"
+          ],
+          "role": "sensitivity",
+          "row": "[W24] Delta = theta_BER - theta_HH (oof_auc_logit; category OA at window start (42 common "
+        },
+        {
+          "ci_high": [
+            "0.144043",
+            "0.149145"
+          ],
+          "ci_low": [
+            "-0.260679",
+            "-0.258841"
+          ],
+          "city": "BER-HH",
+          "cluster_unit": "spatial_block_k24",
+          "estimate": [
+            "-0.048377",
+            "-0.044370"
+          ],
+          "family": "none",
+          "hypothesis": "H3a",
+          "p_boot": [
+            "0.646323",
+            "0.666333"
+          ],
+          "role": "sensitivity",
+          "row": "[W24] Delta = theta_BER - theta_HH (partial_spearman; partial Spearman(g(c)_P, dK_F | dK_P"
+        },
+        {
+          "ci_high": [
+            "0.243228",
+            "0.236575"
+          ],
+          "ci_low": [
+            "-0.157877",
+            "-0.158473"
+          ],
+          "city": "BER-HH",
+          "cluster_unit": "spatial_block_k24",
+          "estimate": [
+            "0.046232",
+            "0.042952"
+          ],
+          "family": "none",
+          "hypothesis": "H3b",
+          "p_boot": [
+            "0.695348",
+            "0.714357"
+          ],
+          "role": "sensitivity",
+          "row": "[W24] Delta = theta_BER - theta_HH (partial_spearman; partial Spearman(dK_P, g(c)_F | g(c)"
+        },
+        {
+          "ci_high": [
+            "0.144595",
+            "0.147446"
+          ],
+          "ci_low": [
+            "-0.157150",
+            "-0.156717"
+          ],
+          "city": "BER-HH",
+          "cluster_unit": "spatial_block_k24",
+          "estimate": [
+            "-0.003012",
+            "-0.000648"
+          ],
+          "family": "none",
+          "hypothesis": "H3c",
+          "p_boot": [
+            "0.97949",
+            "0.952476"
+          ],
+          "role": "sensitivity",
+          "row": "[W24] Delta = theta_BER - theta_HH (spearman; Spearman(g(c)_W, dK_W), same window, W1-W3 p"
+        },
+        {
+          "ci_high": [
+            "0.160324",
+            "0.190341"
+          ],
+          "ci_low": [
+            "-0.098578",
+            "-0.075792"
+          ],
+          "city": "BER-HH",
+          "cluster_unit": "spatial_block_k24",
+          "estimate": [
+            "0.030051",
+            "0.054133"
+          ],
+          "family": "none",
+          "hypothesis": "H1",
+          "p_boot": [
+            "0.629315",
+            "0.388194"
+          ],
+          "role": "sensitivity",
+          "row": "[M3_2020] Delta = theta_BER - theta_HH (oof_auc_logit; category OA 2025 (44 common fixed f"
+        },
+        {
+          "ci_high": [
+            "0.528500",
+            "0.528519"
+          ],
+          "city": "BER-HH",
+          "cluster_unit": "spatial_block_k24",
+          "estimate": [
+            "0.236375",
+            "0.237333"
+          ],
+          "family": "none",
+          "hypothesis": "H1a",
+          "p_boot": [
+            "0.197099",
+            "0.193097"
+          ],
+          "role": "sensitivity",
+          "row": "[M3_2020] Delta = theta_BER - theta_HH (spearman; Spearman(OA category Cafe 2025, K_2025),"
+        },
+        {
+          "ci_high": [
+            "0.151253",
+            "0.152293"
+          ],
+          "ci_low": [
+            "-0.047151",
+            "-0.047555"
+          ],
+          "city": "BER-HH",
+          "cluster_unit": "spatial_block_k24",
+          "estimate": [
+            "0.046761",
+            "0.046216"
+          ],
+          "family": "none",
+          "hypothesis": "H2",
+          "p_boot": [
+            "0.342171",
+            "0.351176"
+          ],
+          "role": "sensitivity",
+          "row": "[M3_2020] Delta = theta_BER - theta_HH (oof_auc_logit; category OA at window start (42 com"
+        },
+        {
+          "ci_high": [
+            "0.163335",
+            "0.166954"
+          ],
+          "ci_low": [
+            "-0.253587",
+            "-0.251063"
+          ],
+          "city": "BER-HH",
+          "cluster_unit": "spatial_block_k24",
+          "estimate": [
+            "-0.040324",
+            "-0.036317"
+          ],
+          "family": "none",
+          "hypothesis": "H3a",
+          "p_boot": [
+            "0.735368",
+            "0.747374"
+          ],
+          "role": "sensitivity",
+          "row": "[M3_2020] Delta = theta_BER - theta_HH (partial_spearman; partial Spearman(g(c)_P, dK_F | "
+        },
+        {
+          "ci_high": [
+            "0.260069",
+            "0.254691"
+          ],
+          "ci_low": [
+            "-0.163353",
+            "-0.169271"
+          ],
+          "city": "BER-HH",
+          "cluster_unit": "spatial_block_k24",
+          "estimate": [
+            "0.049697",
+            "0.046417"
+          ],
+          "family": "none",
+          "hypothesis": "H3b",
+          "p_boot": [
+            "0.698349",
+            "0.729365"
+          ],
+          "role": "sensitivity",
+          "row": "[M3_2020] Delta = theta_BER - theta_HH (partial_spearman; partial Spearman(dK_P, g(c)_F | "
+        },
+        {
+          "ci_high": [
+            "0.142935",
+            "0.146396"
+          ],
+          "ci_low": [
+            "-0.157413",
+            "-0.155415"
+          ],
+          "city": "BER-HH",
+          "cluster_unit": "spatial_block_k24",
+          "estimate": [
+            "-0.004392",
+            "-0.002028"
+          ],
+          "family": "none",
+          "hypothesis": "H3c",
+          "p_boot": [
+            "0.984492",
+            "0.96048"
+          ],
+          "role": "sensitivity",
+          "row": "[M3_2020] Delta = theta_BER - theta_HH (spearman; Spearman(g(c)_W, dK_W), same window, W1-"
+        },
+        {
+          "ci_high": [
+            "0.160324",
+            "0.190341"
+          ],
+          "ci_low": [
+            "-0.098578",
+            "-0.075792"
+          ],
+          "city": "BER-HH",
+          "cluster_unit": "spatial_block_k24",
+          "estimate": [
+            "0.030051",
+            "0.054133"
+          ],
+          "family": "none",
+          "hypothesis": "H1",
+          "p_boot": [
+            "0.629315",
+            "0.388194"
+          ],
+          "role": "sensitivity",
+          "row": "[agespec] Delta = theta_BER - theta_HH (oof_auc_logit; category OA 2025 (44 common fixed f"
+        },
+        {
+          "ci_high": [
+            "0.527038",
+            "0.527827"
+          ],
+          "city": "BER-HH",
+          "cluster_unit": "spatial_block_k24",
+          "estimate": [
+            "0.236504",
+            "0.237462"
+          ],
+          "family": "none",
+          "hypothesis": "H1a",
+          "p_boot": [
+            "0.195098",
+            "0.193097"
+          ],
+          "role": "sensitivity",
+          "row": "[agespec] Delta = theta_BER - theta_HH (spearman; Spearman(OA category Cafe 2025, K_2025),"
+        },
+        {
+          "ci_high": [
+            "0.160982",
+            "0.162456"
+          ],
+          "ci_low": [
+            "-0.036792",
+            "-0.037536"
+          ],
+          "city": "BER-HH",
+          "cluster_unit": "spatial_block_k24",
+          "estimate": [
+            "0.059790",
+            "0.059246"
+          ],
+          "family": "none",
+          "hypothesis": "H2",
+          "p_boot": [
+            "0.210105",
+            "0.213107"
+          ],
+          "role": "sensitivity",
+          "row": "[agespec] Delta = theta_BER - theta_HH (oof_auc_logit; category OA at window start (42 com"
+        },
+        {
+          "ci_high": [
+            "0.188217",
+            "0.191290"
+          ],
+          "ci_low": [
+            "-0.228801",
+            "-0.228491"
+          ],
+          "city": "BER-HH",
+          "cluster_unit": "spatial_block_k24",
+          "estimate": [
+            "-0.011142",
+            "-0.007135"
+          ],
+          "family": "none",
+          "hypothesis": "H3a",
+          "p_boot": [
+            "0.906453",
+            "0.937469"
+          ],
+          "role": "sensitivity",
+          "row": "[agespec] Delta = theta_BER - theta_HH (partial_spearman; partial Spearman(g(c)_P, dK_F | "
+        },
+        {
+          "ci_high": [
+            "0.239796",
+            "0.237879"
+          ],
+          "ci_low": [
+            "-0.187620",
+            "-0.193147"
+          ],
+          "city": "BER-HH",
+          "cluster_unit": "spatial_block_k24",
+          "estimate": [
+            "0.030059",
+            "0.026779"
+          ],
+          "family": "none",
+          "hypothesis": "H3b",
+          "p_boot": [
+            "0.816408",
+            "0.838419"
+          ],
+          "role": "sensitivity",
+          "row": "[agespec] Delta = theta_BER - theta_HH (partial_spearman; partial Spearman(dK_P, g(c)_F | "
+        },
+        {
+          "ci_high": [
+            "0.148529",
+            "0.151658"
+          ],
+          "ci_low": [
+            "-0.153241",
+            "-0.151519"
+          ],
+          "city": "BER-HH",
+          "cluster_unit": "spatial_block_k24",
+          "estimate": [
+            "0.000382",
+            "0.002746"
+          ],
+          "family": "none",
+          "hypothesis": "H3c",
+          "p_boot": [
+            "0.941471",
+            "0.92046"
+          ],
+          "role": "sensitivity",
+          "row": "[agespec] Delta = theta_BER - theta_HH (spearman; Spearman(g(c)_W, dK_W), same window, W1-"
+        },
+        {
+          "ci_high": [
+            "0.581769",
+            "0.585223"
+          ],
+          "ci_low": [
+            "0.429549",
+            "0.432749"
+          ],
+          "city": "HH",
+          "cluster_unit": "spatial_block_k24",
+          "estimate": [
+            "0.512477",
+            "0.516379"
+          ],
+          "family": "none",
+          "hypothesis": "H2",
+          "p_boot": [
+            "0.747374",
+            "0.681341"
+          ],
+          "role": "sensitivity",
+          "row": "[R19pub] category OA at window start (42 common fixed features) => dK_W > 0, W1-W3 pooled;"
+        },
+        {
+          "ci_high": [
+            "0.223365",
+            "0.220872"
+          ],
+          "ci_low": [
+            "-0.113638",
+            "-0.116941"
+          ],
+          "city": "HH",
+          "cluster_unit": "spatial_block_k24",
+          "estimate": [
+            "0.049035",
+            "0.045061"
+          ],
+          "family": "none",
+          "hypothesis": "H3a",
+          "p_boot": [
+            "0.596298",
+            "0.633317"
+          ],
+          "role": "sensitivity",
+          "row": "[R19pub] partial Spearman(g(c)_P, dK_F | dK_P, K_pivot), pivots 2021 and 2023 pooled"
+        },
+        {
+          "ci_high": [
+            "0.096382",
+            "0.102207"
+          ],
+          "ci_low": [
+            "-0.240911",
+            "-0.236862"
+          ],
+          "city": "HH",
+          "cluster_unit": "spatial_block_k24",
+          "estimate": [
+            "-0.073740",
+            "-0.070632"
+          ],
+          "family": "none",
+          "hypothesis": "H3b",
+          "p_boot": [
+            "0.417209",
+            "0.441221"
+          ],
+          "role": "sensitivity",
+          "row": "[R19pub] partial Spearman(dK_P, g(c)_F | g(c)_P, K_start(P)), pivots 2021 and 2023 pooled"
+        },
+        {
+          "ci_high": [
+            "0.151655",
+            "0.151195"
+          ],
+          "ci_low": [
+            "-0.086325",
+            "-0.092006"
+          ],
+          "city": "HH",
+          "cluster_unit": "spatial_block_k24",
+          "estimate": [
+            "0.025689",
+            "0.023319"
+          ],
+          "family": "none",
+          "hypothesis": "H3c",
+          "p_boot": [
+            "0.649325",
+            "0.693347"
+          ],
+          "role": "sensitivity",
+          "row": "[R19pub] Spearman(g(c)_W, dK_W), same window, W1-W3 pooled"
+        },
+        {
+          "ci_high": [
+            "0.235091",
+            "0.238781"
+          ],
+          "ci_low": [
+            "-0.198524",
+            "-0.196087"
+          ],
+          "city": "HH",
+          "cluster_unit": "spatial_block_k24",
+          "estimate": [
+            "0.014552",
+            "0.016487"
+          ],
+          "family": "none",
+          "hypothesis": "N1",
+          "p_boot": [
+            "0.971486",
+            "0.953477"
+          ],
+          "role": "sensitivity",
+          "row": "[R19pub] H3a restricted to units with K_pivot above the city's median at the pivot (partia"
+        },
+        {
+          "ci_high": [
+            "0.309530",
+            "0.307498"
+          ],
+          "ci_low": [
+            "-0.047503",
+            "-0.051782"
+          ],
+          "city": "HH",
+          "cluster_unit": "spatial_block_k24",
+          "estimate": [
+            "0.130442",
+            "0.129064"
+          ],
+          "family": "none",
+          "hypothesis": "N2",
+          "p_boot": [
+            "0.165083",
+            "0.167084"
+          ],
+          "role": "sensitivity",
+          "row": "[R19pub] partial Spearman(Delta r_P, dK_F | dK_P, K_pivot), r = ln((Cafe + 0.5) / (Fast Fo"
+        },
+        {
+          "ci_high": [
+            "0.112819",
+            "0.113374"
+          ],
+          "ci_low": [
+            "-0.211756",
+            "-0.209485"
+          ],
+          "city": "HH",
+          "cluster_unit": "spatial_block_k24",
+          "estimate": [
+            "-0.053671",
+            "-0.050608"
+          ],
+          "family": "none",
+          "hypothesis": "N3",
+          "p_boot": [
+            "0.492246",
+            "0.511256"
+          ],
+          "role": "sensitivity",
+          "row": "[R19pub] partial Spearman(Wg(c)_P, dK_F | g(c)_P, dK_P, K_pivot); W = row-standardised que"
+        },
+        {
+          "ci_high": [
+            "0.173393",
+            "0.168496"
+          ],
+          "ci_low": [
+            "-0.024245",
+            "-0.029329"
+          ],
+          "city": "BER-HH",
+          "cluster_unit": "spatial_block_k24",
+          "estimate": [
+            "0.069900",
+            "0.065998"
+          ],
+          "family": "none",
+          "hypothesis": "H2",
+          "p_boot": [
+            "0.147074",
+            "0.169085"
+          ],
+          "role": "sensitivity",
+          "row": "[R19pub] Delta = theta_BER - theta_HH (oof_auc_logit; category OA at window start (42 comm"
+        },
+        {
+          "ci_high": [
+            "0.187893",
+            "0.191205"
+          ],
+          "ci_low": [
+            "-0.231843",
+            "-0.232203"
+          ],
+          "city": "BER-HH",
+          "cluster_unit": "spatial_block_k24",
+          "estimate": [
+            "-0.012898",
+            "-0.008924"
+          ],
+          "family": "none",
+          "hypothesis": "H3a",
+          "p_boot": [
+            "0.90045",
+            "0.926463"
+          ],
+          "role": "sensitivity",
+          "row": "[R19pub] Delta = theta_BER - theta_HH (partial_spearman; partial Spearman(g(c)_P, dK_F | d"
+        },
+        {
+          "ci_high": [
+            "0.248006",
+            "0.246994"
+          ],
+          "ci_low": [
+            "-0.177317",
+            "-0.181382"
+          ],
+          "city": "BER-HH",
+          "cluster_unit": "spatial_block_k24",
+          "estimate": [
+            "0.037308",
+            "0.034201"
+          ],
+          "family": "none",
+          "hypothesis": "H3b",
+          "p_boot": [
+            "0.75938",
+            "0.784392"
+          ],
+          "role": "sensitivity",
+          "row": "[R19pub] Delta = theta_BER - theta_HH (partial_spearman; partial Spearman(dK_P, g(c)_F | g"
+        },
+        {
+          "ci_high": [
+            "0.148694",
+            "0.152091"
+          ],
+          "ci_low": [
+            "-0.154479",
+            "-0.153466"
+          ],
+          "city": "BER-HH",
+          "cluster_unit": "spatial_block_k24",
+          "estimate": [
+            "0.000316",
+            "0.002687"
+          ],
+          "family": "none",
+          "hypothesis": "H3c",
+          "p_boot": [
+            "0.942471",
+            "0.916458"
+          ],
+          "role": "sensitivity",
+          "row": "[R19pub] Delta = theta_BER - theta_HH (spearman; Spearman(g(c)_W, dK_W), same window, W1-W"
+        },
+        {
+          "ci_high": [
+            "0.233584",
+            "0.229643"
+          ],
+          "ci_low": [
+            "0.029085",
+            "0.024580"
+          ],
+          "city": "BER-HH",
+          "cluster_unit": "spatial_block_k24",
+          "estimate": [
+            "0.128572",
+            "0.124670"
+          ],
+          "family": "none",
+          "hypothesis": "H2",
+          "p_boot": [
+            "0.0090045",
+            "0.0130065"
+          ],
+          "role": "sensitivity",
+          "row": "[core3m_R19pub] Delta = theta_BER - theta_HH (oof_auc_logit; category OA at window start ("
+        },
+        {
+          "ci_high": [
+            "0.182042",
+            "0.187419"
+          ],
+          "ci_low": [
+            "-0.239745",
+            "-0.235363"
+          ],
+          "city": "BER-HH",
+          "cluster_unit": "spatial_block_k24",
+          "estimate": [
+            "-0.016320",
+            "-0.012346"
+          ],
+          "family": "none",
+          "hypothesis": "H3a",
+          "p_boot": [
+            "0.877439",
+            "0.898449"
+          ],
+          "role": "sensitivity",
+          "row": "[core3m_R19pub] Delta = theta_BER - theta_HH (partial_spearman; partial Spearman(g(c)_P, d"
+        },
+        {
+          "ci_high": [
+            "0.248569",
+            "0.246553"
+          ],
+          "ci_low": [
+            "-0.169943",
+            "-0.175252"
+          ],
+          "city": "BER-HH",
+          "cluster_unit": "spatial_block_k24",
+          "estimate": [
+            "0.036045",
+            "0.032938"
+          ],
+          "family": "none",
+          "hypothesis": "H3b",
+          "p_boot": [
+            "0.755378",
+            "0.788394"
+          ],
+          "role": "sensitivity",
+          "row": "[core3m_R19pub] Delta = theta_BER - theta_HH (partial_spearman; partial Spearman(dK_P, g(c"
+        },
+        {
+          "ci_high": [
+            "0.146442",
+            "0.150475"
+          ],
+          "ci_low": [
+            "-0.168776",
+            "-0.167350"
+          ],
+          "city": "BER-HH",
+          "cluster_unit": "spatial_block_k24",
+          "estimate": [
+            "-0.010173",
+            "-0.007802"
+          ],
+          "family": "none",
+          "hypothesis": "H3c",
+          "p_boot": [
+            "0.953477",
+            "0.983492"
+          ],
+          "role": "sensitivity",
+          "row": "[core3m_R19pub] Delta = theta_BER - theta_HH (spearman; Spearman(g(c)_W, dK_W), same windo"
+        },
+        {
+          "ci_high": [
+            "0.594522",
+            "0.595139"
+          ],
+          "ci_low": [
+            "0.477428",
+            "0.471882"
+          ],
+          "city": "HH",
+          "cluster_unit": "spatial_block_k24",
+          "estimate": [
+            "0.543028",
+            "0.541031"
+          ],
+          "family": "none",
+          "hypothesis": "H2",
+          "p_boot": [
+            "0.194097",
+            "0.230115"
+          ],
+          "role": "sensitivity",
+          "row": "[zchange] category OA at window start (42 common fixed features) => dK_W > 0, W1-W3 pooled"
+        },
+        {
+          "ci_high": [
+            "0.218562",
+            "0.215907"
+          ],
+          "ci_low": [
+            "-0.123433",
+            "-0.125785"
+          ],
+          "city": "HH",
+          "cluster_unit": "spatial_block_k24",
+          "estimate": [
+            "0.044091",
+            "0.041990"
+          ],
+          "family": "none",
+          "hypothesis": "H3a",
+          "p_boot": [
+            "0.634317",
+            "0.650325"
+          ],
+          "role": "sensitivity",
+          "row": "[zchange] partial Spearman(g(c)_P, dK_F | dK_P, K_pivot), pivots 2021 and 2023 pooled"
+        },
+        {
+          "ci_high": [
+            "0.106318",
+            "0.111481"
+          ],
+          "ci_low": [
+            "-0.234099",
+            "-0.231123"
+          ],
+          "city": "HH",
+          "cluster_unit": "spatial_block_k24",
+          "estimate": [
+            "-0.067659",
+            "-0.064884"
+          ],
+          "family": "none",
+          "hypothesis": "H3b",
+          "p_boot": [
+            "0.461231",
+            "0.488244"
+          ],
+          "role": "sensitivity",
+          "row": "[zchange] partial Spearman(dK_P, g(c)_F | g(c)_P, K_start(P)), pivots 2021 and 2023 pooled"
+        },
+        {
+          "ci_high": [
+            "0.114730",
+            "0.115814"
+          ],
+          "ci_low": [
+            "-0.104538",
+            "-0.106739"
+          ],
+          "city": "HH",
+          "cluster_unit": "spatial_block_k24",
+          "estimate": [
+            "-0.001048",
+            "-0.003325"
+          ],
+          "family": "none",
+          "hypothesis": "H3c",
+          "p_boot": [
+            "0.973487",
+            "0.933467"
+          ],
+          "role": "sensitivity",
+          "row": "[zchange] Spearman(g(c)_W, dK_W), same window, W1-W3 pooled"
+        },
+        {
+          "ci_high": [
+            "0.259413",
+            "0.265114"
+          ],
+          "ci_low": [
+            "-0.204139",
+            "-0.201122"
+          ],
+          "city": "HH",
+          "cluster_unit": "spatial_block_k24",
+          "estimate": [
+            "0.029526",
+            "0.033045"
+          ],
+          "family": "none",
+          "hypothesis": "N1",
+          "p_boot": [
+            "0.891446",
+            "0.862431"
+          ],
+          "role": "sensitivity",
+          "row": "[zchange] H3a restricted to units with K_pivot above the city's median at the pivot (parti"
+        },
+        {
+          "ci_high": [
+            "0.292017",
+            "0.291675"
+          ],
+          "ci_low": [
+            "-0.065299",
+            "-0.064192"
+          ],
+          "city": "HH",
+          "cluster_unit": "spatial_block_k24",
+          "estimate": [
+            "0.113291",
+            "0.112647"
+          ],
+          "family": "none",
+          "hypothesis": "N2",
+          "role": "sensitivity",
+          "row": "[zchange] partial Spearman(Delta r_P, dK_F | dK_P, K_pivot), r = ln((Cafe + 0.5) / (Fast F"
+        },
+        {
+          "ci_high": [
+            "0.131291",
+            "0.133203"
+          ],
+          "ci_low": [
+            "-0.202419",
+            "-0.199227"
+          ],
+          "city": "HH",
+          "cluster_unit": "spatial_block_k24",
+          "estimate": [
+            "-0.039861",
+            "-0.037184"
+          ],
+          "family": "none",
+          "hypothesis": "N3",
+          "p_boot": [
+            "0.609305",
+            "0.627314"
+          ],
+          "role": "sensitivity",
+          "row": "[zchange] partial Spearman(Wg(c)_P, dK_F | g(c)_P, dK_P, K_pivot); W = row-standardised qu"
+        },
+        {
+          "ci_high": [
+            "0.080196",
+            "0.085896"
+          ],
+          "ci_low": [
+            "-0.077859",
+            "-0.075833"
+          ],
+          "city": "BER-HH",
+          "cluster_unit": "spatial_block_k24",
+          "estimate": [
+            "-0.001320",
+            "0.000677"
+          ],
+          "family": "none",
+          "hypothesis": "H2",
+          "p_boot": [
+            "0.943472",
+            "0.981491"
+          ],
+          "role": "sensitivity",
+          "row": "[zchange] Delta = theta_BER - theta_HH (oof_auc_logit; category OA at window start (42 com"
+        },
+        {
+          "ci_high": [
+            "0.158278",
+            "0.158555"
+          ],
+          "ci_low": [
+            "-0.266388",
+            "-0.267780"
+          ],
+          "city": "BER-HH",
+          "cluster_unit": "spatial_block_k24",
+          "estimate": [
+            "-0.049710",
+            "-0.047608"
+          ],
+          "family": "none",
+          "hypothesis": "H3a",
+          "p_boot": [
+            "0.653327",
+            "0.662331"
+          ],
+          "role": "sensitivity",
+          "row": "[zchange] Delta = theta_BER - theta_HH (partial_spearman; partial Spearman(g(c)_P, dK_F | "
+        },
+        {
+          "ci_high": [
+            "0.245841",
+            "0.242519"
+          ],
+          "ci_low": [
+            "-0.199404",
+            "-0.202217"
+          ],
+          "city": "BER-HH",
+          "cluster_unit": "spatial_block_k24",
+          "estimate": [
+            "0.027581",
+            "0.024805"
+          ],
+          "family": "none",
+          "hypothesis": "H3b",
+          "p_boot": [
+            "0.827414",
+            "0.84042"
+          ],
+          "role": "sensitivity",
+          "row": "[zchange] Delta = theta_BER - theta_HH (partial_spearman; partial Spearman(dK_P, g(c)_F | "
+        },
+        {
+          "ci_high": [
+            "0.187261",
+            "0.189090"
+          ],
+          "ci_low": [
+            "-0.091352",
+            "-0.090023"
+          ],
+          "city": "BER-HH",
+          "cluster_unit": "spatial_block_k24",
+          "estimate": [
+            "0.046574",
+            "0.048852"
+          ],
+          "family": "none",
+          "hypothesis": "H3c",
+          "p_boot": [
+            "0.497249",
+            "0.484242"
+          ],
+          "role": "sensitivity",
+          "row": "[zchange] Delta = theta_BER - theta_HH (spearman; Spearman(g(c)_W, dK_W), same window, W1-"
+        },
+        {
+          "ci_high": [
+            "0.531276",
+            "0.531686"
+          ],
+          "ci_low": [
+            "0.483847",
+            "0.483651"
+          ],
+          "city": "HH",
+          "cluster_unit": "spatial_block_k24",
+          "estimate": [
+            "0.505538",
+            "0.505566"
+          ],
+          "family": "none",
+          "hypothesis": "H2",
+          "p_boot": [
+            "0.610305",
+            "0.609305"
+          ],
+          "role": "sensitivity",
+          "row": "[fine] category OA at window start (9 common fixed features) => dK_W > 0, W1-W3 pooled; Gr"
+        },
+        {
+          "ci_high": [
+            "0.059239",
+            "0.042395"
+          ],
+          "ci_low": [
+            "-0.046279",
+            "-0.063106"
+          ],
+          "city": "HH",
+          "cluster_unit": "spatial_block_k24",
+          "estimate": [
+            "0.001065",
+            "-0.014842"
+          ],
+          "family": "none",
+          "hypothesis": "H3a",
+          "p_boot": [
+            "0.913457",
+            "0.630315"
+          ],
+          "role": "sensitivity",
+          "row": "[fine] partial Spearman(g(c)_P, dK_F | dK_P, K_pivot), pivots 2021 and 2023 pooled"
+        },
+        {
+          "ci_high": [
+            "0.074479",
+            "0.077691"
+          ],
+          "ci_low": [
+            "-0.042183",
+            "-0.039655"
+          ],
+          "city": "HH",
+          "cluster_unit": "spatial_block_k24",
+          "estimate": [
+            "0.015237",
+            "0.017724"
+          ],
+          "family": "none",
+          "hypothesis": "H3b",
+          "p_boot": [
+            "0.626313",
+            "0.565283"
+          ],
+          "role": "sensitivity",
+          "row": "[fine] partial Spearman(dK_P, g(c)_F | g(c)_P, K_start(P)), pivots 2021 and 2023 pooled"
+        },
+        {
+          "ci_high": [
+            "0.044922",
+            "0.046407"
+          ],
+          "ci_low": [
+            "-0.055849",
+            "-0.054386"
+          ],
+          "city": "HH",
+          "cluster_unit": "spatial_block_k24",
+          "estimate": [
+            "-0.004887",
+            "-0.003212"
+          ],
+          "family": "none",
+          "hypothesis": "H3c",
+          "p_boot": [
+            "0.842421",
+            "0.889445"
+          ],
+          "role": "sensitivity",
+          "row": "[fine] Spearman(g(c)_W, dK_W), same window, W1-W3 pooled"
+        },
+        {
+          "ci_high": [
+            "0.122580",
+            "0.122524"
+          ],
+          "ci_low": [
+            "0.032815",
+            "0.032745"
+          ],
+          "city": "BER-HH",
+          "cluster_unit": "spatial_block_k24",
+          "estimate": [
+            "0.076600",
+            "0.076572"
+          ],
+          "family": "none",
+          "hypothesis": "H2",
+          "role": "sensitivity",
+          "row": "[fine] Delta = theta_BER - theta_HH (oof_auc_logit; category OA at window start (9 common "
+        },
+        {
+          "ci_high": [
+            "0.072210",
+            "0.089094"
+          ],
+          "ci_low": [
+            "-0.083171",
+            "-0.068005"
+          ],
+          "city": "BER-HH",
+          "cluster_unit": "spatial_block_k24",
+          "estimate": [
+            "-0.000158",
+            "0.015750"
+          ],
+          "family": "none",
+          "hypothesis": "H3a",
+          "p_boot": [
+            "0.968484",
+            "0.717359"
+          ],
+          "role": "sensitivity",
+          "row": "[fine] Delta = theta_BER - theta_HH (partial_spearman; partial Spearman(g(c)_P, dK_F | dK_"
+        },
+        {
+          "ci_high": [
+            "0.040297",
+            "0.037468"
+          ],
+          "ci_low": [
+            "-0.118576",
+            "-0.122350"
+          ],
+          "city": "BER-HH",
+          "cluster_unit": "spatial_block_k24",
+          "estimate": [
+            "-0.034985",
+            "-0.037472"
+          ],
+          "family": "none",
+          "hypothesis": "H3b",
+          "p_boot": [
+            "0.353177",
+            "0.312156"
+          ],
+          "role": "sensitivity",
+          "row": "[fine] Delta = theta_BER - theta_HH (partial_spearman; partial Spearman(dK_P, g(c)_F | g(c"
+        },
+        {
+          "ci_high": [
+            "0.079205",
+            "0.076490"
+          ],
+          "ci_low": [
+            "-0.079500",
+            "-0.080333"
+          ],
+          "city": "BER-HH",
+          "cluster_unit": "spatial_block_k24",
+          "estimate": [
+            "-0.001790",
+            "-0.003465"
+          ],
+          "family": "none",
+          "hypothesis": "H3c",
+          "p_boot": [
+            "0.952476",
+            "0.931466"
+          ],
+          "role": "sensitivity",
+          "row": "[fine] Delta = theta_BER - theta_HH (spearman; Spearman(g(c)_W, dK_W), same window, W1-W3 "
+        },
+        {
+          "ci_high": [
+            "0.124860",
+            "0.124709"
+          ],
+          "ci_low": [
+            "0.034314",
+            "0.033994"
+          ],
+          "city": "BER-HH",
+          "cluster_unit": "spatial_block_k24",
+          "estimate": [
+            "0.078196",
+            "0.078168"
+          ],
+          "family": "none",
+          "hypothesis": "H2",
+          "role": "sensitivity",
+          "row": "[fine_W24] Delta = theta_BER - theta_HH (oof_auc_logit; category OA at window start (9 com"
+        },
+        {
+          "ci_high": [
+            "0.072297",
+            "0.089156"
+          ],
+          "ci_low": [
+            "-0.082673",
+            "-0.067777"
+          ],
+          "city": "BER-HH",
+          "cluster_unit": "spatial_block_k24",
+          "estimate": [
+            "0.000286",
+            "0.016193"
+          ],
+          "family": "none",
+          "hypothesis": "H3a",
+          "p_boot": [
+            "0.97949",
+            "0.703352"
+          ],
+          "role": "sensitivity",
+          "row": "[fine_W24] Delta = theta_BER - theta_HH (partial_spearman; partial Spearman(g(c)_P, dK_F |"
+        },
+        {
+          "ci_high": [
+            "0.040046",
+            "0.036995"
+          ],
+          "ci_low": [
+            "-0.119577",
+            "-0.122737"
+          ],
+          "city": "BER-HH",
+          "cluster_unit": "spatial_block_k24",
+          "estimate": [
+            "-0.035292",
+            "-0.037778"
+          ],
+          "family": "none",
+          "hypothesis": "H3b",
+          "p_boot": [
+            "0.346173",
+            "0.310155"
+          ],
+          "role": "sensitivity",
+          "row": "[fine_W24] Delta = theta_BER - theta_HH (partial_spearman; partial Spearman(dK_P, g(c)_F |"
+        },
+        {
+          "ci_high": [
+            "0.078678",
+            "0.075840"
+          ],
+          "ci_low": [
+            "-0.079739",
+            "-0.081354"
+          ],
+          "city": "BER-HH",
+          "cluster_unit": "spatial_block_k24",
+          "estimate": [
+            "-0.002247",
+            "-0.003922"
+          ],
+          "family": "none",
+          "hypothesis": "H3c",
+          "p_boot": [
+            "0.941471",
+            "0.926463"
+          ],
+          "role": "sensitivity",
+          "row": "[fine_W24] Delta = theta_BER - theta_HH (spearman; Spearman(g(c)_W, dK_W), same window, W1"
+        }
+      ]
+    },
     "diagnostic_drop_sets": {
       "BER/diag:mapping": {
         "basis": "OSM total-POI growth 2019-2025",
@@ -3066,18 +8118,18 @@
         0.522751
       ],
       "HH/H1": [
-        0.59596,
-        0.855556,
-        0.757576,
-        0.738636,
-        0.846154
+        0.616162,
+        0.811111,
+        0.717172,
+        0.715909,
+        0.692308
       ],
       "HH/H2": [
-        0.595106,
+        0.602892,
         0.615927,
-        0.52862,
-        0.485222,
-        0.29
+        0.520763,
+        0.487685,
+        0.2825
       ]
     },
     "ge5000_population_dates": {
@@ -3228,8 +8280,8 @@
           "min": -0.146341,
           "n": 99,
           "q1": 0.225676,
-          "q3": 0.555927,
-          "total": 38.852215
+          "q3": 0.54864,
+          "total": 38.724453
         },
         "popgrowth_2018_2024": {
           "max": 0.755662,
@@ -3323,14 +8375,14 @@
         "Entertainment": 0.232323,
         "Gastronomy": 0.616162,
         "Retail": 0.686869,
-        "Services": 0.363636,
+        "Services": 0.353535,
         "Sports and Recreation": 0.323232
       },
       "HH/matched/2021": {
         "Entertainment": 0.232323,
         "Gastronomy": 0.666667,
         "Retail": 0.686869,
-        "Services": 0.414141,
+        "Services": 0.40404,
         "Sports and Recreation": 0.383838
       },
       "HH/matched/2023": {
@@ -3420,71 +8472,71 @@
         "where": "window 2023-2025"
       },
       {
-        "block_moran_I": -0.127787,
-        "block_p_sim": 0.265,
+        "block_moran_I": -0.126728,
+        "block_p_sim": 0.266,
         "city": "HH",
         "hypothesis": "H3a",
-        "moran_I": -0.005213,
+        "moran_I": -0.007242,
         "n": 99,
-        "p_sim": 0.459,
+        "p_sim": 0.467,
         "where": "pivot 2021"
       },
       {
-        "block_moran_I": -0.097054,
-        "block_p_sim": 0.382,
+        "block_moran_I": -0.091033,
+        "block_p_sim": 0.417,
         "city": "HH",
         "hypothesis": "H3b",
-        "moran_I": 0.015594,
+        "moran_I": 0.014001,
         "n": 99,
-        "p_sim": 0.352,
+        "p_sim": 0.362,
         "where": "pivot 2021"
       },
       {
-        "block_moran_I": 0.008839,
-        "block_p_sim": 0.345,
+        "block_moran_I": 0.011877,
+        "block_p_sim": 0.338,
         "city": "HH",
         "hypothesis": "H3a",
-        "moran_I": 0.045859,
+        "moran_I": 0.046179,
         "n": 99,
-        "p_sim": 0.187,
+        "p_sim": 0.185,
         "where": "pivot 2023"
       },
       {
-        "block_moran_I": 0.125264,
-        "block_p_sim": 0.126,
+        "block_moran_I": 0.13707,
+        "block_p_sim": 0.108,
         "city": "HH",
         "hypothesis": "H3b",
-        "moran_I": 0.292084,
+        "moran_I": 0.283672,
         "n": 99,
         "p_sim": 0.001,
         "where": "pivot 2023"
       },
       {
-        "block_moran_I": -0.104409,
-        "block_p_sim": 0.353,
+        "block_moran_I": -0.103974,
+        "block_p_sim": 0.357,
         "city": "HH",
         "hypothesis": "H3c",
-        "moran_I": 0.054197,
+        "moran_I": 0.054745,
         "n": 99,
-        "p_sim": 0.175,
+        "p_sim": 0.17,
         "where": "window 2019-2021"
       },
       {
-        "block_moran_I": -0.064352,
-        "block_p_sim": 0.427,
+        "block_moran_I": -0.062301,
+        "block_p_sim": 0.437,
         "city": "HH",
         "hypothesis": "H3c",
-        "moran_I": 0.030237,
+        "moran_I": 0.028751,
         "n": 99,
-        "p_sim": 0.265,
+        "p_sim": 0.276,
         "where": "window 2021-2023"
       },
       {
-        "block_moran_I": -0.072904,
-        "block_p_sim": 0.435,
+        "block_moran_I": -0.072928,
+        "block_p_sim": 0.436,
         "city": "HH",
         "hypothesis": "H3c",
-        "moran_I": 0.053114,
+        "moran_I": 0.053469,
         "n": 99,
         "p_sim": 0.153,
         "where": "window 2023-2025"
@@ -4229,7 +9281,7 @@
     },
     "run": {
       "n_boot": 1999,
-      "run_sha": "af2312b5c72c",
+      "run_sha": "f7d1257f4185",
       "seed": 42,
       "seed_x8_hh": 43
     },
