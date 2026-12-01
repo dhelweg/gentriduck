@@ -50,6 +50,14 @@
 -- - OSM POIs with coordinates outside Hamburg administrative boundaries
 -- (falling within the ingestion bbox but outside city limits, e.g. neighbouring
 -- Schleswig-Holstein/Niedersachsen municipalities near the border)
+-- - #374: POIs inside WFS Gebiet 106001, a placeholder rectangle outside the
+-- city (near Quickborn) -- excluded here, upstream of every Hamburg POI stock
+-- and city total (fct_poi_development -> int_poi_development_native /
+-- int_poi_c5_share_native; int_poi_offering_advantage -> the OA panels;
+-- mart_area_amenities). R-C2: outside = less than half of the Gebiet's area
+-- in the union of the LGV WFS Stadtteil polygons, see
+-- int_hamburg_gebiet_stadtteil. 200 / 231 / 449 / 458 POIs in 2019 / 2021 /
+-- 2023 / 2025 (0.5-0.8 % of the Hamburg totals) left the city totals.
 -- These are expected NULLs; see the assert_null_rate_below test below. No
 -- Hamburg-specific NULL-rate baseline exists yet (Berlin's 9-11% reflects
 -- Berlin's Grunewald/Wannsee/Tegel geography specifically) -- the 12% warn
@@ -59,7 +67,9 @@
 -- Not methodology-bearing: this is a spatial join using an already-approved
 -- predicate (ST_Within, same as Berlin's C3-join, geo-DS approved in Epic C),
 -- applied to a new city's geometry/POI pair. It does not introduce a new
--- weighting, normalization, or index-construction method.
+-- weighting, normalization, or index-construction method. Exception: the #374
+-- outside-city exclusion changes the Hamburg POI city totals and is gated
+-- (R-C1) with int_hamburg_gebiet_stadtteil.
 --
 -- Graceful degradation:
 -- When no Hamburg OSM parquet files exist (stg_osm_poi has zero HH rows) OR no
@@ -71,6 +81,7 @@
 -- dbt_meta_owner: data-engineer
 -- depends_on: {{ ref('int_osm_poi_harmonized') }}
 -- depends_on: {{ ref('stg_hamburg_geo') }}
+-- depends_on: {{ ref('int_hamburg_gebiet_stadtteil') }}
 {{ config(materialized="table", meta={"dbt_meta_owner": "data-engineer"}) }}
 
 {% if execute %}
@@ -113,10 +124,21 @@
 
         -- Hamburg statistisches-Gebiet geometries (finest grain, subarea_l2,
         -- ADR-0014 Pillar-1 mapping table). Single 'current' vintage.
+        -- #374: Gebiete outside the city (int_hamburg_gebiet_stadtteil
+        -- .is_outside_city -- 106001, a placeholder rectangle near Quickborn)
+        -- take no POIs, so their POIs stay area_code = NULL like any other POI
+        -- beyond the city boundary and never reach a Hamburg stock or city total.
         gebiet_geoms as (
-            select area_code, area_vintage, st_geomfromwkb(geometry_wkb) as geom
-            from {{ ref("stg_hamburg_geo") }}
-            where geometry_wkb is not null and area_level = 'subarea_l2'
+            select
+                geo.area_code,
+                geo.area_vintage,
+                st_geomfromwkb(geo.geometry_wkb) as geom
+            from {{ ref("stg_hamburg_geo") }} as geo
+            inner join
+                {{ ref("int_hamburg_gebiet_stadtteil") }} as gs
+                on geo.area_code = gs.gebiet_code
+                and not gs.is_outside_city
+            where geo.geometry_wkb is not null and geo.area_level = 'subarea_l2'
         ),
 
         -- Spatial join, deduplicated for boundary POIs (same pattern as

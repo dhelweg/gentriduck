@@ -16,8 +16,10 @@
 -- The parent Stadtteil comes from dim_area_hierarchy's Gebiet -> Stadtteil
 -- edge (OA-D1b, #240), the same edge the Gebiet pages' "Up:" link uses, so
 -- the label and the link never disagree. The Stadtteil name is the WFS name
--- from stg_hamburg_geo. A Gebiet without a resolved parent (none today)
--- would get 'Gebiet <code>'.
+-- from stg_hamburg_geo. A Gebiet without a resolved parent gets
+-- 'Gebiet <code>' -- since #374 that is 106001, the WFS placeholder outside
+-- the city (int_hamburg_gebiet_stadtteil), formerly 'Schnelsen · Gebiet
+-- 106001'.
 --
 -- Uniqueness: the code fallback is unique by construction. An OSM label
 -- can repeat when two Gebiete in one Stadtteil each contain a node with the

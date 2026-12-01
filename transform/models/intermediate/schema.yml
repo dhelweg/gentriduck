@@ -278,12 +278,13 @@ models:
       sign-off required).
 
       OA-D1b (#240, ADR-0024 D4, 2026-07-17): adds Hamburg statistisches
-      Gebiet (subarea_l2) -> Stadtteil (subarea_l1). Confirmed (spike) that
-      Gebiet has neither a source-provided parent attribute nor a code-prefix-
-      derivable one (see model SQL header) -- resolved via a
-      ST_Within(centroid, parent_geom) spatial crosswalk instead, with a
-      nearest-Stadtteil fallback for the 2 of 943 Gebiete whose centroid falls
-      outside every Stadtteil polygon. THIS EDGE IS METHODOLOGY-BEARING
+      Gebiet (subarea_l2) -> Stadtteil (subarea_l1). #374 (2026-12-01): the
+      edge now follows the Gebiet-code prefix rule (Stadtteil number = code
+      minus its last 3 digits, mapped by seed_hamburg_stadtteil_nummer),
+      resolved in int_hamburg_gebiet_stadtteil, instead of OA-D1b's centroid
+      containment with a nearest-Stadtteil fallback. Identical for 942 of 943
+      Gebiete; 106001 (a placeholder rectangle outside the city, formerly
+      Schnelsen by the fallback) has no edge. THIS EDGE IS METHODOLOGY-BEARING
       (new spatial method, per CLAUDE.md's R-C1 catch-all "any model that
       changes ... spatial method") -- geo-DS + domain-expert dual sign-off
       required before integration into develop, same requirement as
@@ -1408,6 +1409,77 @@ models:
               config:
                 where: "osm_id is not null"
 
+  - name: int_hamburg_gebiet_stadtteil
+    description: >
+      #374: Hamburg statistisches Gebiet (subarea_l2) -> Stadtteil
+      (subarea_l1), one row per LGV WFS Gebiet (all 943, scored or not), by
+      the Gebiet-code prefix rule: Stadtteil number = the code minus its last
+      3 digits, mapped to the Stadtteil-Schluessel by
+      seed_hamburg_stadtteil_nummer (8/9/10 = former Hamm-Nord/-Mitte/-Sued
+      -> Hamm). R-C2: confirmed by the Sozialmonitoring Stadtteil names (BSW,
+      dl-de/by-2.0, all 862 scored Gebiete) and the LGV WFS geometry (all 942
+      inside-city Gebiete). A Gebiet with less than half of its area inside
+      the Stadtteil polygons is outside the city (106001, a placeholder
+      rectangle near Quickborn): no Stadtteil, and int_osm_poi_hamburg gives
+      it no POIs. Read by dim_area_hierarchy (Hamburg Gebiet edge) and
+      int_osm_poi_hamburg. Hamburg-specific per ADR-0005. Methodology-bearing
+      (R-C1).
+    meta:
+      dbt_meta_owner: data-engineer
+    columns:
+      - name: city_code
+        description: Always 'HH'.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ["HH"]
+      - name: gebiet_code
+        description: Statistisches Gebiet code (WFS `statgebiet`).
+        data_tests:
+          - not_null
+          - unique
+      - name: stadtteil_nummer
+        description: The Gebiet code minus its last 3 digits (Stadtteil number).
+        data_tests:
+          - not_null
+      - name: stadtteil_code
+        description: >
+          Assigned Stadtteil-Schluessel (subarea_l1 area_code); NULL only when
+          assignment_method = 'unassigned_outside_city'.
+        data_tests:
+          - not_null:
+              config:
+                where: "assignment_method != 'unassigned_outside_city'"
+      - name: assignment_method
+        description: >
+          'code_prefix' (the rule), 'unassigned_outside_city' (no Stadtteil),
+          or 'nearest_centroid_fallback' (last resort for a Stadtteil number
+          missing from the seed; expected 0 --
+          test_374_hh_gebiet_stadtteil_method_counts).
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values:
+                  [
+                    "code_prefix",
+                    "unassigned_outside_city",
+                    "nearest_centroid_fallback",
+                  ]
+      - name: is_outside_city
+        description: True iff assignment_method = 'unassigned_outside_city'.
+        data_tests:
+          - not_null
+      - name: in_city_area_share
+        description: >
+          Share of the Gebiet's area inside the union of the Stadtteil
+          polygons (EPSG:25832). Below 0.5 = outside the city.
+      - name: dominant_overlap_stadtteil_code
+        description: >
+          The Stadtteil the Gebiet overlaps most; diagnostic, checked against
+          stadtteil_code by test_374_hh_gebiet_stadtteil_spatial_agreement.
+
   - name: int_osm_poi_hamburg
     description: >
       H1 (#40) -- Spatial join model that assigns each Hamburg OSM POI to its
@@ -1422,7 +1494,10 @@ models:
       Berlin's EPSG:25833) -- first OSM-POI exercise of the ADR-0005 per-city
       CRS parameter. Left join: POIs outside all Gebiete receive
       area_code = NULL (water bodies, airport perimeter, out-of-city-limits
-      bbox spillover).
+      bbox spillover). #374: Gebiete flagged is_outside_city in
+      int_hamburg_gebiet_stadtteil (106001, a placeholder rectangle near
+      Quickborn) take no POIs, so their POIs leave every Hamburg stock and
+      city total.
       Graceful-degradation: returns zero rows when Hamburg OSM or geometry
       parquet files are absent so dbt build passes before ingestion is run.
       Materialised as table (spatial join is expensive; avoids recomputation
