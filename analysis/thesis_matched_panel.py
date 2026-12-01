@@ -4333,6 +4333,10 @@ def write_matched_metadata(path: Path, updates: dict, replace_all: bool = False)
 
 
 A5_REFERENCE_COMMIT = "13d9f3ff"  # PR Amendment 5 (F2): the pre-A5 reference result CSV
+# #374 data correction (PR revision log, 2026-12): the last binding result CSV before Hamburg
+# Gebiet 106001 left Schnelsen and the Hamburg POI city totals. The A5 list stays computed on this
+# run, so it keeps describing A5 only; the #374 changes are listed separately (findings §7.8).
+DC374_REFERENCE_COMMIT = "8215450ee"
 _REF_PATH = "docs/epic-e/matched-comparison-results.csv"
 
 
@@ -4455,6 +4459,63 @@ def a5_changes(records: list[dict], ref: list[dict] | None) -> dict:
     }
 
 
+_DC374_FIELDS = ("n", "estimate", "ci_low", "ci_high", "p_boot", "p_bh", "verdict", "holds")
+
+
+def dc374_changes(records: list[dict], ref: list[dict] | None) -> dict:
+    """#374 data correction: every row whose n, estimate, CI, p, verdict, holds or flags changed
+    against the last pre-correction result CSV (DC374_REFERENCE_COMMIT), before -> after."""
+    if ref is None:
+        return {"reference": DC374_REFERENCE_COMMIT, "available": False, "rows": []}
+
+    def key(r: dict) -> tuple:
+        return (
+            r["city"],
+            r["hypothesis"],
+            r["operationalisation"],
+            r["grain"],
+            r["cluster_unit"],
+            r["window"],
+            r["pivots"],
+        )
+
+    refm = {key(r): r for r in ref}
+    out = []
+    for r in records:
+        o = refm.get(key(r))
+        base = {
+            "city": r["city"],
+            "hypothesis": r["hypothesis"],
+            "row": r["operationalisation"][:90],
+            "role": r["role"],
+            "family": r["family"],
+            "cluster_unit": r["cluster_unit"],
+        }
+        if o is None:
+            out.append({**base, "change": "row not in the reference"})
+            continue
+        ch = {f: [o[f], str(r[f])] for f in _DC374_FIELDS if o[f] != str(r[f])}
+        fb = {f for f in o["flags"].split(";") if f}
+        fa = {f for f in r["flags"].split(";") if f}
+        if fb != fa:
+            ch["flags"] = {"removed": sorted(fb - fa), "added": sorted(fa - fb)}
+        if ch:
+            out.append({**base, **ch})
+    gone = [k for k in refm if k not in {key(r) for r in records}]
+    return {
+        "reference": DC374_REFERENCE_COMMIT,
+        "available": True,
+        "rows": out,
+        "n_estimate_changed": sum(1 for c in out if "estimate" in c),
+        "n_verdict_changed": sum(1 for c in out if "verdict" in c),
+        "n_flags_changed": sum(1 for c in out if "flags" in c),
+        "n_primary_verdict_changed": sum(
+            1 for c in out if "verdict" in c and c["family"] in ("T8", "N", "X8")
+        ),
+        "reference_rows_missing": len(gone),
+    }
+
+
 def main_matched(
     db: Path,
     n_boot: int,
@@ -4484,10 +4545,19 @@ def main_matched(
     run_meta = {k: v for k, v in meta.items() if k not in ("feature_lists_prefit", "blocks")}
     run_meta["run"] = {"run_sha": sha, "n_boot": n_boot, "seed": SEED, "seed_x8_hh": SEED_X8["HH"]}
     ref_rows, ref_sha = reference_records()
+    pre374_rows, pre374_sha = reference_records(DC374_REFERENCE_COMMIT)
+    # #374: the A5 list compares the pre-correction binding run with the A5 reference, so the
+    # data correction does not leak into the A5 disclosure (it has its own list, findings §7.8).
     run_meta["a5_changes"] = {
-        **a5_changes(records, ref_rows),
+        **a5_changes(pre374_rows if pre374_rows is not None else records, ref_rows),
+        "compared_run": DC374_REFERENCE_COMMIT if pre374_rows is not None else "this run",
         "reference_path": _REF_PATH,
         "reference_sha256": ref_sha,
+    }
+    run_meta["dc374_changes"] = {
+        **dc374_changes(records, pre374_rows),
+        "reference_path": _REF_PATH,
+        "reference_sha256": pre374_sha,
     }
     meta_all = write_matched_metadata(metadata_json, {"run": run_meta})
     print(f"[suite] wrote {results_csv} ({len(records)} rows) and {metadata_json}")
@@ -4816,6 +4886,53 @@ def _reading3_disclosure(records: list[dict], prim: dict) -> str:
         "Amendment 5 correction note (2026-11-05): A5.1 is unchanged and both flags stand. The "
         "B = 29 outputs were not retained; the description rests on the DE's record (metadata "
         "`run/disclosures/debug_runs`)."
+    )
+
+
+def _dc374_section(a, dc: dict) -> None:
+    """Findings §7.8: the #374 data correction and its generated before -> after table."""
+    a(
+        "**Data correction #374 (post-results, 2026-12; no rule changed).** Hamburg Gebiet 106001 "
+        "lies outside every Stadtteil and outside the city (a placeholder rectangle near Quickborn "
+        "in the LGV Gebiet layer); a nearest-centroid fallback had assigned it to Schnelsen, so its "
+        "OSM POIs (200 / 231 / 449 / 458 in 2019 / 2021 / 2023 / 2025) entered Schnelsen's stocks "
+        "and the Hamburg city totals. Since #374 the Gebiet → Stadtteil edge follows the Gebiet-code "
+        "prefix, and 106001 is unassigned and excluded from Hamburg POI stocks and city totals. This "
+        "restores §5 (stocks summed from all children in the unit polygon); the pre-registration "
+        "log records it as a data correction, not an amendment. 106001 is not scored in any "
+        "Sozialmonitoring edition and was never a balanced child. Rows whose n, estimate, CI, p, "
+        "verdict, Holds? or flags changed against the last pre-correction run (result CSV at commit "
+        f"{dc.get('reference', DC374_REFERENCE_COMMIT)}), before → after, generated from the two "
+        "CSVs:"
+    )
+    a("")
+    if not dc.get("available"):
+        a(f"- Reference CSV {DC374_REFERENCE_COMMIT} not readable from git; no list generated.")
+        return
+    rows = dc.get("rows", [])
+
+    def ba(c: dict, f: str) -> str:
+        return f"{c[f][0]} → {c[f][1]}" if f in c else "–"
+
+    a("| City | Hyp | Role | Row | Cluster | Estimate | CI low | CI high | Verdict | Flags |")
+    a("|---|---|---|---|---|---|---|---|---|---|")
+    for c in rows:
+        fl = c.get("flags", {})
+        flags = "; ".join(
+            [f"+{x}" for x in fl.get("added", [])] + [f"−{x}" for x in fl.get("removed", [])]
+        )
+        op = c["row"] if len(c["row"]) <= 60 else c["row"][:57] + "..."
+        a(
+            f"| {c['city']} | {c['hypothesis']} | {c['role']} | {op} | {c['cluster_unit']} "
+            f"| {ba(c, 'estimate')} | {ba(c, 'ci_low')} | {ba(c, 'ci_high')} "
+            f"| {ba(c, 'verdict')} | {flags or c.get('change', '–')} |"
+        )
+    a("")
+    a(
+        f"{len(rows)} rows changed: {dc.get('n_estimate_changed', 0)} estimates, "
+        f"{dc.get('n_flags_changed', 0)} flag sets, {dc.get('n_verdict_changed', 0)} verdicts "
+        f"({dc.get('n_primary_verdict_changed', 0)} in the primary families T8, N and X8); "
+        f"reference rows without a counterpart: {dc.get('reference_rows_missing', 0)}."
     )
 
 
@@ -5349,7 +5466,9 @@ def write_matched_findings(path: Path, records: list[dict], meta: dict) -> None:
         "`mapping_driven` and `popgrowth_driven` stay sign-only. A5.2 reads the ≥ 5,000 condition of "
         "the statement rule as BH over that panel's 8 X8 rows (NO DATA not in m). Rows whose flags, "
         "statement-rule outcome, family or verdict changed against the reference, before → after, "
-        "generated from the two CSVs, follow the reading-3 disclosure."
+        "generated from the two CSVs, follow the reading-3 disclosure. Since the #374 data "
+        f"correction the list compares the last pre-correction run (commit {DC374_REFERENCE_COMMIT}) "
+        "with the reference, so it shows A5 alone; the #374 changes are listed after it."
     )
     a("")
     a(_reading3_disclosure(records, prim))
@@ -5387,6 +5506,8 @@ def write_matched_findings(path: Path, records: list[dict], meta: dict) -> None:
             "4: `ewr_2022_interpolated` bookkeeping; 5: cluster floor 20 for G = 36 and iid) are "
             "code-review corrections, listed for completeness."
         )
+    a("")
+    _dc374_section(a, meta.get("run", {}).get("dc374_changes", {}))
     a("")
     a(
         "Implementation readings (ruled on in `docs/epic-e/371-implementation-readings-geo.md`, "
