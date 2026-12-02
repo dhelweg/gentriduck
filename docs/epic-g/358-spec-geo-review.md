@@ -1,5 +1,11 @@
 # #358 spec: geo-DS review
 
+> **Erratum (#375):** Where this document calls the thesis-variant `dynamism_class` a "2018
+> POI-dynamism projection/class", read: the 2018 thesis's own projection (0 / ±0.5 cuts) of the
+> official MSS Dynamik-Index — not POI-based. The replacement wording it prescribes for
+> `staging/`, `intermediate/` and `marts/schema.yml` is superseded by #375; do not re-apply it.
+> See `docs/epic-b/B5-findings-check.md` §2.
+
 - **Date:** 2026-11-06.
 - **Reviewed:** `docs/epic-g/358-spec.md` (domain expert, uncommitted).
 - **Evidence:** warehouse `data/gentriduck.duckdb`, opened read-only. I also read

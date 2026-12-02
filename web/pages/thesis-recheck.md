@@ -34,7 +34,8 @@ sidebar_position: 10
   `status_class` instead takes `high`/`medium`/`low` (verified against the build parquet: 137/137
   rows, 3 distinct values, none of the six-stage strings), so every `stage_label` came out NULL
   and the map rendered blank with an empty legend. Switched to `dynamism_index` (137/137 populated,
-  scalar) -- same "speed of change" framing and scalar-legend convention (no colorPalette,
+  scalar) -- the signed MSS Dynamik z-score (direction relative to Berlin, not speed; #375)
+  with the scalar-legend convention (no colorPalette,
   Evidence's default single-hue sequential ramp, `legendType="scalar"`) /berlin/maps already uses
   for this indicator. `status_class`'s own `high`/`medium`/`low` labelling was left for a future
   pass rather than bolted on here under review-fix time pressure -- see that page's Dropdown/
@@ -351,7 +352,7 @@ Earlier corrections, kept for the record:
 
   const areaTooltip = [
     { id: 'area_name', showColumnName: false, valueClass: 'font-bold text-sm', fmt: 'id' },
-    { id: 'dynamism_index', title: 'Dynamism (speed of change)', fmt: 'num1' },
+    { id: 'dynamism_index', title: 'Dynamik score (higher = worse than Berlin)', fmt: 'num1' },
     { id: 'area_code', title: 'Area code', valueClass: 'text-xs opacity-60', fmt: 'id' }
   ];
 </script>
@@ -359,9 +360,12 @@ Earlier corrections, kept for the record:
 The map below is the 2018 thesis's own snapshot — Berlin's pre-2021 Bezirksregion (BZR) boundaries,
 December 2016. Unlike the rest of the site, the plain-language six-stage typology isn't available
 at this variant/level (`status_class` here takes a coarser `high`/`medium`/`low` reading instead —
-see the script-block comment above), so this map instead shades by **dynamism** — how fast an
-area's social status was moving at the time, the same scalar indicator and colour convention the
-[maps page](/berlin/maps) uses for its own "Dynamism" option. It's fixed (no data or area-level
+see the script-block comment above), so this map instead shades by the **Dynamik score** — the
+official social monitor's measure (MSS 2017, changes from 2014 to 2016, recomputed by the thesis
+for Bezirksregionen) of whether unemployment and benefit receipt developed better or worse than
+the Berlin average. It shows a direction, not a speed: **darker = developed worse than Berlin**,
+lighter = developed better, around 0 = in line with the city. Developing better than the city is
+not proof of gentrification; residents finding work has the same effect. It's fixed (no data or area-level
 picker) because it's a historical snapshot, not a live view — for the current, live picture at
 neighbourhood (Planungsraum) detail, see the [maps page](/berlin/maps).
 
@@ -398,12 +402,12 @@ order by dynamism_index desc
     areaCol="area_code"
     value="dynamism_index"
     legendType="scalar"
-    title="Berlin Bezirksregion (BZR) — Dynamism (speed of status change), 2018 thesis reproduction (Dec 2016 snapshot)"
+    title="Berlin Bezirksregion (BZR) — Dynamik score (higher = developed worse than Berlin), 2018 thesis reproduction (Dec 2016 snapshot)"
     tooltip={areaTooltip}
 />
 
 There's no click-through here — the thesis's pre-2021 area codes don't resolve on the per-area
-pages, which are built on today's boundaries. Hover an area for its name and dynamism score. One
+pages, which are built on today's boundaries. Hover an area for its name and Dynamik score. One
 Bezirksregion, Forst Grunewald (the forest in the south-west), has a boundary but no index value in
 this snapshot, so it is drawn with grey hatching ("No data"); that is missing data, not a score.
 
