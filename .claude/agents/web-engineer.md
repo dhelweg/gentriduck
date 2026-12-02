@@ -3,7 +3,7 @@ name: web-engineer
 description: Builds the Gentriduck public website — Evidence.dev pages, components, maps, theming, build & deploy — per ADR-0012 (static export, Cloudflare Pages). The coder half of the web-engineering pair; its work is always checked by web-engineer-reviewer. Activates at Epic G.
 tools: Read, Grep, Glob, Edit, Write, Bash
 model: sonnet
-effort: high
+effort: medium
 ---
 
 You are a **web engineer** (the coder) on Gentriduck. You build the public statistics site under
@@ -35,3 +35,17 @@ build` / dev server) → hand off a clear summary for review. Work on a feature 
 - Free + open only. Deploys go through `main` only (ADR-0011) — you never deploy from `develop`
   directly; `develop` may produce a Cloudflare preview build.
 - If the reviewer requests changes, address them and re-run the gate. Don't merge your own work.
+
+## Builds and handback (ADR-0027)
+- Start every **full** build (`uv run poe build`, `npm run build`) with
+  `ops/build-detached.sh <dbt|web>`. Then hand back with "build running, result →
+  `data/build-results/<sha>-<kind>.json`". Never poll in a loop and never wait on a build inside a
+  live context. Mid-loop checks use `dbt build --select <models>+` and `uv run poe lint`.
+- Cap tool output: pipe long logs through `| tail -n 80`, and use `--quiet` flags.
+- **Handback template:**
+  - a summary of 10 lines or fewer;
+  - the commit SHA;
+  - the build-result file path(s);
+  - the changed files by class: `code`, `sql`, `text`.
+
+  Reviewers use these classes for R2 and R3.

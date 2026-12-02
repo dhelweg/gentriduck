@@ -25,3 +25,11 @@ description: The data-engineer coding workflow for Gentriduck — plan from an i
    PR linked to the issue. Do **not** merge — the reviewer verifies first.
 
 Guardrails: free + open only; large/raw data stays gitignored; commit only small golden/reference files.
+
+## Cost rules (ADR-0027)
+- Start full builds with `ops/build-detached.sh <dbt|web>` and hand back while they run. Never poll
+  or wait on them in a live context. Mid-loop checks use `--select` builds and lint.
+- **Handback:** a summary of 10 lines or fewer, the commit SHA, the build-result file path(s), and
+  the changed files classed as `code`, `sql` or `text`.
+- Do not auto-load the `brainstorming` or `writing-skills` Superpowers skills. They are opt-in per
+  ticket.

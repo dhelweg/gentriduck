@@ -419,7 +419,28 @@ line (timestamp, elapsed seconds, status) to the committed `ops/web-build-timing
 the Evidence prerender time (currently ~15 min for 559 pages) has a visible trend as page count
 grows (#247, future city expansion) before it becomes a release-time problem worth its own ADR.
 
-> **Cost note:** continuous mode burns usage continuously and will hit session limits; the
-> restart-on-reset loop handles that but it is not cheap. The light `sonnet`/`medium` defaults keep
-> it affordable; for an even lower-burn cadence, run the script under a `cron`/`systemd timer` window
-> instead of leaving it always-on.
+> **Cost note:** continuous mode burns usage continuously and will hit session limits. Since
+> ADR-0027 the script is tier-aware; see *Cost profile (`GD_TIER`)* below.
+
+## Cost profile (`GD_TIER`, ADR-0027)
+
+`GD_TIER` (env, default `t1`) selects the subscription-tier profile:
+
+| `GD_TIER` | Plan | devmode | Scan (`/loop`) | Quiet hours | Tickets in flight |
+|---|---|---|---|---|---|
+| `t1` | Pro | **refuses to start**; work interactively | – | – | 1 |
+| `t2` | Max 5x | on | every 2 h | 22–07 | 1 |
+| `t3` | Max 20x / Ultra | on | every 60 min | none | 2 |
+| `t4` | Team/Enterprise seat | on | every 60 min | 19–07 | 1 |
+
+- **Watchdog:** the idle threshold defaults to the scan interval + 30 min, so a session that is
+  idle between scans is not killed as hung.
+- **Usage limits:** after a usage-limit hit, the loop sleeps until the reset time the session
+  printed (one hour if that can't be parsed) instead of backing off exponentially.
+- **On a tier change:** update `GD_TIER` *and* the agent frontmatter (ADR-0027 §3), and say so in
+  CLAUDE.md.
+- **Reading usage:** run `/usage` in any session to see the current 5-hour and weekly use. The PM
+  compares `/usage` before and after a ticket against the ADR-0027 §5 budget, and pauses at 2×.
+- **Detached builds:** `ops/build-detached.sh <dbt|web>` runs a full build in the background. It
+  writes `data/build-results/<sha>-<kind>.json` (exit code, duration, last 80 log lines), so no
+  agent waits on a 13–25 min build inside a live context.

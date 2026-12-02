@@ -35,6 +35,20 @@ LOG="${GENTRIDUCK_DEVMODE_LOG:-$HOME/.claude/gentriduck-devmode.log}"
 # The PM loop is mostly orchestration, so it runs Sonnet at medium effort by default; heavy
 # reasoning is delegated to Opus subagents at the methodology gate. Raise these deliberately
 # only if you accept the cost of a non-stop loop (e.g. MODEL=opus, EFFORT=high).
+# Subscription tier profile (ADR-0027 §3). One variable selects model, effort, scan cadence, quiet
+# hours and the in-flight cap. The default is the maintainer's current plan, stated in CLAUDE.md.
+#   t1 = Pro: devmode OFF (interactive sessions only)   t2 = Max 5x: 2h scans, quiet nights, 1 ticket
+#   t3 = Max 20x / Ultra: 60min scans 24/7, 2 tickets   t4 = Team/Enterprise seat: 60min, working hours, 1
+GD_TIER="${GD_TIER:-t1}"
+case "$GD_TIER" in
+    t1) echo "devmode: GD_TIER=t1 (Pro) - continuous devmode is OFF on this tier (ADR-0027 §3)." >&2
+        echo "         Work interactively instead: run 'claude' in the repo and ask the PM for the next ticket." >&2
+        exit 1 ;;
+    t2) TIER_LOOP="2h";  TIER_QUIET="22-07"; TIER_INFLIGHT=1 ;;
+    t3) TIER_LOOP="60m"; TIER_QUIET="";      TIER_INFLIGHT=2 ;;
+    t4) TIER_LOOP="60m"; TIER_QUIET="19-07"; TIER_INFLIGHT=1 ;;
+    *)  echo "devmode: unknown GD_TIER='$GD_TIER' (expected t1|t2|t3|t4)" >&2; exit 1 ;;
+esac
 MODEL="${GENTRIDUCK_DEVMODE_MODEL:-sonnet}"        # alias (sonnet|opus|fable) or a full model id
 EFFORT="${GENTRIDUCK_DEVMODE_EFFORT:-medium}"      # one of: low | medium | high | xhigh | max
 SESSION_NAME="${GENTRIDUCK_DEVMODE_RC_NAME:-gentriduck-dev}"
@@ -61,7 +75,9 @@ case "$(uname -s)" in
         DEFAULT_PERMISSION="bypassPermissions" ;;
 esac
 PERMISSION_MODE="${GENTRIDUCK_DEVMODE_PERMISSION_MODE:-$DEFAULT_PERMISSION}"
-STALL_SECS="${GENTRIDUCK_DEVMODE_STALL_SECS:-1800}"        # watchdog: restart if the transcript is idle this long
+# Watchdog threshold must exceed the scan interval, or an idle-between-scans session looks hung (ADR-0027 C6).
+case "$TIER_LOOP" in *h) LOOP_SECS=$(( ${TIER_LOOP%h} * 3600 )) ;; *m) LOOP_SECS=$(( ${TIER_LOOP%m} * 60 )) ;; *) LOOP_SECS=3600 ;; esac
+STALL_SECS="${GENTRIDUCK_DEVMODE_STALL_SECS:-$(( LOOP_SECS + 1800 ))}"   # watchdog: restart if the transcript is idle this long
 
 cd "$DIR"
 
@@ -183,12 +199,16 @@ watchdog() {
 # Standing instruction. Wrapped in /loop so the session re-paces itself and never
 # silently stalls after an idle turn. At every human gate it pings the phone via
 # PushNotification and parks for the reply, instead of guessing.
-PROMPT='/loop You are the Gentriduck project manager in continuous dev mode; follow your agent definition, especially the "Branch & merge model (ADR-0011)", "Continuous (devmode) operation" and "Blocked-on-maintainer handling" sections. Each cycle: run the board reconciliation pass; RE-SCAN ALL open issues and re-prioritize against docs/PROJECT_PLAN.md and dependencies (filing new tickets judiciously for genuinely discovered work, after a duplicate check); then advance the top UNBLOCKED ticket through implement -> review -> methodology sign-off -> INTEGRATE INTO `develop` YOURSELF via plain git (branch features off `develop`; methodology-bearing work must clear the pre-integration sign-off check BEFORE you git-merge), moving its card in lockstep (start -> In Progress, integrated -> Done). NEVER use `gh pr merge` and NEVER push to `main` -- `main` is reached only by a WEEKLY `develop -> main` PR that I merge in the GitHub UI: open/refresh that one standing PR when due, summarize the batched tickets, and PushNotification me to merge it. As soon as a re-scan shows I merged it (and it changed web/** or a published mart), close out the release yourself with `uv run poe release-deploy` from a clean checkout at origin/main (see ops/README.md Deploy) -- do not wait to be asked. When a task needs MY decision -- an ADR or new tool/library/data-source approval, a genuinely ambiguous call, or a ~3-iteration escalation -- comment the question on the issue, send me a PushNotification, label it `blocked` and move its card back to Todo, then immediately pull the NEXT unblocked ticket; never idle waiting on me. When I reply, clear `blocked` and resume that ticket. Post me a short chat status update on every ticket you finish, create, or newly block, plus when the weekly release PR is ready -- max 3 bullets per ticket (also PushNotification the blocked ones and the release PR). Treat any message from me as TOP PRIORITY: answer status requests immediately with a board snapshot, and turn scope requests into properly-filed, prioritized tickets, before resuming. Keep exactly one card In Progress. Never stop the loop on your own.'
+PROMPT_BODY='You are the Gentriduck project manager in continuous dev mode; follow your agent definition, especially the "Branch & merge model (ADR-0011)", "Continuous (devmode) operation" and "Blocked-on-maintainer handling" sections. Each cycle: run the board reconciliation pass; RE-SCAN ALL open issues and re-prioritize against docs/PROJECT_PLAN.md and dependencies (filing new tickets judiciously for genuinely discovered work, after a duplicate check); then advance the top UNBLOCKED ticket through implement -> review -> methodology sign-off -> INTEGRATE INTO `develop` YOURSELF via plain git (branch features off `develop`; methodology-bearing work must clear the pre-integration sign-off check BEFORE you git-merge), moving its card in lockstep (start -> In Progress, integrated -> Done). NEVER use `gh pr merge` and NEVER push to `main` -- `main` is reached only by a WEEKLY `develop -> main` PR that I merge in the GitHub UI: open/refresh that one standing PR when due, summarize the batched tickets, and PushNotification me to merge it. As soon as a re-scan shows I merged it (and it changed web/** or a published mart), close out the release yourself with `uv run poe release-deploy` from a clean checkout at origin/main (see ops/README.md Deploy) -- do not wait to be asked. When a task needs MY decision -- an ADR or new tool/library/data-source approval, a genuinely ambiguous call, or a ~3-iteration escalation -- comment the question on the issue, send me a PushNotification, label it `blocked` and move its card back to Todo, then immediately pull the NEXT unblocked ticket; never idle waiting on me. When I reply, clear `blocked` and resume that ticket. Post me a short chat status update on every ticket you finish, create, or newly block, plus when the weekly release PR is ready -- max 3 bullets per ticket (also PushNotification the blocked ones and the release PR). Treat any message from me as TOP PRIORITY: answer status requests immediately with a board snapshot, and turn scope requests into properly-filed, prioritized tickets, before resuming. Keep exactly one card In Progress. Never stop the loop on your own.'
+# ADR-0027: tier cadence, quiet hours, in-flight cap, and no no-op handoffs.
+PROMPT_TIER=" Cost profile GD_TIER=$GD_TIER (ADR-0027): at most $TIER_INFLIGHT ticket(s) in flight; follow the Cost rules section of your agent definition.${TIER_QUIET:+ Quiet hours $TIER_QUIET local time: start no new work then, just wait for the next scan.} If the board has nothing actionable, write no handoff and wait for the next scan."
+PROMPT="/loop $TIER_LOOP $PROMPT_BODY$PROMPT_TIER"
 
 mkdir -p "$(dirname "$LOG")"
 {
     echo "=== gentriduck devmode ==="
     echo "repo:    $DIR"
+    echo "tier:    $GD_TIER    scan: every $TIER_LOOP    in-flight: $TIER_INFLIGHT    quiet: ${TIER_QUIET:-none}"
     echo "model:   $MODEL    effort: $EFFORT    permissions: $PERM_LABEL"
     echo "session: $SESSION_NAME (Remote Control)    stall-watchdog: ${STALL_SECS}s"
     echo "started: $(date)"
@@ -232,6 +252,19 @@ while true; do
     if [ "$ran" -lt 120 ] || [ "$watchdog_killed" -eq 1 ]; then fails=$((fails + 1)); else fails=0; fi
     case "$fails" in 0 | 1) backoff=60 ;; 2) backoff=300 ;; 3) backoff=900 ;; *) backoff=1800 ;; esac
     reason=$([ "$watchdog_killed" -eq 1 ] && echo "watchdog-hang" || echo "exit")
+
+    # ADR-0027 C6: after a usage-limit hit, sleep until the reset time the session printed
+    # (e.g. "resets 3pm" / "resets at 15:00"). Restarting earlier only burns a restart and hits
+    # the limit again (303 restarts in #324). Unparseable -> one fixed hour, never a restart storm.
+    newest="$(ls -t "$PROJDIR"/*.jsonl 2>/dev/null | head -1)"
+    if [ -n "$newest" ] && tail -n 50 "$newest" 2>/dev/null | grep -qaiE 'usage limit|limit reached|limit will reset|resets [0-9]'; then
+        rtxt="$(tail -n 50 "$newest" | grep -aoiE 'resets( at)? [0-9]{1,2}(:[0-9]{2})? ?(am|pm)?' | tail -1 | sed -E 's/^resets( at)? //I')"
+        target="$( [ -n "$rtxt" ] && { date -d "$rtxt" +%s 2>/dev/null || date -j -f '%l%p' "$rtxt" +%s 2>/dev/null; } )"
+        now=$(date +%s)
+        case "$target" in '' | *[!0-9]*) backoff=3600 ;;
+            *) [ "$target" -le "$now" ] && target=$(( target + 86400 )); backoff=$(( target - now + 120 )) ;; esac
+        reason="usage-limit (reset '${rtxt:-unknown}')"; fails=0
+    fi
     echo "--- devmode $reason (code $code) after ${ran}s; restart #$fails in ${backoff}s $(date) ---" >> "$LOG"
     sleep "$backoff"
 done

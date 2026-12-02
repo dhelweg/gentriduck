@@ -4,7 +4,10 @@ Reviving a 2018 Berlin gentrification thesis on a modern, **free, open, local-fi
 growing it into a public, **multi-city** statistics website. Plan: `docs/PROJECT_PLAN.md`.
 Decisions: `docs/adr/`. Live backlog: the **Gentriduck** GitHub Project board.
 
-**Resuming?** Start with the latest session handoff in `docs/handoff/` for current state + next step.
+**Resuming?** Read `git log origin/develop --grep='^handoff:' -1`, then the board and the open PRs.
+There are no status files. Session state lives in integration merge commits and in empty
+`handoff:` commits (ADR-0027). To find the pre-2026-12 `docs/handoff/` notes, run
+`git log --diff-filter=D -1 -- docs/handoff`, then `git show <that-sha>^:docs/handoff/<file>`.
 
 ## Golden rules
 1. **Free + open only.** No paid tools, no proprietary/internal data — ever. New tool/library/source
@@ -43,10 +46,13 @@ domain agents, methodology gate) remains authoritative. Adopted skills:
 
 | Skill | Purpose |
 |---|---|
-| `brainstorming` | Open-ended exploration of methodology / implementation options |
+| `brainstorming` | Open-ended exploration of methodology / implementation options. **Opt-in per ticket** (ADR-0027). |
 | `systematic-debugging` | Root-cause-first diagnosis of pipeline failures |
 | `verification-before-completion` | Check actual behaviour before marking a task done |
-| `writing-skills` | Methodology docs and whitepaper quality |
+| `writing-skills` | Methodology docs and whitepaper quality. **Opt-in per ticket** (ADR-0027). |
+
+Never auto-load the opt-in skills in implementer or reviewer runs: a loaded skill is resident
+context that every later call re-reads.
 
 **Install (per developer, one-time):** Install Superpowers via the Claude Code plugin marketplace.
 Pin the version in use here: **v7** (confirmed 2026-06-19). Bump only via an ADR-0009 amendment.
@@ -107,6 +113,33 @@ the thesis section, EWR codebook page, or peer-reviewed source it operationalize
 belongs in the SQL comment of the relevant model (e.g., `-- Thesis §3.2: dynamism_index = ...`).
 The reviewer checks this; an uncited methodology change is a `high`-severity finding.
 
+## Cost profile (ADR-0027)
+**Active tier: `GD_TIER=t1` (Pro).** On this tier continuous devmode is **off**: work in
+interactive sessions, about one a day, with **one subagent at a time**. The per-tier models, effort
+levels and cadence are in ADR-0027 §3. The T1 values are in the agent frontmatter; on a tier change,
+update the frontmatter and `GD_TIER` together.
+- **Spawns honour the frontmatter.** Opus runs only on a stated reason (R6), for example a
+  pre-registration, a new indicator or method, or a statistical subtlety.
+- **R1:** re-checks are fresh spawns that see only the findings IDs, the fix diff and a 10-line
+  summary.
+- **R2:** a text-only delta gets lint and no full build. The integrated SHA still needs one
+  passing web build if `web/**` changed.
+- **R3:** a first-pass review starts from the diff plus the implementer's SHA-pinned
+  build-result file.
+- **R4:** a small, coherent methodology change (wording, label, erratum, divergence note) may
+  use **one combined geo+domain session** that writes **two sign-off files with separate
+  verdicts**.
+  - **R-C1 is not relaxed:** two `Verdict: PASS` files are still required.
+  - R4 never applies to pre-registrations, new indicators, weight or normalisation changes, or
+    new spatial methods.
+  - A `concerns` verdict or a conflict between the lenses means separate spawns.
+- **R5:** a FAIL lists every finding with an ID and replacement text, in one pass.
+- **Builds:** run full builds with `ops/build-detached.sh <dbt|web>`, never waited on in a live
+  context. Run them on the first pass and once before integration; in between use `--select`
+  and lint.
+- **Budget trigger:** a ticket at 2× its §5 target pauses for the maintainer's call.
+- **No status files:** write a `handoff:` commit only when the state changed.
+
 ## Autonomous local run
 Claude **must run as the main session** (not a background subagent) so that `git push` and `gh`
 work. The pre-approved permissions + deny-list ship in the committed `.claude/settings.json`
@@ -115,7 +148,7 @@ do the one-time `tmux` install + interactive `claude` onboarding (theme + trust 
 *First run on a new machine* in [`ops/README.md`](ops/README.md). These run on the **Linux automation
 host** (the runner also works on macOS, and on Windows via WSL2).
 
-### Continuous dev mode (default) — `ops/gentriduck-devmode.sh`
+### Continuous dev mode — `ops/gentriduck-devmode.sh` (tiers t2–t4 only; refuses to start on t1)
 One long-lived **interactive** PM session with Claude Code **Remote Control** enabled, so you
 supervise and unblock it from your **phone** (Claude mobile app). It works the board task-by-task and
 **self-integrates finished, reviewed work into `develop`** (ADR-0011), pinging you only at real human

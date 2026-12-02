@@ -1,6 +1,6 @@
 # ADR-0027: Agentic coding cost profile by subscription tier
 
-- **Status:** Proposed. Nothing here applies until the maintainer approves it. Every change in section 6 needs that approval.
+- **Status:** Accepted on 2026-12-02. The maintainer chose option **(a)**: everything including R4, the combined geo+domain pass, as an R-C1 clarification. The active tier is **T1 (Pro)**. See *Decision record* at the end.
 - **Date:** 2026-12-02
 - **Issue:** #370
 - **Related:** ADR-0009 (Superpowers), ADR-0011 (develop/main and methodology gate R-C1), CLAUDE.md golden rule 3 (coder↔reviewer).
@@ -140,7 +140,7 @@ The rules only shrink the *input* to re-checks.
 | C6 | `ops/gentriduck-devmode.sh` | Add `GD_TIER` (t1/t2/t3/t4) setting `MODEL`, `EFFORT`, the `/loop` interval, `QUIET_HOURS` and `MAX_IN_FLIGHT`. T1 refuses to start devmode, with a message to work interactively. The standing prompt adds: "If the board has nothing actionable, exit without writing a handoff; sleep until next scan." The watchdog idle threshold must exceed the scan interval. Restart backoff after a limit hit: sleep until the parsed reset time, not exponential, which prevents restart storms (303 restarts in #324). |
 | C7 | `ops/build-detached.sh` (new; plain bash, also runs under WSL2/macOS) | Runs `uv run poe build` or `npm run build` with nohup, then writes `data/build-results/<sha>-<kind>.json` (exit code, duration, last 80 log lines). No new dependency. |
 | C8 | `CLAUDE.md` | Add a "Cost profile (ADR-0027)" section with: the tier table pointer, R1–R5 one-liners, the statement that "R4 produces two sign-off files and does not relax R-C1", the parallel cap, and the build rule. Amend the Superpowers table: `brainstorming` and `writing-skills` are opt-in per ticket. |
-| C9 | `docs/handoff/` + PM rule | Write a handoff only on state change. Each day, files older than 7 days fold into `archive/<yyyy-mm>.md`. Execute one cleanup now: 260 August files become one digest. Keep `state.json` current or delete it; the stale session-547 file is misleading. |
+| C9 | `docs/handoff/` + PM rule *(superseded by the decision record below)* | Write a handoff only on state change. Each day, files older than 7 days fold into `archive/<yyyy-mm>.md`. Execute one cleanup now: 260 August files become one digest. Keep `state.json` current or delete it; the stale session-547 file is misleading. |
 | C10 | `ops/README.md` | Document `GD_TIER`, the cadence, and how to read `/usage`. |
 | C11 | `docs/adr/0009-*.md` | Amendment note (append-only) recording the skill trimming in decision point 6. |
 
@@ -169,7 +169,7 @@ The rules only shrink the *input* to re-checks.
    - full builds per ticket (target ≤ first pass + 1 final);
    - Markdown-only rebuilds (target 0);
    - limit hits per week;
-   - handoff live-file count (target ≤ 20).
+   - handoff live-file count (target 0; handoffs are git commits, see decision record).
 3. Collect devmode transcripts from the Linux host for one week, which closes the data gap, and measure the scan-cycle cost.
 4. Accept or revise after 2 weeks. If R4 or R2 shows a gate escape, meaning a post-integration methodology or build defect traceable to a skipped step, revert that rule first.
 
@@ -179,3 +179,32 @@ The rules only shrink the *input* to re-checks.
 - https://support.claude.com/en/articles/11014257-about-claude-s-max-plan-usage (search snippet only, fetch 404; Max 5x/20x tiers)
 - https://code.claude.com/docs/en/ultrareview (`/code-review ultra` pricing, free runs, limits)
 - https://www.anthropic.com/news/claude-code-on-team-and-enterprise (premium seats, extra usage)
+
+## Decision record (2026-12-02)
+
+1. **Option (a) is approved.** That covers sections 2–6 including R4. R4 is an R-C1
+   clarification: a combined session still writes two sign-off files with separate verdicts, and
+   R-C1 is otherwise unchanged.
+2. **The tier is T1 (Pro).**
+   - The agent frontmatter carries the T1 column of section 3:
+     - PM: Sonnet, low.
+     - Implementers: Sonnet, medium.
+     - DE and web reviewers: Sonnet, low.
+     - Geo-DS and domain expert: Sonnet, medium, with Opus only via R6, for example for a
+       pre-registration.
+     - Architect: Opus, low.
+   - `GD_TIER` defaults to `t1`, and devmode refuses to start on it.
+   - One subagent runs at a time.
+3. **C9 is replaced: no status files.** The maintainer asked for fewer status files, the
+   existing ones cleaned up, and session state moved into git as commit messages.
+   - `docs/handoff/` (273 files plus `state.json`, about 243k tokens) is deleted in one commit.
+     The files remain in git history; find them with
+     `git log --diff-filter=D -1 -- docs/handoff`.
+   - From now on, integration merge commits carry the ticket summary.
+   - Open state goes in an empty `handoff: <date> <line>` commit on `develop`, written only when
+     the state changed. Resume with `git log origin/develop --grep='^handoff:' -1`.
+   - The board and the open PRs stay the primary state.
+   - Historical citations of individual handoff files, for example in the H-suite findings, stay
+     as they are and resolve through history.
+   - Methodology sign-off files are **not** status files. R-C1 needs them, and they stay.
+4. **Measurement** runs on the next comparable tickets, per section 8.

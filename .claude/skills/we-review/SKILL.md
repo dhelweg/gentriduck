@@ -35,3 +35,14 @@ report findings for the coder to fix.
 Content/data correctness is out of scope here — that's the data-analyst's and the methodology
 gate's concern for methodology-bearing pages (e.g. G2). This review is about the site **building,
 rendering, and staying within the ADR-0012 architecture**.
+
+## Cost rules (ADR-0027 R1–R3, R5, R6)
+- **First pass (R3):** start from the acceptance criteria, the diff, and the implementer's
+  build-result file for the same SHA. Rebuild if that evidence is missing, stale or contradictory,
+  or whenever you are in doubt.
+- **Re-check (R1):** verify the previous finding IDs against `git diff <reviewed-sha>..HEAD` and
+  check the delta for regressions only.
+- **Text-only delta (R2):** run lint and no full build. Record
+  `text-only delta, build skipped (R2)`.
+- **R5:** give every finding an ID, all in one pass.
+- **R6:** ask the PM for an Opus re-review with a stated reason.
