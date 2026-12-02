@@ -129,7 +129,8 @@
         -- If a POI is in the interior of a PLR far from any boundary, only its home
         -- PLR lies within the bandwidth; weight normalizes to 1.0 (same as hard join).
         poi_weight_sums as (
-            select snapshot_year, osm_id, sum(raw_weight) as total_weight
+            -- #390: exact (order-independent) sum -- see macros/exact_sum.sql.
+            select snapshot_year, osm_id, {{ exact_sum("raw_weight") }} as total_weight
             from poi_plr_distances
             group by snapshot_year, osm_id
         ),
@@ -233,7 +234,9 @@
                 -- Weighted fractional count: sum of normalized (+ leakage-guard)
                 -- weights for this POI category in this PLR. Replaces integer count
                 -- from hard join.
-                sum(contribution_weight) as weighted_count,
+                -- #390: exact (order-independent) sum, so a rebuild gives
+                -- bit-identical weighted_count (macros/exact_sum.sql).
+                {{ exact_sum("contribution_weight") }} as weighted_count,
                 count(*) as contributing_poi_count
             from poi_contributions
             group by

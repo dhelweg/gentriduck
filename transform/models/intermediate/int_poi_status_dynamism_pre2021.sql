@@ -77,19 +77,36 @@ select
     share_yoy_change,
     -- D3 density face (Thesis §3.2, p.47): relative POI richness vs lor_pre2021
     -- average.
-    (total_poi_count - avg(total_poi_count) over w_year)
-    / nullif(stddev(total_poi_count) over w_year, 0) as status_score,
+    -- #390 build determinism (docs/epic-c/390-rounding-note.md; same pattern as #363
+    -- section 7, docs/epic-c/363-geo-tolerance-note.md, and #380 for the *_improved
+    -- twins, docs/epic-c/380-rounding-note.md): status_score, dynamism_score_raw and
+    -- dynamism_score are round(..., 9) (z-scale, so an absolute 1e-9). Rebuilding with
+    -- no code change moved them by up to 5.3e-15 (parallel avg()/stddev() summation
+    -- order in the window aggregates), splitting mathematically equal values.
+    -- dynamism_score is the winsorized UNROUNDED z, rounded once. share_yoy_change is
+    -- deliberately NOT rounded: it is O(1e-4), so 9 decimals would be a 1e-5 relative
+    -- coarsening; it is bit-stable because int_poi_share_base_2021 sums exactly.
+    round(
+        (total_poi_count - avg(total_poi_count) over w_year)
+        / nullif(stddev(total_poi_count) over w_year, 0),
+        9
+    ) as status_score,
     -- D3 dynamism face (C5-corrected; index-definition.md §2.4): relative share growth.
     -- Raw (unwinsorized) value kept for diagnostics (QA-winsor, #268).
-    (share_yoy_change - avg(share_yoy_change) over w_year)
-    / nullif(stddev(share_yoy_change) over w_year, 0) as dynamism_score_raw,
+    round(
+        (share_yoy_change - avg(share_yoy_change) over w_year)
+        / nullif(stddev(share_yoy_change) over w_year, 0),
+        9
+    ) as dynamism_score_raw,
     -- QA-winsor (#268): winsorized at +/-3 SD -- the value governed downstream
     -- consumers (int_gentrification_ts B7 thesis-era panel) should read.
-    {{
-        winsorize(
-            "(share_yoy_change - avg(share_yoy_change) over w_year) / nullif(stddev(share_yoy_change) over w_year, 0)"
-        )
-    }}
-    as dynamism_score
+    round(
+        {{
+            winsorize(
+                "(share_yoy_change - avg(share_yoy_change) over w_year) / nullif(stddev(share_yoy_change) over w_year, 0)"
+            )
+        }},
+        9
+    ) as dynamism_score
 from lag_base
 window w_year as (partition by city_code, snapshot_year)

@@ -71,6 +71,10 @@ trajectory_type_label = "{% macro trajectory_type_label(type_col, n_editions_col
 # dbt-execute time (same convention as every stub above).
 offering_advantage_lq = "{% macro offering_advantage_lq(base_relation) %}with_bases as (select * from {{ base_relation }}) select * from with_bases{% endmacro %}"
 berlin_poi_kernel_weighted_counts = "{% macro berlin_poi_kernel_weighted_counts(poi_relation, lor_relation, vintage_predicate, bandwidth_m) %}select * from {{ poi_relation }}{% endmacro %}"
+# #390: stub for the project's exact_sum() macro (transform/macros/exact_sum.sql) so
+# sqlfluff's plain-jinja templater can parse call sites; same body as the real macro
+# (a fixed-point DECIMAL cast around SUM, optional FILTER / OVER), which is valid SQL as is.
+exact_sum = "{% macro exact_sum(expr, over=none, scale=18, filter=none) %}cast(sum(cast({{ expr }} as decimal(38, {{ scale }}))){% if filter is not none %} filter (where {{ filter }}){% endif %}{% if over is not none %} over ({{ over }}){% endif %} as double){% endmacro %}"
 
 [sqlfluff:templater:jinja:context]
 # Default value for file_count used in stg_osm_poi.sql graceful-degradation logic.

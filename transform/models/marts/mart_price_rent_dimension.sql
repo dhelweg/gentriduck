@@ -445,6 +445,13 @@ select
     c.mietspiegel_vintage_used,
     c.wohnlage_vintage_matched,
 
+    -- #390 build determinism (docs/epic-c/390-rounding-note.md; pattern of #363
+    -- section 7,
+    -- docs/epic-c/363-geo-tolerance-note.md, and #380,
+    -- docs/epic-c/380-rounding-note.md):
+    -- the three z-scores are round(..., 9) (z-scale, so an absolute 1e-9). Rebuilding
+    -- with no code change moved them by up to 1.5e-14 (parallel avg()/stddev_pop()
+    -- summation order in the *_moments CTEs), splitting mathematically equal values.
     -- Normalization: winsorized (1%/99%) z-scores per (city_code, snapshot_year)
     -- over non-NULL, non-low-n PLRs (geo condition 13; OECD/JRC 2008 polarity
     -- convention).
@@ -459,14 +466,26 @@ select
     -- is +positive.
     -- est_rent_zscore polarity: affordability-negative (high = less affordable);
     -- Bestandsmiete-lagging.
-    (greatest(bm.brw_p01, least(bm.brw_p99, c.brw_weighted_avg_eur_m2)) - bm.brw_mean)
-    / nullif(bm.brw_std, 0) as brw_zscore,
+    round(
+        (
+            greatest(bm.brw_p01, least(bm.brw_p99, c.brw_weighted_avg_eur_m2))
+            - bm.brw_mean
+        )
+        / nullif(bm.brw_std, 0),
+        9
+    ) as brw_zscore,
 
-    (greatest(wm.ws_p01, least(wm.ws_p99, c.wohnlage_score)) - wm.ws_mean)
-    / nullif(wm.ws_std, 0) as wohnlage_zscore,
+    round(
+        (greatest(wm.ws_p01, least(wm.ws_p99, c.wohnlage_score)) - wm.ws_mean)
+        / nullif(wm.ws_std, 0),
+        9
+    ) as wohnlage_zscore,
 
-    (greatest(em.er_p01, least(em.er_p99, c.est_rent_mid)) - em.er_mean)
-    / nullif(em.er_std, 0) as est_rent_zscore,
+    round(
+        (greatest(em.er_p01, least(em.er_p99, c.est_rent_mid)) - em.er_mean)
+        / nullif(em.er_std, 0),
+        9
+    ) as est_rent_zscore,
 
     -- BRW rank and percentile (geo condition 13):
     -- Rank is the HEADLINE presentation for heavy-tailed land values (G2 page).

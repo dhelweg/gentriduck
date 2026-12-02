@@ -36,6 +36,18 @@
   slice gets exactly the values that slice would get inside a larger union.
 #}
 {% macro offering_advantage_lq(base_relation) %}
+    -- #390 build determinism (docs/epic-c/390-rounding-note.md; same pattern as #363
+    -- section 7
+    -- (docs/epic-c/363-geo-tolerance-note.md) and #380
+    -- (docs/epic-c/380-rounding-note.md)):
+    -- (1) every window SUM below is an exact_sum (macros/exact_sum.sql), so the stocks
+    -- are bit-identical from build to build (DuckDB's parallel DOUBLE sum order
+    -- moved them by up to 2.9e-10); (2) oa_domain / oa_category / oa_type are
+    -- round(..., 9), which merges mathematically equal values into exact ties and
+    -- pins half-step values (BER 04041136 / 2010 / Other read 14.975000000000001 in one
+    -- build and 14.974999999999998 in the next, i.e. 14.98 vs 14.97 on the site).
+    -- Smallest genuine gap between distinct oa values in a ranking partition and
+    -- noise-tie counts are in the note, section 1.
     -- All parent-relative reference bases, computed as window SUMs over
     -- the caller's base relation (combined_base in int_poi_offering_advantage;
     -- same idiom as int_poi_share_base's
@@ -55,66 +67,31 @@
             -- t_a: this row's own leaf stock (already the finest grain).
             stock as type_stock_local,
             -- t_city: Σ_a t_a for this exact (domain, category, type) triple.
-            sum(stock) over (
-                partition by
-                    city_code,
-                    snapshot_year,
-                    area_vintage,
-                    weight_variant,
-                    poi_domain_h,
-                    poi_category_h,
-                    poi_type_h
-            ) as type_stock_city,
+            {{ exact_sum("stock", over="partition by city_code, snapshot_year, area_vintage, weight_variant, poi_domain_h, poi_category_h, poi_type_h") }}
+            as type_stock_city,
             -- c_a: category total within this PLR (sum over types in this
             -- category).
-            sum(stock) over (
-                partition by
-                    city_code,
-                    snapshot_year,
-                    area_code,
-                    area_vintage,
-                    weight_variant,
-                    poi_domain_h,
-                    poi_category_h
-            ) as category_stock_local,
+            {{ exact_sum("stock", over="partition by city_code, snapshot_year, area_code, area_vintage, weight_variant, poi_domain_h, poi_category_h") }}
+            as category_stock_local,
             -- c_city: Σ_a c_a city-wide.
-            sum(stock) over (
-                partition by
-                    city_code,
-                    snapshot_year,
-                    area_vintage,
-                    weight_variant,
-                    poi_domain_h,
-                    poi_category_h
-            ) as category_stock_city,
+            {{ exact_sum("stock", over="partition by city_code, snapshot_year, area_vintage, weight_variant, poi_domain_h, poi_category_h") }}
+            as category_stock_city,
             -- D_a = X_a: domain total within this PLR (sum over
             -- categories/types in this domain). Shared parent base for BOTH
             -- category-level and type-level OA (ADR-0017 D1 -- neither nests
             -- under category).
-            sum(stock) over (
-                partition by
-                    city_code,
-                    snapshot_year,
-                    area_code,
-                    area_vintage,
-                    weight_variant,
-                    poi_domain_h
-            ) as domain_stock_local,
+            {{ exact_sum("stock", over="partition by city_code, snapshot_year, area_code, area_vintage, weight_variant, poi_domain_h") }}
+            as domain_stock_local,
             -- D_city = X_city: Σ_a D_a city-wide.
-            sum(stock) over (
-                partition by
-                    city_code, snapshot_year, area_vintage, weight_variant, poi_domain_h
-            ) as domain_stock_city,
+            {{ exact_sum("stock", over="partition by city_code, snapshot_year, area_vintage, weight_variant, poi_domain_h") }}
+            as domain_stock_city,
             -- Σ_d d_a: all-domains grand total within this PLR (domain-level
             -- parent base).
-            sum(stock) over (
-                partition by
-                    city_code, snapshot_year, area_code, area_vintage, weight_variant
-            ) as all_domains_stock_local,
+            {{ exact_sum("stock", over="partition by city_code, snapshot_year, area_code, area_vintage, weight_variant") }}
+            as all_domains_stock_local,
             -- Σ_d d_city: all-domains grand total city-wide.
-            sum(stock) over (
-                partition by city_code, snapshot_year, area_vintage, weight_variant
-            ) as all_domains_stock_city
+            {{ exact_sum("stock", over="partition by city_code, snapshot_year, area_vintage, weight_variant") }}
+            as all_domains_stock_city
         from {{ base_relation }}
     )
 
@@ -149,23 +126,32 @@
         -- 71_oa.sql: (d_<domain>_stock / Σd) * oa_helper_total_d_<domain>_stock,
         -- where oa_helper = Σd_city / d_<domain>_city -- algebraically identical
         -- to this ratio-of-shares form (thesis §70/71; spatial-methods.md §11.1).
-        (domain_stock_local / nullif(all_domains_stock_local, 0))
-        / nullif(domain_stock_city / nullif(all_domains_stock_city, 0), 0) as oa_domain,
+        round(
+            (domain_stock_local / nullif(all_domains_stock_local, 0))
+            / nullif(domain_stock_city / nullif(all_domains_stock_city, 0), 0),
+            9
+        ) as oa_domain,
 
         -- category c ⊂ domain D: OA(c, a) = (c_a / D_a) / (c_city / D_city)
         -- 71_oa.sql, e.g. (c_cafe_stock / d_gastronomie_stock) *
         -- oa_helper_gastro_c_cafe_stock, oa_helper = d_gastronomie_city /
         -- c_cafe_city.
-        (category_stock_local / nullif(domain_stock_local, 0))
-        / nullif(category_stock_city / nullif(domain_stock_city, 0), 0) as oa_category,
+        round(
+            (category_stock_local / nullif(domain_stock_local, 0))
+            / nullif(category_stock_city / nullif(domain_stock_city, 0), 0),
+            9
+        ) as oa_category,
 
         -- type t ⊂ domain D (NOT category -- ADR-0017 D1): OA(t, a) =
         -- (t_a / D_a) / (t_city / D_city). 71_oa.sql, e.g.
         -- (t_restaurant_italiener_stock / d_gastronomie_stock) *
         -- oa_helper_gastro_t_restaurant_italiener_stock, oa_helper =
         -- d_gastronomie_city / t_restaurant_italiener_city.
-        (type_stock_local / nullif(domain_stock_local, 0))
-        / nullif(type_stock_city / nullif(domain_stock_city, 0), 0) as oa_type,
+        round(
+            (type_stock_local / nullif(domain_stock_local, 0))
+            / nullif(type_stock_city / nullif(domain_stock_city, 0), 0),
+            9
+        ) as oa_type,
 
         -- D-3 min-POI-base flags (#274 discharge -- see header comment above for
         -- the full rationale/threshold derivation). Keyed on each level's OWN

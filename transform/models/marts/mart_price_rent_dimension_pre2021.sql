@@ -135,55 +135,68 @@ with
 -- NULL-aware weighted average per covariate: numerator/denominator both restricted
 -- to contributing 2021 PLRs where the covariate is non-NULL, so a partially
 -- non-residential/low-n footprint discounts rather than zero-fills the estimate.
+-- #390 build determinism (docs/epic-c/390-rounding-note.md, section 4): the crosswalk
+-- sums are exact (macros/exact_sum.sql; the plain DOUBLE sums moved
+-- brw_weighted_avg_eur_m2 by up to 1.8e-12 between builds, one ulp of a ~4,000 EUR/m2
+-- value), so a rebuild is bit-identical. Deliberately NOT round(..., 9), unlike
+-- #363 section 7 / #380: the blended values contain genuine gaps in [1e-12, 1e-9) (down
+-- to 5.1e-12: crosswalk weights that sum to 1 +/- 1e-11), which a 9-decimal rounding
+-- would merge. Exactness alone makes the output stable.
 select
     city_code,
     snapshot_year,
     plr_id_pre2021 as area_code,
     'lor_pre2021' as area_vintage,
 
-    sum(
-        case
-            when brw_weighted_avg_eur_m2 is not null
-            then brw_weighted_avg_eur_m2 * weight
-        end
-    ) / nullif(
-        sum(case when brw_weighted_avg_eur_m2 is not null then weight end), 0
+    {{ exact_sum("case when brw_weighted_avg_eur_m2 is not null then brw_weighted_avg_eur_m2 * weight end") }}
+    / nullif(
+        {{ exact_sum("case when brw_weighted_avg_eur_m2 is not null then weight end") }},
+        0
     ) as brw_weighted_avg_eur_m2,
-    sum(case when brw_weighted_avg_eur_m2 is not null then weight end)
-    / nullif(sum(weight), 0) as brw_coverage_frac,
+    {{ exact_sum("case when brw_weighted_avg_eur_m2 is not null then weight end") }}
+    / nullif({{ exact_sum("weight") }}, 0) as brw_coverage_frac,
 
-    sum(case when wohnlage_score is not null then pct_einfach * weight end) / nullif(
-        sum(case when wohnlage_score is not null then weight end), 0
+    {{ exact_sum("case when wohnlage_score is not null then pct_einfach * weight end") }}
+    / nullif(
+        {{ exact_sum("case when wohnlage_score is not null then weight end") }}, 0
     ) as pct_einfach,
-    sum(case when wohnlage_score is not null then pct_mittel * weight end) / nullif(
-        sum(case when wohnlage_score is not null then weight end), 0
+    {{ exact_sum("case when wohnlage_score is not null then pct_mittel * weight end") }}
+    / nullif(
+        {{ exact_sum("case when wohnlage_score is not null then weight end") }}, 0
     ) as pct_mittel,
-    sum(case when wohnlage_score is not null then pct_gut * weight end)
-    / nullif(sum(case when wohnlage_score is not null then weight end), 0) as pct_gut,
+    {{ exact_sum("case when wohnlage_score is not null then pct_gut * weight end") }}
+    / nullif(
+        {{ exact_sum("case when wohnlage_score is not null then weight end") }}, 0
+    ) as pct_gut,
 
-    sum(weight * coalesce(total_n_addresses, 0)) as wohnlage_n_addresses_apportioned,
+    {{ exact_sum("weight * coalesce(total_n_addresses, 0)") }}
+    as wohnlage_n_addresses_apportioned,
     -- low_n if the apportioned address count is thin, or every contributing 2021
     -- PLR was itself low_n (mirrors mart_price_rent_dimension geo condition 7).
-    (sum(weight * coalesce(total_n_addresses, 0)) < 10)
+    ({{ exact_sum("weight * coalesce(total_n_addresses, 0)") }} < 10)
     or bool_and(coalesce(wohnlage_low_n, true)) as wohnlage_low_n,
 
-    sum(case when wohnlage_score is not null then wohnlage_score * weight end) / nullif(
-        sum(case when wohnlage_score is not null then weight end), 0
+    {{ exact_sum("case when wohnlage_score is not null then wohnlage_score * weight end") }}
+    / nullif(
+        {{ exact_sum("case when wohnlage_score is not null then weight end") }}, 0
     ) as wohnlage_score,
-    sum(case when wohnlage_score is not null then weight end)
-    / nullif(sum(weight), 0) as wohnlage_coverage_frac,
+    {{ exact_sum("case when wohnlage_score is not null then weight end") }}
+    / nullif({{ exact_sum("weight") }}, 0) as wohnlage_coverage_frac,
 
-    sum(case when est_rent_mid is not null then est_rent_mid * weight end) / nullif(
-        sum(case when est_rent_mid is not null then weight end), 0
+    {{ exact_sum("case when est_rent_mid is not null then est_rent_mid * weight end") }}
+    / nullif(
+        {{ exact_sum("case when est_rent_mid is not null then weight end") }}, 0
     ) as est_rent_mid,
-    sum(case when est_rent_low is not null then est_rent_low * weight end) / nullif(
-        sum(case when est_rent_low is not null then weight end), 0
+    {{ exact_sum("case when est_rent_low is not null then est_rent_low * weight end") }}
+    / nullif(
+        {{ exact_sum("case when est_rent_low is not null then weight end") }}, 0
     ) as est_rent_low,
-    sum(case when est_rent_high is not null then est_rent_high * weight end) / nullif(
-        sum(case when est_rent_high is not null then weight end), 0
+    {{ exact_sum("case when est_rent_high is not null then est_rent_high * weight end") }}
+    / nullif(
+        {{ exact_sum("case when est_rent_high is not null then weight end") }}, 0
     ) as est_rent_high,
-    sum(case when est_rent_mid is not null then weight end)
-    / nullif(sum(weight), 0) as est_rent_coverage_frac,
+    {{ exact_sum("case when est_rent_mid is not null then weight end") }}
+    / nullif({{ exact_sum("weight") }}, 0) as est_rent_coverage_frac,
 
     max(mietspiegel_vintage_used) as mietspiegel_vintage_used,
     max(wohnlage_vintage_matched) as wohnlage_vintage_matched

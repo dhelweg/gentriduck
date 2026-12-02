@@ -171,7 +171,12 @@ select
     -- 3.0
     legacy_gentrification_score as gentrification_score,  -- aliased for backward compat
     gentrification_score_prev,
-    (legacy_gentrification_score - gentrification_score_prev) as gentrification_delta,
+    -- #390 (docs/epic-c/390-rounding-note.md; pattern of #363 section 7 and #380): the
+    -- difference of two 9-decimal scores is rounded again, so an unchanged score reads
+    -- exactly 0 (not a +/-1e-16 residue that flips the sign of a displayed delta).
+    round(
+        legacy_gentrification_score - gentrification_score_prev, 9
+    ) as gentrification_delta,
     rank_current,
     rank_prev,
     -- rank_change: positive means moved up (lower rank number = better)

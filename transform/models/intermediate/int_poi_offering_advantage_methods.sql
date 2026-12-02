@@ -338,6 +338,25 @@ with
         from {{ ref("int_ewr_socioeco_hamburg") }}
     )
 
+-- #390 build determinism (docs/epic-c/390-rounding-note.md; same pattern as #363
+-- section 7, docs/epic-c/363-geo-tolerance-note.md, and #380,
+-- docs/epic-c/380-rounding-note.md): every method value below is round(..., 9),
+-- EXCEPT share_diff and raw_share (see below).
+-- The stocks come from int_poi_offering_advantage, whose window sums are exact
+-- (macros/exact_sum.sql), so they are already bit-stable; the rounding merges
+-- mathematically equal values into exact ties, turns the +/-1e-15 residue around an
+-- exact zero (log_lq, share_diff, zscore_slq: ~2,000 gaussian cells) into 0, and pins
+-- half-step display values. Per-column minimum genuine gaps: note section 1.
+-- #390 signed zero: log_lq and zscore_slq end in `+ 0.0`. round() of a tiny negative
+-- returns -0.0, which prints as "-0" in downloads and, being a different bit pattern
+-- from
+-- 0.0, would make two builds differ in 25 rows; -0.0 + 0.0 is +0.0 in IEEE 754.
+-- share_diff and raw_share are deliberately NOT rounded: at type level two distinct
+-- values sit 4.8e-11 apart in one taxon-year (a genuine gap in [1e-12, 1e-9)), which
+-- a 9-decimal rounding would merge. The exact stocks already make them bit-stable;
+-- what stays unmerged is the 20-ish noise-split ties per taxon-year family and the
+-- +/-1e-16 residue around an exact zero in ~2,000 gaussian share_diff cells (note
+-- section 1.2).
 select
     -- #281: canonicalized in the base CTE above (join_city_code) and reused
     -- here as the output city_code -- see base CTE comment.
@@ -360,20 +379,65 @@ select
     -- oa_domain_global_lq is algebraically identical to oa_domain_nested_lq
     -- (see header note 2) -- kept as its own column for a uniform six-method
     -- surface, not because it differs numerically at the domain level.
-    (base.domain_stock_local / nullif(base.all_domains_stock_local, 0)) / nullif(
-        base.domain_stock_city / nullif(base.all_domains_stock_city, 0), 0
+    round(
+        (base.domain_stock_local / nullif(base.all_domains_stock_local, 0))
+        / nullif(base.domain_stock_city / nullif(base.all_domains_stock_city, 0), 0),
+        9
     ) as oa_domain_global_lq,
-    (base.category_stock_local / nullif(base.all_domains_stock_local, 0)) / nullif(
-        base.category_stock_city / nullif(base.all_domains_stock_city, 0), 0
+    round(
+        (base.category_stock_local / nullif(base.all_domains_stock_local, 0))
+        / nullif(base.category_stock_city / nullif(base.all_domains_stock_city, 0), 0),
+        9
     ) as oa_category_global_lq,
-    (base.type_stock_local / nullif(base.all_domains_stock_local, 0)) / nullif(
-        base.type_stock_city / nullif(base.all_domains_stock_city, 0), 0
+    round(
+        (base.type_stock_local / nullif(base.all_domains_stock_local, 0))
+        / nullif(base.type_stock_city / nullif(base.all_domains_stock_city, 0), 0),
+        9
     ) as oa_type_global_lq,
 
     -- 3. log_lq -- ln() of the nested-LQ ratio (log-centred at 0).
-    ln(nullif(base.oa_domain, 0)) as oa_domain_log_lq,
-    ln(nullif(base.oa_category, 0)) as oa_category_log_lq,
-    ln(nullif(base.oa_type, 0)) as oa_type_log_lq,
+    -- #390: ln() of the UNROUNDED nested ratio (recomputed from the stocks, as
+    -- global_lq is), not of the 9-decimal-rounded oa_* pass-through, so a small LQ
+    -- (min ~0.007) is not distorted by the rounding of its argument.
+    round(
+        ln(
+            nullif(
+                (
+                    base.domain_stock_local / nullif(base.all_domains_stock_local, 0)
+                ) / nullif(
+                    base.domain_stock_city / nullif(base.all_domains_stock_city, 0), 0
+                ),
+                0
+            )
+        ),
+        9
+    )
+    + 0.0 as oa_domain_log_lq,
+    round(
+        ln(
+            nullif(
+                (
+                    base.category_stock_local / nullif(base.domain_stock_local, 0)
+                ) / nullif(
+                    base.category_stock_city / nullif(base.domain_stock_city, 0), 0
+                ),
+                0
+            )
+        ),
+        9
+    )
+    + 0.0 as oa_category_log_lq,
+    round(
+        ln(
+            nullif(
+                (base.type_stock_local / nullif(base.domain_stock_local, 0))
+                / nullif(base.type_stock_city / nullif(base.domain_stock_city, 0), 0),
+                0
+            )
+        ),
+        9
+    )
+    + 0.0 as oa_type_log_lq,
 
     -- 4. share_diff -- local_share minus city_share, parent-relative bases
     -- (percentage-point unit, NOT a ratio -- C7 never-blend with the LQ
@@ -391,35 +455,42 @@ select
     -- weight k = oa_min_poi_base_n (OA-D0 geo sign-off C4; Efron & Morris
     -- 1975; Agresti 2013 §3.3). shrunk_share = (local + k*city_share) /
     -- (local_base + k); shrunk_lq = shrunk_share / city_share.
-    (
+    round(
         (
-            base.domain_stock_local
-            + {{ var("oa_min_poi_base_n", 10) }}
-            * (base.domain_stock_city / nullif(base.all_domains_stock_city, 0))
+            (
+                base.domain_stock_local
+                + {{ var("oa_min_poi_base_n", 10) }}
+                * (base.domain_stock_city / nullif(base.all_domains_stock_city, 0))
+            ) / nullif(
+                base.all_domains_stock_local + {{ var("oa_min_poi_base_n", 10) }}, 0
+            )
         )
-        / nullif(base.all_domains_stock_local + {{ var("oa_min_poi_base_n", 10) }}, 0)
-    ) / nullif(
-        base.domain_stock_city / nullif(base.all_domains_stock_city, 0), 0
+        / nullif(base.domain_stock_city / nullif(base.all_domains_stock_city, 0), 0),
+        9
     ) as oa_domain_shrunk_lq,
-    (
+    round(
         (
-            base.category_stock_local
-            + {{ var("oa_min_poi_base_n", 10) }}
-            * (base.category_stock_city / nullif(base.domain_stock_city, 0))
+            (
+                base.category_stock_local
+                + {{ var("oa_min_poi_base_n", 10) }}
+                * (base.category_stock_city / nullif(base.domain_stock_city, 0))
+            )
+            / nullif(base.domain_stock_local + {{ var("oa_min_poi_base_n", 10) }}, 0)
         )
-        / nullif(base.domain_stock_local + {{ var("oa_min_poi_base_n", 10) }}, 0)
-    ) / nullif(
-        base.category_stock_city / nullif(base.domain_stock_city, 0), 0
+        / nullif(base.category_stock_city / nullif(base.domain_stock_city, 0), 0),
+        9
     ) as oa_category_shrunk_lq,
-    (
+    round(
         (
-            base.type_stock_local
-            + {{ var("oa_min_poi_base_n", 10) }}
-            * (base.type_stock_city / nullif(base.domain_stock_city, 0))
+            (
+                base.type_stock_local
+                + {{ var("oa_min_poi_base_n", 10) }}
+                * (base.type_stock_city / nullif(base.domain_stock_city, 0))
+            )
+            / nullif(base.domain_stock_local + {{ var("oa_min_poi_base_n", 10) }}, 0)
         )
-        / nullif(base.domain_stock_local + {{ var("oa_min_poi_base_n", 10) }}, 0)
-    ) / nullif(
-        base.type_stock_city / nullif(base.domain_stock_city, 0), 0
+        / nullif(base.type_stock_city / nullif(base.domain_stock_city, 0), 0),
+        9
     ) as oa_type_shrunk_lq,
 
     -- 6. raw_share -- local share alone, no city normalization (a
@@ -446,69 +517,81 @@ select
     -- (UNPIVOT drops NULLs) changed row count with it. The smallest genuine
     -- complement observed is q = 0.0053, six orders of magnitude above the
     -- cutoff. Same rule at all three levels.
-    case
-        when
-            base.domain_stock_city / nullif(base.all_domains_stock_city, 0) > 1e-9
-            and (base.all_domains_stock_city - base.domain_stock_city)
-            / nullif(base.all_domains_stock_city, 0)
-            > 1e-9
-            and base.all_domains_stock_local > 0
-        then
-            (
-                base.domain_stock_local
-                - base.all_domains_stock_local
-                * (base.domain_stock_city / base.all_domains_stock_city)
-            ) / sqrt(
-                base.all_domains_stock_local
-                * (base.domain_stock_city / base.all_domains_stock_city)
-                * (
-                    (base.all_domains_stock_city - base.domain_stock_city)
-                    / base.all_domains_stock_city
+    round(
+        case
+            when
+                base.domain_stock_city / nullif(base.all_domains_stock_city, 0) > 1e-9
+                and (base.all_domains_stock_city - base.domain_stock_city)
+                / nullif(base.all_domains_stock_city, 0)
+                > 1e-9
+                and base.all_domains_stock_local > 0
+            then
+                (
+                    base.domain_stock_local
+                    - base.all_domains_stock_local
+                    * (base.domain_stock_city / base.all_domains_stock_city)
+                ) / sqrt(
+                    base.all_domains_stock_local
+                    * (base.domain_stock_city / base.all_domains_stock_city)
+                    * (
+                        (base.all_domains_stock_city - base.domain_stock_city)
+                        / base.all_domains_stock_city
+                    )
                 )
-            )
-    end as oa_domain_zscore_slq,
-    case
-        when
-            base.category_stock_city / nullif(base.domain_stock_city, 0) > 1e-9
-            and (base.domain_stock_city - base.category_stock_city)
-            / nullif(base.domain_stock_city, 0)
-            > 1e-9
-            and base.domain_stock_local > 0
-        then
-            (
-                base.category_stock_local
-                - base.domain_stock_local
-                * (base.category_stock_city / base.domain_stock_city)
-            ) / sqrt(
-                base.domain_stock_local
-                * (base.category_stock_city / base.domain_stock_city)
-                * (
-                    (base.domain_stock_city - base.category_stock_city)
-                    / base.domain_stock_city
+        end,
+        9
+    )
+    + 0.0 as oa_domain_zscore_slq,
+    round(
+        case
+            when
+                base.category_stock_city / nullif(base.domain_stock_city, 0) > 1e-9
+                and (base.domain_stock_city - base.category_stock_city)
+                / nullif(base.domain_stock_city, 0)
+                > 1e-9
+                and base.domain_stock_local > 0
+            then
+                (
+                    base.category_stock_local
+                    - base.domain_stock_local
+                    * (base.category_stock_city / base.domain_stock_city)
+                ) / sqrt(
+                    base.domain_stock_local
+                    * (base.category_stock_city / base.domain_stock_city)
+                    * (
+                        (base.domain_stock_city - base.category_stock_city)
+                        / base.domain_stock_city
+                    )
                 )
-            )
-    end as oa_category_zscore_slq,
-    case
-        when
-            base.type_stock_city / nullif(base.domain_stock_city, 0) > 1e-9
-            and (base.domain_stock_city - base.type_stock_city)
-            / nullif(base.domain_stock_city, 0)
-            > 1e-9
-            and base.domain_stock_local > 0
-        then
-            (
-                base.type_stock_local
-                - base.domain_stock_local
-                * (base.type_stock_city / base.domain_stock_city)
-            ) / sqrt(
-                base.domain_stock_local
-                * (base.type_stock_city / base.domain_stock_city)
-                * (
-                    (base.domain_stock_city - base.type_stock_city)
-                    / base.domain_stock_city
+        end,
+        9
+    )
+    + 0.0 as oa_category_zscore_slq,
+    round(
+        case
+            when
+                base.type_stock_city / nullif(base.domain_stock_city, 0) > 1e-9
+                and (base.domain_stock_city - base.type_stock_city)
+                / nullif(base.domain_stock_city, 0)
+                > 1e-9
+                and base.domain_stock_local > 0
+            then
+                (
+                    base.type_stock_local
+                    - base.domain_stock_local
+                    * (base.type_stock_city / base.domain_stock_city)
+                ) / sqrt(
+                    base.domain_stock_local
+                    * (base.type_stock_city / base.domain_stock_city)
+                    * (
+                        (base.domain_stock_city - base.type_stock_city)
+                        / base.domain_stock_city
+                    )
                 )
-            )
-    end as oa_type_zscore_slq,
+        end,
+        9
+    )
+    + 0.0 as oa_type_zscore_slq,
 
     -- 8. density (OA-D3b remainder, #280) -- local stock / area_km2, PLR
     -- grain only (header note 8). NULL where area_km2 has no join match or
@@ -518,9 +601,9 @@ select
     -- completeness-contamination gate (OA-D0 geo sign-off C3) and must not
     -- be time-differenced without a D6 PASS (OA-D0 domain sign-off
     -- Condition C.2).
-    base.domain_stock_local / nullif(ak.area_km2, 0) as oa_domain_density,
-    base.category_stock_local / nullif(ak.area_km2, 0) as oa_category_density,
-    base.type_stock_local / nullif(ak.area_km2, 0) as oa_type_density,
+    round(base.domain_stock_local / nullif(ak.area_km2, 0), 9) as oa_domain_density,
+    round(base.category_stock_local / nullif(ak.area_km2, 0), 9) as oa_category_density,
+    round(base.type_stock_local / nullif(ak.area_km2, 0), 9) as oa_type_density,
 
     -- 9. percapita (OA-D3b remainder, #280) -- local stock per 1,000 EWR
     -- residents, EXACT snapshot_year = reference_year match only (header
@@ -529,13 +612,15 @@ select
     -- residents_total is zero. Domain sign-off Condition C: denominator is
     -- endogenous to displacement -- caveat travels with every downstream
     -- consumer.
-    base.domain_stock_local
-    / nullif(ewr.residents_total, 0)
-    * 1000 as oa_domain_percapita,
-    base.category_stock_local
-    / nullif(ewr.residents_total, 0)
-    * 1000 as oa_category_percapita,
-    base.type_stock_local / nullif(ewr.residents_total, 0) * 1000 as oa_type_percapita
+    round(
+        base.domain_stock_local / nullif(ewr.residents_total, 0) * 1000, 9
+    ) as oa_domain_percapita,
+    round(
+        base.category_stock_local / nullif(ewr.residents_total, 0) * 1000, 9
+    ) as oa_category_percapita,
+    round(
+        base.type_stock_local / nullif(ewr.residents_total, 0) * 1000, 9
+    ) as oa_type_percapita
 
 from base
 left join
