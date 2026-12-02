@@ -929,46 +929,46 @@
           -0.0613
         ],
         [
-          "oa_cat:Mobility|Individual",
-          -0.0406
+          "oa_cat:Mobility|Public Transport",
+          0.0406
         ]
       ],
       "H2": [
         [
           "oa_cat:Public Space|Post",
-          -0.1681
+          -0.1683
         ],
         [
           "oa_cat:Public Space|Bench",
-          0.1021
-        ],
-        [
-          "oa_cat:Mobility|Individual",
-          -0.0989
-        ],
-        [
-          "oa_cat:Mobility|Public Transport",
-          -0.0949
+          0.1022
         ],
         [
           "oa_cat:Public Space|Other",
-          0.0927
+          0.093
         ],
         [
           "oa_cat:Public Space|Toilet",
           0.0794
         ],
         [
+          "oa_cat:Mobility|Individual",
+          -0.0784
+        ],
+        [
+          "oa_cat:Mobility|Public Transport",
+          -0.0732
+        ],
+        [
           "oa_cat:Public Space|Recycling",
-          0.0674
+          0.0671
         ],
         [
           "oa_cat:Public Space|Phone",
-          0.039
+          0.0399
         ],
         [
           "oa_cat:Public Space|Mail",
-          0.0326
+          0.0325
         ]
       ]
     },
@@ -1081,10 +1081,10 @@
     },
     "h2_incremental": {
       "auc_base": 0.576587,
-      "auc_full": 0.546293,
-      "ci_high": 0.00507,
-      "ci_low": -0.061372,
-      "estimate": -0.030294
+      "auc_full": 0.545074,
+      "ci_high": 0.003436,
+      "ci_low": -0.063015,
+      "estimate": -0.031513
     },
     "h2_oof_diagnostics": {
       "fold_n_test": [
@@ -1095,18 +1095,18 @@
         680
       ],
       "per_window_auc": {
-        "2016": 0.438837,
-        "2019": 0.466725,
-        "2022": 0.460861,
-        "2025": 0.40213
+        "2016": 0.440011,
+        "2019": 0.466843,
+        "2022": 0.460242,
+        "2025": 0.397406
       },
-      "pooled_auc": 0.440471,
+      "pooled_auc": 0.438313,
       "within_fold_auc": [
-        0.479184,
-        0.469982,
-        0.433943,
-        0.383255,
-        0.475993
+        0.485463,
+        0.469128,
+        0.422276,
+        0.382321,
+        0.4736
       ]
     },
     "hh_classes": [
@@ -1350,36 +1350,36 @@
     "n_gebiete_stadtteil_label_varies": 41,
     "notes": [],
     "osm_city_totals": {
-      "2011": 14938,
-      "2012": 18075,
-      "2013": 22310,
-      "2014": 24807,
-      "2015": 26803,
-      "2016": 29762,
-      "2017": 32246,
-      "2018": 33847,
-      "2019": 38857,
-      "2020": 42469,
-      "2021": 45102,
-      "2022": 47544,
-      "2023": 50248,
-      "2024": 53969,
-      "2025": 60205
+      "2011": 14866,
+      "2012": 17978,
+      "2013": 22186,
+      "2014": 24670,
+      "2015": 26625,
+      "2016": 29581,
+      "2017": 32063,
+      "2018": 33660,
+      "2019": 38657,
+      "2020": 42252,
+      "2021": 44871,
+      "2022": 47114,
+      "2023": 49799,
+      "2024": 53505,
+      "2025": 59747
     },
     "panel": "full",
     "pivot_diff": {
       "H3a": {
-        "ci_high": 0.165299,
-        "ci_low": -0.051137,
-        "estimate": 0.056413,
+        "ci_high": 0.173637,
+        "ci_low": -0.043682,
+        "estimate": 0.063567,
         "first": 2016,
         "heterogeneous": false,
         "last": 2022
       },
       "H3b": {
-        "ci_high": 0.148,
-        "ci_low": -0.08237,
-        "estimate": 0.035223,
+        "ci_high": 0.153928,
+        "ci_low": -0.079673,
+        "estimate": 0.037595,
         "first": 2016,
         "heterogeneous": false,
         "last": 2022
@@ -1388,15 +1388,15 @@
     "sport_types_h1": [
       [
         "Recreation|Playground",
-        592
+        582
       ],
       [
         "Sport|Table Tennis",
-        307
+        306
       ],
       [
         "Sport|Fitness Center",
-        148
+        147
       ],
       [
         "Sport|Sports Center",
@@ -1470,46 +1470,46 @@
           -0.0613
         ],
         [
-          "oa_cat:Mobility|Individual",
-          -0.0406
+          "oa_cat:Mobility|Public Transport",
+          0.0406
         ]
       ],
       "H2": [
         [
           "oa_cat:Public Space|Post",
-          -0.4932
+          -0.492
         ],
         [
           "oa_cat:Public Space|Other",
-          0.2417
+          0.2429
         ],
         [
           "oa_cat:Public Space|Bench",
-          -0.1889
+          -0.1823
         ],
         [
           "oa_cat:Public Space|Recycling",
-          -0.1531
+          -0.1485
         ],
         [
           "oa_cat:Mobility|Public Transport",
-          -0.0956
+          -0.0946
         ],
         [
           "oa_cat:Public Space|Toilet",
-          -0.0886
+          -0.087
         ],
         [
           "oa_cat:Public Space|Phone",
-          0.0806
+          0.0835
         ],
         [
           "oa_cat:Public Space|Mail",
-          0.051
+          0.0535
         ],
         [
           "oa_cat:Mobility|Individual",
-          0.0008
+          0.0006
         ]
       ]
     },
@@ -1622,10 +1622,10 @@
     },
     "h2_incremental": {
       "auc_base": 0.537849,
-      "auc_full": 0.518003,
-      "ci_high": 0.049677,
-      "ci_low": -0.095726,
-      "estimate": -0.019845
+      "auc_full": 0.517565,
+      "ci_high": 0.048771,
+      "ci_low": -0.096385,
+      "estimate": -0.020284
     },
     "h2_oof_diagnostics": {
       "fold_n_test": [
@@ -1636,16 +1636,16 @@
         342
       ],
       "per_window_auc": {
-        "2022": 0.507215,
-        "2025": 0.5913
+        "2022": 0.508282,
+        "2025": 0.591328
       },
-      "pooled_auc": 0.548743,
+      "pooled_auc": 0.549335,
       "within_fold_auc": [
-        0.570306,
-        0.525078,
-        0.585268,
-        0.507888,
-        0.555239
+        0.57243,
+        0.525624,
+        0.586756,
+        0.511145,
+        0.554424
       ]
     },
     "hh_classes": [
@@ -1709,24 +1709,24 @@
     "n_gebiete_stadtteil_label_varies": 41,
     "notes": [],
     "osm_city_totals": {
-      "2019": 38857,
-      "2022": 47544,
-      "2025": 60205
+      "2019": 38657,
+      "2022": 47114,
+      "2025": 59747
     },
     "panel": "modern",
     "pivot_diff": {},
     "sport_types_h1": [
       [
         "Recreation|Playground",
-        592
+        582
       ],
       [
         "Sport|Table Tennis",
-        307
+        306
       ],
       [
         "Sport|Fitness Center",
-        148
+        147
       ],
       [
         "Sport|Sports Center",
