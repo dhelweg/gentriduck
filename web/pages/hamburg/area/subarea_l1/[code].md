@@ -22,8 +22,8 @@ hide_breadcrumbs: true
 
   Hierarchy nav (§2.2 row 8): a `headline` grain has BOTH a parent (district) and children
   (subarea_l2 / Gebiete in this Stadtteil) — mirrors Berlin's BZR page shape. Both edges exist on
-  the data layer (district -> subarea_l1 is source-provided; subarea_l2 -> subarea_l1 is the OA-D1b
-  spatial crosswalk, #240, geo-DS + domain-expert PASS).
+  the data layer (district -> subarea_l1 is source-provided; subarea_l2 -> subarea_l1 is the
+  Gebiet-code prefix, #374; originally the OA-D1b spatial crosswalk, #240).
 
   #302 (I21-h): closes the web-layer wiring gap flagged in the previous version of this comment
   (kept in git history) — both edges are now published via the thin pass-through mart
@@ -31,14 +31,14 @@ hide_breadcrumbs: true
   transform/export_serving_parquet.py, registered under
   web/sources/gentriduck_marts/mart_area_hierarchy.sql). Export/wiring only — no re-derivation of
   either edge (see mart_area_hierarchy.sql's own header for the grounding citation back to
-  OA-D1b/#240). The "Up:" link and the "Gebiete in this Stadtteil" children table below now query
+  #374 code prefix). The "Up:" link and the "Gebiete in this Stadtteil" children table below now query
   that mart for real parent/child codes + names (names joined from dim_area_geometry), replacing
   the previous deferred-state Alerts.
 
   #317 (Hamburg trajectory web wiring): the "Social status & trajectory" section below now shows a
   real **distribution** of this Stadtteil's constituent Gebiete's own trajectory classifications --
   a one-hop join (this Stadtteil's own code as `parent_area_code`) through `mart_area_hierarchy`
-  (#302, I21-h, itself a pass-through of the already-approved OA-D1b/#240 spatial crosswalk) against
+  (#302, I21-h, itself a pass-through of the already-approved #374 code-prefix edge) against
   `fct_gentrification_trajectory` (Hamburg admitted #314, dual-signed-off PASS:
   docs/epic-h/314-hh-trajectory-geo-signoff.md, 314-hh-trajectory-domain-signoff.md), city_code='HH',
   area_vintage='current'. Same distribution-not-point-value discipline this file's own header
@@ -59,7 +59,7 @@ hide_breadcrumbs: true
   that are already public under a sign-off; no averaged or re-scored Stadtteil value.
   - Neighbourhood stage mix: a COUNT of this Stadtteil's Gebiete by their current stage
     (`gentrification_index`, live_data, latest Hamburg period -- the per-Gebiet stages /hamburg/maps
-    already shows, H3/#237), grouped through mart_area_hierarchy's OA-D1b/#240 edge (#302). Same
+    already shows, H3/#237), grouped through mart_area_hierarchy's #374 code-prefix edge (#302). Same
     distribution-not-point-value display as Berlin's I18-web-signed stage mix
     (docs/epic-i/I18-web-geo-signoff.md / -domain-signoff.md), plus H3 domain condition 1(iv)'s
     "not directly equivalent" label. The crosswalk-provenance note the #302 domain sign-off asks
@@ -97,8 +97,8 @@ limit 1
 
 ```sql children
 -- #302 (I21-h): constituent Gebiete, via mart_area_hierarchy (thin pass-through of
--- dim_area_hierarchy's hh_l2_to_l1 CTE, the OA-D1b/#240 spatial crosswalk -- see that model's
--- header for the method; this query re-derives nothing). Joined against dim_area_geometry for the
+-- dim_area_hierarchy's hh_l2_to_l1 CTE, the #374 code-prefix Stadtteil assignment -- see that
+-- model's header for the method; this query re-derives nothing). Joined against dim_area_geometry for the
 -- display name. #353: plus each Gebiet's current stage (the same per-Gebiet row /hamburg/maps
 -- shows), mirroring the stage column on Berlin's coarse-page children tables.
 select
@@ -198,6 +198,14 @@ from totals as t cross join top cross join advanced as a
   // existing <script> block (Svelte allows only one instance-level <script> per component/page).
   import { base } from '$app/paths';
 
+  // #376 review: room for the longest trajectory label on the horizontal bar chart (see the same
+  // constant on the time-series pages).
+  const trajChartOptions = {
+    xAxis: { minInterval: 1 },
+    yAxis: { axisLabel: { width: 130, overflow: 'break', interval: 0, hideOverlap: false } },
+    grid: { left: 16, containLabel: true }
+  };
+
   // #353: breadcrumb trail + browser-tab title (see web/components/AreaBreadcrumbs.svelte).
   $: stadtteilLabel = stadtteil_name?.[0]?.area_name ?? null;
   $: crumbs = [
@@ -215,11 +223,14 @@ from totals as t cross join top cross join advanced as a
     : (() => {
         const nTotal = Number(mssMix.n_total);
         const nAdvanced = Number(mssMix.n_advanced || 0);
+        // #387: noun follows the total (M), verb follows the advanced count (N).
+        const mssGebietNoun = nTotal === 1 ? 'Gebiet' : 'Gebiete';
+        const mssVerb = nAdvanced === 1 ? 'is' : 'are';
         const topShare = mssMix.top_stage_share != null ? Number(mssMix.top_stage_share) : null;
         const majorityClause = (topShare != null && topShare > 0.5)
           ? `<b>${mssMix.top_stage}</b> is the only stage holding a majority (${Math.round(topShare * 100)}%)`
           : 'no single stage holds a majority';
-        return `<b>${nAdvanced}</b> of <b>${nTotal}</b> Gebiete with a current stage here are classified <b>4 · Active gentrification</b> or <b>3 · Pioneer signal</b>; ${majorityClause} — a distribution across this Stadtteil's own Gebiete, never a single re-scored gentrification-index value for the Stadtteil itself.`;
+        return `<b>${nAdvanced}</b> of <b>${nTotal}</b> ${mssGebietNoun} with a current stage here ${mssVerb} classified <b>4 · Active gentrification</b> or <b>3 · Pioneer signal</b>; ${majorityClause} — a distribution across this Stadtteil's own Gebiete, never a single re-scored gentrification-index value for the Stadtteil itself.`;
       })();
 
   $: trajMix = trajectory_mix_summary?.[0];
@@ -230,9 +241,10 @@ from totals as t cross join top cross join advanced as a
         const nTrending = Number(trajMix.n_trending || 0);
         const topShare = trajMix.top_type_share != null ? Number(trajMix.top_type_share) : null;
         const majorityClause = (topShare != null && topShare > 0.5)
-          ? `<b>${trajMix.top_type}</b> is the only trajectory type holding a majority (${Math.round(topShare * 100)}%)`
-          : 'no single trajectory type holds a majority';
-        return `<b>${nTrending}</b> of <b>${nTotal}</b> Gebiete here show a clear <b>improving</b> or <b>declining</b> trajectory over the 2019–2025 window; ${majorityClause} — a distribution across this Stadtteil's own Gebiete, never a single re-scored value for the Stadtteil itself.`;
+          ? `<b>${trajMix.top_label}</b> is the only trajectory holding a majority (${Math.round(topShare * 100)}%)`
+          : 'no single trajectory holds a majority';
+        const gebietNoun = nTotal === 1 ? 'Gebiet' : 'Gebiete';
+        return `<b>${nTrending}</b> of <b>${nTotal}</b> ${gebietNoun} with at least two Sozialmonitoring readings here moved to a different status class over the 2019–2025 window; ${majorityClause} — a distribution across this Stadtteil's own Gebiete, never a single re-scored value for the Stadtteil itself.`;
       })();
 </script>
 
@@ -270,8 +282,8 @@ Berlin stages (Hamburg's Dynamik window is 3 years, Berlin's 2; [methodology §6
 
 <StageNumberLegend />
 
-Which Gebiete belong to this Stadtteil comes from a spatial crosswalk (each Gebiet assigned to the
-Stadtteil that contains it; OA-D1b, #240), not from the Gebiet codes themselves.
+Which Gebiete belong to this Stadtteil comes from the Gebiet codes themselves: a Gebiet's Stadtteil
+number is its code without its last three digits (#374).
 
 ### Trajectory mix, 2019–2025
 
@@ -283,7 +295,8 @@ Stadtteil that contains it; OA-D1b, #240), not from the Gebiet codes themselves.
 -- admitted #314), same distribution-not-point-value discipline as
 -- pages/berlin/area/bzr/[code].md's own stage_mix query, applied to the newly-admitted trajectory
 -- mart instead of gentrification_index's current-stage column.
-select t.trajectory_type, count(*) as n_areas
+-- #376: select the display label too (the bar chart shows it, never the raw key).
+select t.trajectory_type, t.trajectory_label, count(*) as n_areas
 from gentriduck_marts.fct_gentrification_trajectory as t
 join
     gentriduck_marts.mart_area_hierarchy as h
@@ -294,12 +307,14 @@ order by n_areas desc
 ```
 
 ```sql trajectory_mix_summary
--- Modal trajectory type + "trending" (improving/declining) share, computed from the SAME
--- trajectory_mix rows above (no new query logic) -- same "N of M ... no single type holds a
--- majority" distributional takeaway pattern as Berlin's own stage_mix_summary query.
+-- Modal trajectory type + "trending" (improving/declining) share -- same "N of M ... no single
+-- type holds a majority" distributional takeaway pattern as Berlin's own stage_mix_summary query.
+-- #387: restricted to Gebiete with >= 2 Sozialmonitoring readings (t.n_editions >= 2): a Gebiet
+-- with one reading cannot have "moved", so it is not in the base of a "moved" count. The
+-- trajectory_mix bar chart above stays unfiltered so its "Too few readings" bar remains visible.
 with
     mix as (
-        select t.trajectory_type, count(*) as n_areas
+        select t.trajectory_type, t.trajectory_label, count(*) as n_areas
         from gentriduck_marts.fct_gentrification_trajectory as t
         join
             gentriduck_marts.mart_area_hierarchy as h
@@ -307,10 +322,11 @@ with
         where
             t.city_code = 'HH' and t.area_vintage = 'current'
             and h.parent_area_code = '${params.code}'
+            and t.n_editions >= 2
         group by all
     ),
     totals as (select sum(n_areas) as n_total from mix),
-    top as (select trajectory_type, n_areas from mix order by n_areas desc limit 1),
+    top as (select trajectory_label, n_areas from mix order by n_areas desc limit 1),
     trending as (
         select coalesce(sum(n_areas), 0) as n_trending
         from mix
@@ -318,7 +334,7 @@ with
     )
 select
     t.n_total,
-    top.trajectory_type as top_type,
+    top.trajectory_label as top_label,
     top.n_areas as top_type_n,
     (top.n_areas::double / nullif(t.n_total, 0)) as top_type_share,
     tr.n_trending,
@@ -329,10 +345,12 @@ from totals as t cross join top cross join trending as tr
 {#if trajTakeaway}
 <p>{@html trajTakeaway}</p>
 {:else}
-<Alert status="warning">No Gebiet trajectory data available for this Stadtteil within the 2019–2025 window.</Alert>
+<Alert status="warning">No Gebiet in this Stadtteil has at least two Sozialmonitoring readings within the 2019–2025 window, so there is no trajectory to summarise.</Alert>
 {/if}
 
-<BarChart data={trajectory_mix} x=trajectory_type y=n_areas title="Gebiete by trajectory classification, 2019–2025 ({stadtteil_name[0] ? stadtteil_name[0].area_name : 'this Stadtteil'})" swapXY=true emptySet="warn" emptyMessage="No Gebiet trajectory data for this Stadtteil."/>
+<BarChart data={trajectory_mix} x=trajectory_label y=n_areas title="Gebiete by trajectory classification, 2019–2025 ({stadtteil_name[0] ? stadtteil_name[0].area_name : 'this Stadtteil'})" swapXY=true chartAreaHeight=260 echartsOptions={trajChartOptions} emptySet="warn" emptyMessage="No Gebiet trajectory data for this Stadtteil."/>
+
+<TrajectoryLegend />
 
 ## Commercial mix & Offering Advantage
 
@@ -340,7 +358,7 @@ from totals as t cross join top cross join trending as tr
 
 ```sql poi_mix
 -- #353: SUM of this Stadtteil's Gebiete' latest-snapshot counts -- same shape as Berlin's
--- coarse-page poi_mix, grouped through mart_area_hierarchy (OA-D1b/#240) instead of a code prefix.
+-- coarse-page poi_mix, grouped through mart_area_hierarchy (#374 Gebiet-code prefix edge) instead of Berlin's substr().
 select
     f.poi_category_h,
     sum(f.poi_count) as poi_count
@@ -532,8 +550,8 @@ others, and makes no claim about whether it is a good or bad place to live.
 ## Where this area sits
 
 <!-- #308: shared per-area drill-down mini map (web/components/AreaDrilldownMap.svelte). This
-     Stadtteil's own polygon highlighted, its statistische Gebiete (the next level down, OA-D1b/#240
-     ST_Within spatial crosswalk, published via mart_area_hierarchy) clickable -- see
+     Stadtteil's own polygon highlighted, its statistische Gebiete (the next level down, #374
+     code-prefix assignment, published via mart_area_hierarchy) clickable -- see
      pages/hamburg/area/district/[code].md's own drill-down mini map comment for the general
      pattern. Uses area_name (the derived Gebiet label, #307/#352: '<Stadtteil> · <OSM place
      name>' or '<Stadtteil> · Gebiet <code>', see int_hamburg_gebiet_names.sql) as the visible
@@ -585,7 +603,7 @@ order by sort_order, area_name
 <StatusTrendLegend />
 
 The parent district ("Up:" above) is a source-provided attribute of Hamburg's Stadtteil geodata;
-the Gebiet list comes from the OA-D1b (#240) spatial crosswalk. Both are published through
+the Gebiet list comes from the Gebiet-code prefix (#374). Both are published through
 <code>mart_area_hierarchy</code> (#302) without re-deciding either method.
 
 ## Honest caveats

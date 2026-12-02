@@ -42,6 +42,13 @@ hide_breadcrumbs: true
      PLRs: uninhabited PLRs (status_index/typology_stage NULL -- 7 of 542 at the time of writing)
      and areas with < 2 MSS editions on record (trajectory_confidence='low', no speed claim made).
 
+  #376 (docs/epic-g/376-trajectory-label-proposal.md §3-§5, domain sign-off PASS for the exact
+  strings): the trajectory shown here is the dbt display column
+  fct_gentrification_trajectory.trajectory_label, never the raw trajectory_type key. The "how fast"
+  sentence below no longer uses the three qualitative pace bands (status_delta is an integer, so
+  they only ever said "only gradually"); it names the class move and, for improving/declining, the
+  class count. Filters/joins still use the key (the data contract); only display uses the label.
+
   #358 (docs/epic-g/358-spec.md §1, §5): stage labels shown on this page are the dbt display
   columns (gentrification_index.stage_label, fct_gentrification_trajectory.dominant_stage_label),
   never the raw typology key; the portrait's stage sentences use the numbered labels and the §5
@@ -312,20 +319,27 @@ where
       return "Only one social-status reading is on record for this area so far, so its pace of change can't be assessed yet.";
     }
     const delta = traj.status_delta != null ? Math.abs(Number(traj.status_delta)) : null;
-    // Display-only qualitative bands over the already-published status_delta (see header comment).
-    const pace = delta == null ? 'at an unclear pace' : delta < 0.4 ? 'only gradually' : delta < 1.2 ? 'at a moderate pace' : 'quickly, moving several status steps';
+    // #376 (docs/epic-g/376-trajectory-label-proposal.md L4): the direction phrases say only what the
+    // rule checks (class moved / stayed / no clear direction). status_delta is an integer, so the
+    // old 0.4/1.2 "pace" bands could never say anything useful; the pace clause is now the class
+    // count, used only for improving/declining.
     const direction = {
-      improving: 'become less deprived',
-      declining: 'become more deprived',
-      'stable-established': 'stayed consistently low-deprivation',
-      'persistently-deprived': 'stayed consistently high-deprivation',
-      mixed: 'shown no single clear direction'
+      improving: 'moved to a higher-status class',
+      declining: 'moved to a lower-status class',
+      'stable-established': 'stayed at middle or high status',
+      'persistently-deprived': 'stayed at low or very low status',
+      mixed: 'shown no clear direction'
     }[traj.trajectory_type] ?? 'shown an unclassified pattern';
-    let sentence = `Across the ${traj.first_edition}–${traj.last_edition} editions on record, it has ${direction}, ${pace} (trajectory confidence: ${traj.trajectory_confidence}).`;
+    const moved = traj.trajectory_type === 'improving' || traj.trajectory_type === 'declining';
+    const pace = !moved || delta == null ? '' : delta === 1 ? ', by one status class' : `, by ${delta} status classes`;
+    let sentence = `Across the ${traj.first_edition}–${traj.last_edition} editions on record, it has ${direction}${pace} (trajectory confidence: ${traj.trajectory_confidence}).`;
     const total = districtTrajRows.reduce((s, r) => s + Number(r.n || 0), 0);
-    const same = districtTrajRows.find((r) => r.trajectory_type === traj.trajectory_type);
-    if (total > 0 && same) {
-      sentence += ` ${same.n} of ${total} other areas in ${bezirkName} with a usable trajectory show this same "${traj.trajectory_type}" pattern.`;
+    // #376 review: match on the label (the rows are keyed key+label; a key can split into two labels)
+    // and exclude the area itself, which is counted in both the group and the total. Omit the
+    // clause when this is the only area with a trajectory in its district.
+    const same = districtTrajRows.find((r) => r.trajectory_label === traj.trajectory_label);
+    if (total - 1 > 0 && same) {
+      sentence += ` ${Number(same.n) - 1} of ${total - 1} other areas in ${bezirkName} with a usable trajectory show the same "${traj.trajectory_label}" trajectory.`;
     }
     return sentence;
   })();
@@ -501,6 +515,8 @@ select
     status_index_last,
     status_delta,
     trajectory_type,
+    -- #376: display label, not the raw key (proposal L1).
+    trajectory_label,
     -- #358: display label, not the raw key (spec §1).
     dominant_stage_label,
     trajectory_confidence
@@ -509,12 +525,14 @@ where city_code = 'BER' and area_vintage = 'lor_2021' and area_code = '${params.
 ```
 
 ```sql district_trajectory_mix
-select trajectory_type, count(*) as n
+select trajectory_type, trajectory_label, count(*) as n
 from gentriduck_marts.fct_gentrification_trajectory
 where
     city_code = 'BER' and area_vintage = 'lor_2021'
+    -- #376 review: "usable trajectory" = at least 2 readings (a 'Too few readings' area has none).
+    and n_editions >= 2
     and substr(area_code, 1, 2) = substr('${params.code}', 1, 2)
-group by trajectory_type
+group by trajectory_type, trajectory_label
 ```
 
 {#if hasStatus}
@@ -531,17 +549,19 @@ group by trajectory_type
   classification, so no current stage applies here.
 </Alert>
 {/if}
-<BigValue data={trajectory_summary} value=trajectory_type title="Overall trajectory" emptySet="warn"/>
+<BigValue data={trajectory_summary} value=trajectory_label title="Status trajectory, 2021–2025" emptySet="warn"/>
 <BigValue data={trajectory_summary} value=dominant_stage_label title="Most common stage" emptySet="warn"/>
-<BigValue data={trajectory_summary} value=trajectory_confidence title="Confidence" emptySet="warn"/>
+<BigValue data={trajectory_summary} value=trajectory_confidence title="Trajectory confidence" emptySet="warn"/>
 
 <StageNumberLegend />
 
 <StatusTrendLegend />
 
-Trajectory labels are explained on the [methodology page](/methodology) — an "improving" label does
-not by itself mean the change was good for existing residents; rising status can reflect
-displacement as easily as incumbent social mobility.
+<TrajectoryLegend />
+
+A *Status class rose* trajectory does not by itself mean the change was good for existing
+residents; rising status can reflect displacement as easily as incumbent social mobility. More
+on the [methodology page](/methodology#status-trajectory-not-a-stage).
 
 
 ## Commercial mix & Offering Advantage
@@ -742,9 +762,9 @@ group by poi_domain_h
   domain sign-off Condition B.4).
 -->
 
-<!-- #363 D4 (domain sign-off docs/epic-c/363-domain-signoff.md): top_child ties are broken alphabetically
-(int_poi_within_group_dominance, #363 O7), so a tie is disclosed here until the tie flag of #379
-lets the table mark tied cells itself. -->
+<!-- #379 (domain sign-off D4 of #363): a cell whose top share is tied between two or more types shows
+"Tied (no single leading type)" in the Leading type column (is_top_tied, computed in the dominance
+SQL below), instead of the alphabetically-first label that top_child carries for reproducibility. -->
 
 **Within-group dominance** asks a different question from Offering Advantage: within a curated
 group of businesses, is one type dominating, or is the mix diverse? ("Are fast-food places crowding
@@ -753,9 +773,7 @@ concentration reading says only that this area's mix is concentrated in the name
 never whether that is an up-market or down-market shift; read it alongside the status/trajectory
 section above, never in isolation. See the [Offering Advantage decoder](/methodology-oa-modes) §5
 for the full methodology, ethics note, and why cuisine-typed dominance never appears on any public
-page (this table included). Where two or more types have exactly the same top share, the table
-names the alphabetically first one; such a tie means that no single type leads, not that the named
-type dominates.
+page (this table included).
 
 ```sql dominance_area
 select
@@ -769,7 +787,7 @@ select
     end as group_label,
     hhi,
     top_share,
-    top_child,
+    case when is_top_tied then 'Tied (no single leading type)' else top_child end as top_child_label,
     top_child_offering_tier,
     n_children,
     group_stock_local,
@@ -804,7 +822,7 @@ order by hhi desc
     <Column id=group_label title="Business group"/>
     <Column id=hhi title="HHI (higher = more concentrated)" fmt="num2"/>
     <Column id=top_share title="Top-share" fmt="pct1"/>
-    <Column id=top_child title="Leading type"/>
+    <Column id=top_child_label title="Leading type"/>
     <Column id=n_children title="Types in this group here"/>
     <Column id=group_stock_local title="Group's total POI count here" fmt="num0"/>
 </DataTable>

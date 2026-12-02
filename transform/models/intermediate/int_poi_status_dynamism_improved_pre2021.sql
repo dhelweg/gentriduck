@@ -153,13 +153,20 @@ select
     -- decimals merges its ~193 noise-split ties (observed 2026-11-23,
     -- smallest genuine within-year gap 2.1e-4, so no genuine pair is merged;
     -- docs/epic-c/363-geo-signoff.md flag 2).
+    -- #380: dynamism_score_improved gets the same round(..., 9) (§7 rationale;
+    -- drift <= 5.8e-14 between builds). It merges 124 noise-split ties
+    -- (gaps < 1e-12, observed 2026-12-02); the smallest genuine within-year
+    -- gap is 1.7e-6, so no genuine pair is merged
+    -- (docs/epic-c/380-rounding-note.md).
     round(
         (amenity_weighted_count - avg(amenity_weighted_count) over w_year)
         / nullif(stddev(amenity_weighted_count) over w_year, 0),
         9
     ) as status_score_improved,
-    (amenity_share_yoy_change - avg(amenity_share_yoy_change) over w_year) / nullif(
-        stddev(amenity_share_yoy_change) over w_year, 0
+    round(
+        (amenity_share_yoy_change - avg(amenity_share_yoy_change) over w_year)
+        / nullif(stddev(amenity_share_yoy_change) over w_year, 0),
+        9
     ) as dynamism_score_improved,
     (vacancy_weighted_count - avg(vacancy_weighted_count) over w_year) / nullif(
         stddev(vacancy_weighted_count) over w_year, 0

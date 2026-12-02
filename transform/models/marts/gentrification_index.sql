@@ -16,9 +16,11 @@
 -- NOT the POI z-score (legacy_gentrification_score is available in
 -- int_gentrification_ts).
 -- Thesis §3.2 + ADR-0008: POI metrics (D3) are predictors; MSS Status/Dynamik (D1/D2)
--- are outcomes. D1 polarity: 1=hoch(best) … 4=sehr_niedrig(worst) — INVERSE of 2018
--- thesis status_summe (reference/system/50_lor_mss_idx_bzr_idx.sql), same deprivation
--- gradient, opposite numeric scale. See int_gentrification_ts for the D1 polarity note.
+-- are outcomes. D1 polarity: 1=hoch(best) … 4=sehr_niedrig(worst) — the SAME direction
+-- as the 2018 thesis status_summe / status_index
+-- (reference/system/50_lor_mss_idx_bzr_idx.sql;
+-- thesis §4.2.1.3, p. 31): higher = more deprived in both, different scale, no flip
+-- (erratum #388). See int_gentrification_ts for the D1 polarity note.
 -- Theory sources: Dangschat (1988) double invasion-succession cycle; Döring & Ulbricht
 -- (2016) vulnerability/D4 polarity. Full citation chain in int_gentrification_ts
 -- header.
@@ -100,8 +102,9 @@ select
     own_idx_class,
     own_idx_class_bi,
     -- #358: stage display + status trend are live_data-only (spec §1/§2, geo C3).
-    -- Thesis variants carry the 2018 POI-dynamism projection, not the official
-    -- Dynamik, so no typology stage or status trend exists for them.
+    -- Thesis variants carry the 2018 thesis's own projection (0 / +/-0.5 cuts, thesis
+    -- §5.2.4) of the MSS 2017 Status/Dynamik z-scores, not the official MSS classes,
+    -- so no typology stage or status trend is derived for them.
     cast(null as varchar) as typology_stage,
     cast(null as integer) as stage_number,
     cast(null as varchar) as stage_label,
@@ -140,7 +143,8 @@ select
     'live_data' as variant,
     cast(ts.residents_total as double) as population,
     -- D1: MSS social status ordinal (1=hoch/best … 4=sehr_niedrig/worst).
-    -- INVERSE numeric vs 2018 thesis status_summe; same deprivation gradient.
+    -- Same direction as the 2018 thesis status_summe (higher = more deprived); no
+    -- flip (#388).
     cast(ts.status_index as double) as status_index,
     -- typology stage from D1×D2 matrix (ADR-0008; index-definition.md §1.5).
     -- NULL for uninhabited PLRs (is_uninhabited=true; §7.1).

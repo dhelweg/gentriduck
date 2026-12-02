@@ -283,8 +283,12 @@ with
     -- Thresholds (index-definition.md §3.1, R-A8):
     -- status_delta >= +1: 'declining' (worsened by ≥1 ordinal step)
     -- status_delta <= -1: 'improving' (improved by ≥1 ordinal step)
-    -- Both stable ends: 'stable-established' if mean ≤ 2.0 and range ≤ 1
-    -- Both deprived ends: 'persistently-deprived' if mean ≥ 3.0 and range ≤ 1
+    -- Both stable ends: 'stable-established' if first/last ≤ 2, mean ≤ 2.5, range ≤ 1
+    -- Both deprived ends: 'persistently-deprived' if first/last ≥ 3, mean ≥ 2.5,
+    -- range ≤ 1
+    -- (the mean acts only as an ordinally equivalent "at least half the readings in
+    -- the band" guard, an explicit exception to index-definition.md §3.1; see §3.5,
+    -- #386)
     -- Otherwise: 'mixed' (volatile, indeterminate, or single-edition)
     --
     -- Priority order for disambiguation:
@@ -391,7 +395,20 @@ with
             -- typology_stage_display() macro (Dangschat 1988; Clay 1979; Smith 1979
             -- -- see the macro header). NULL -> 'No stage on record'. Display-only,
             -- appended after the pre-#358 columns.
-            {{ typology_stage_display('dominant_stage', prefix='dominant_') }}
+            {{ typology_stage_display('dominant_stage', prefix='dominant_') }},
+            -- #376 (R-C2; docs/epic-g/376-trajectory-label-proposal.md §3, domain
+            -- sign-off PASS for these exact strings; index-definition.md §3.5):
+            -- public display label of trajectory_type from the shared
+            -- trajectory_type_label() macro. Rule: net change in the official D1
+            -- status class between the first and latest edition of the #159 window
+            -- (status_delta >= 1 -> 'Status class fell'; <= -1 -> 'Status class rose';
+            -- classes 1-2 / 3-4 at both ends with range <= 1 -> 'Stayed at middle or
+            -- high' / 'Stayed at low or very low status'). The `mixed` key splits on
+            -- n_editions: >= 2 -> 'No clear direction', <= 1 -> 'Too few readings'.
+            -- Display-only: trajectory_type stays the key and no classification
+            -- changes. Appended after the pre-#376 columns.
+            {{ trajectory_type_label('trajectory_type', 'n_editions') }}
+            as trajectory_label
         from with_trajectory
     )
 

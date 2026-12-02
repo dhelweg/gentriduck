@@ -91,6 +91,12 @@
 -- value that looks like a crosswalk-fallback artifact. Neither Gebiet's
 -- figures stand out from their geographic neighbors in a way suggestive of
 -- a boundary-noise/fallback-assignment problem.
+-- #374 (2026-12-01) supersedes the '106001' part: it is a placeholder
+-- rectangle outside Hamburg (near Quickborn), its code is not Schnelsen's
+-- (41), and the plausible-looking figures were POIs of a non-Hamburg town.
+-- It now has no Stadtteil and no POIs (int_hamburg_gebiet_stadtteil,
+-- int_osm_poi_hamburg), so Schnelsen and Eimsbuettel lose those stocks and
+-- the Hamburg city stocks drop by the same amount. '90001' is unchanged.
 --
 -- C1 (geo sign-off, BLOCKING): the weighted roll-up MUST be a SUM of the
 -- mass-conserved `weighted_count`/hard `poi_count` stock, formed BEFORE

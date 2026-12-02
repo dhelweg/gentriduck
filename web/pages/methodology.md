@@ -191,6 +191,23 @@ driving a score. Instead:
    output variant (labelled `standard` in the site's data selector) — for comparison, not as the
    model's current definition.
 
+### Status trajectory (not a stage)
+
+<!-- #376 (docs/epic-g/376-trajectory-label-proposal.md §5 L5, domain sign-off PASS for these exact
+     strings): the section the "Trajectory labels are explained on the methodology page" promise
+     pointed at. The legend text is the shared component so it is word-for-word the same as on the
+     area and time-series pages. -->
+
+<TrajectoryLegend />
+
+On this site the window is 2021–2025 for Berlin (three editions, current boundaries) and 2019–2025
+for Hamburg (up to seven annual editions). An area that was low status only in recent years and one
+that has been low status for decades get the same label.
+
+A rise in status class can reflect improved conditions for existing residents, a change in who lives
+there, or early upgrading; the official data cannot tell which, and no trajectory label is a
+gentrification or displacement verdict.
+
 ## 4. Ordinal data, honestly
 
 Berlin and Hamburg's official Status and Dynamik classes are **ordered categories** — first, second,
@@ -295,9 +312,11 @@ We would rather state these plainly than have you discover them by surprise.
   1. **Different observation windows, and a different meaning of "active."** Berlin's official
      Dynamik-Index is built over a **2-year** window; Hamburg's over a **3-year** window. This is
      not just a numeric-scale difference — it changes *what counts as* "4 · Active gentrification" in
-     each city's own source methodology: a Hamburg Gebiet coded "improving" over 3 years captures
-     slower-moving change than a Berlin PLR coded "improving" over 2 years, so the same typology
-     label encodes a different underlying velocity threshold in each city's own classification.
+     each city's own source methodology: a Hamburg Gebiet coded "improving" is one whose social-status
+     indicators improved relative to Hamburg as a whole over 3 years, a Berlin PLR coded "improving"
+     one whose indicators improved relative to Berlin as a whole over 2 years. The two windows are not
+     interchangeable (the same development can be classed differently over 3 years than over 2), so
+     the same typology label rests on a different change measurement in each city's own classification.
   2. **Hamburg's demographic (D4/EWR) composite is thinner, and misses migration-driven signal.**
      Where Berlin's composite uses 5 indicators, Hamburg's uses only 3, substituting
      `unemployment_share` for two indicators Hamburg's ingested source does not carry:

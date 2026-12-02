@@ -15,14 +15,24 @@
 -- catches a crosswalk edge pointing at a Stadtteil code that doesn't actually
 -- exist in dim_area (a stale/mismatched join key).
 --
+-- #374: a Gebiet flagged is_outside_city in int_hamburg_gebiet_stadtteil
+-- (106001, a placeholder rectangle outside Hamburg) has NO Stadtteil and must
+-- have zero edges; every other Gebiet exactly one.
+--
 -- Returns rows that VIOLATE coverage or referential integrity. Zero rows =
 -- test passes. A wholly empty HH subarea_l2 dim_area (before Hamburg geo
 -- ingestion) trivially passes -- there is nothing to check.
 with
     hh_gebiete as (
-        select city_code, area_code
-        from {{ ref("dim_area") }}
-        where city_code = 'HH' and area_level = 'subarea_l2'
+        select
+            d.city_code,
+            d.area_code,
+            coalesce(gs.is_outside_city, false) as is_outside_city
+        from {{ ref("dim_area") }} as d
+        left join
+            {{ ref("int_hamburg_gebiet_stadtteil") }} as gs
+            on d.area_code = gs.gebiet_code
+        where d.city_code = 'HH' and d.area_level = 'subarea_l2'
     ),
 
     hh_stadtteile as (
@@ -37,7 +47,8 @@ with
         where city_code = 'HH' and area_level = 'subarea_l2'
     ),
 
-    -- Every Gebiet must have exactly one resolved edge.
+    -- Every inside-city Gebiet must have exactly one resolved edge; an
+    -- outside-city one none (#374).
     missing_or_duplicate_edge as (
         select g.city_code, g.area_code, count(e.area_code) as n_edges
         from hh_gebiete as g
@@ -45,8 +56,8 @@ with
             hierarchy_edges as e
             on g.city_code = e.city_code
             and g.area_code = e.area_code
-        group by g.city_code, g.area_code
-        having count(e.area_code) != 1
+        group by g.city_code, g.area_code, g.is_outside_city
+        having count(e.area_code) != case when g.is_outside_city then 0 else 1 end
     ),
 
     -- Every resolved edge's parent must be a real Stadtteil dim_area row.

@@ -59,9 +59,12 @@ models:
                 values: ["standard", "distance_weighted"]
       - name: status_class_bi
         description: >
-          Projected status class (binary English label; high/medium/low).
-          high = low deprivation / high POI status score.
-          low = high deprivation / low POI status score.
+          Thesis 2018 projected class of the official MSS Status-Index (English labels). The
+          golden projection is two-valued: only high/low occur (status_index <= 0 -> high,
+          > 0 -> low; thesis §5.2.4, Abb. 9-27); the accepted_values test also lists 'medium'
+          for the three-valued live_data analogue, but no thesis row carries it.
+          high = high social status / low deprivation (thesis 'hoch').
+          low = low social status / high deprivation (thesis 'niedrig').
           See B5-findings-check.md for the label polarity explanation.
         data_tests:
 
@@ -71,10 +74,12 @@ models:
       - name: dynamism_class_bi
         description: >
           Projected dynamism class (binary English label; positive/neutral/negative).
-          Thesis 2018 projected POI-dynamism class (not the official MSS Dynamik); polarity
-          as documented in B5-findings-check.md.
-          positive = above-average POI churn.
-          negative = below-average POI churn.
+          Thesis 2018 projected class of the official MSS Dynamik-Index (2-year change in
+          unemployment and transfer-benefit indicators; NOT POI-based); polarity as documented
+          in B5-findings-check.md.
+          positive = indicators developed better than the Berlin average.
+          negative = indicators developed worse than the Berlin average.
+          Not a gentrification-pressure measure (thesis p. 84).
         data_tests:
 
           - accepted_values:
@@ -278,12 +283,13 @@ models:
       sign-off required).
 
       OA-D1b (#240, ADR-0024 D4, 2026-07-17): adds Hamburg statistisches
-      Gebiet (subarea_l2) -> Stadtteil (subarea_l1). Confirmed (spike) that
-      Gebiet has neither a source-provided parent attribute nor a code-prefix-
-      derivable one (see model SQL header) -- resolved via a
-      ST_Within(centroid, parent_geom) spatial crosswalk instead, with a
-      nearest-Stadtteil fallback for the 2 of 943 Gebiete whose centroid falls
-      outside every Stadtteil polygon. THIS EDGE IS METHODOLOGY-BEARING
+      Gebiet (subarea_l2) -> Stadtteil (subarea_l1). #374 (2026-12-01): the
+      edge now follows the Gebiet-code prefix rule (Stadtteil number = code
+      minus its last 3 digits, mapped by seed_hamburg_stadtteil_nummer),
+      resolved in int_hamburg_gebiet_stadtteil, instead of OA-D1b's centroid
+      containment with a nearest-Stadtteil fallback. Identical for 942 of 943
+      Gebiete; 106001 (a placeholder rectangle outside the city, formerly
+      Schnelsen by the fallback) has no edge. THIS EDGE IS METHODOLOGY-BEARING
       (new spatial method, per CLAUDE.md's R-C1 catch-all "any model that
       changes ... spatial method") -- geo-DS + domain-expert dual sign-off
       required before integration into develop, same requirement as
@@ -1408,6 +1414,77 @@ models:
               config:
                 where: "osm_id is not null"
 
+  - name: int_hamburg_gebiet_stadtteil
+    description: >
+      #374: Hamburg statistisches Gebiet (subarea_l2) -> Stadtteil
+      (subarea_l1), one row per LGV WFS Gebiet (all 943, scored or not), by
+      the Gebiet-code prefix rule: Stadtteil number = the code minus its last
+      3 digits, mapped to the Stadtteil-Schluessel by
+      seed_hamburg_stadtteil_nummer (8/9/10 = former Hamm-Nord/-Mitte/-Sued
+      -> Hamm). R-C2: confirmed by the Sozialmonitoring Stadtteil names (BSW,
+      dl-de/by-2.0, all 862 scored Gebiete) and the LGV WFS geometry (all 942
+      inside-city Gebiete). A Gebiet with less than half of its area inside
+      the Stadtteil polygons is outside the city (106001, a placeholder
+      rectangle near Quickborn): no Stadtteil, and int_osm_poi_hamburg gives
+      it no POIs. Read by dim_area_hierarchy (Hamburg Gebiet edge) and
+      int_osm_poi_hamburg. Hamburg-specific per ADR-0005. Methodology-bearing
+      (R-C1).
+    meta:
+      dbt_meta_owner: data-engineer
+    columns:
+      - name: city_code
+        description: Always 'HH'.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ["HH"]
+      - name: gebiet_code
+        description: Statistisches Gebiet code (WFS `statgebiet`).
+        data_tests:
+          - not_null
+          - unique
+      - name: stadtteil_nummer
+        description: The Gebiet code minus its last 3 digits (Stadtteil number).
+        data_tests:
+          - not_null
+      - name: stadtteil_code
+        description: >
+          Assigned Stadtteil-Schluessel (subarea_l1 area_code); NULL only when
+          assignment_method = 'unassigned_outside_city'.
+        data_tests:
+          - not_null:
+              config:
+                where: "assignment_method != 'unassigned_outside_city'"
+      - name: assignment_method
+        description: >
+          'code_prefix' (the rule), 'unassigned_outside_city' (no Stadtteil),
+          or 'nearest_centroid_fallback' (last resort for a Stadtteil number
+          missing from the seed; expected 0 --
+          test_374_hh_gebiet_stadtteil_method_counts).
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values:
+                  [
+                    "code_prefix",
+                    "unassigned_outside_city",
+                    "nearest_centroid_fallback",
+                  ]
+      - name: is_outside_city
+        description: True iff assignment_method = 'unassigned_outside_city'.
+        data_tests:
+          - not_null
+      - name: in_city_area_share
+        description: >
+          Share of the Gebiet's area inside the union of the Stadtteil
+          polygons (EPSG:25832). Below 0.5 = outside the city.
+      - name: dominant_overlap_stadtteil_code
+        description: >
+          The Stadtteil the Gebiet overlaps most; diagnostic, checked against
+          stadtteil_code by test_374_hh_gebiet_stadtteil_spatial_agreement.
+
   - name: int_osm_poi_hamburg
     description: >
       H1 (#40) -- Spatial join model that assigns each Hamburg OSM POI to its
@@ -1422,7 +1499,10 @@ models:
       Berlin's EPSG:25833) -- first OSM-POI exercise of the ADR-0005 per-city
       CRS parameter. Left join: POIs outside all Gebiete receive
       area_code = NULL (water bodies, airport perimeter, out-of-city-limits
-      bbox spillover).
+      bbox spillover). #374: Gebiete flagged is_outside_city in
+      int_hamburg_gebiet_stadtteil (106001, a placeholder rectangle near
+      Quickborn) take no POIs, so their POIs leave every Hamburg stock and
+      city total.
       Graceful-degradation: returns zero rows when Hamburg OSM or geometry
       parquet files are absent so dbt build passes before ingestion is run.
       Materialised as table (spatial join is expensive; avoids recomputation
@@ -2503,8 +2583,9 @@ models:
         D3 = status_score / dynamism_score (C5-corrected POI z-scores) — commercial PREDICTOR
         D4 = ewr_composite (5-indicator z-score mean) — demographic BASELINE COVARIATE
 
-      D1 POLARITY: 1=hoch (low deprivation) … 4=sehr_niedrig (most deprived). INVERSE numeric
-      vs 2018 thesis status_summe but SAME deprivation gradient. See SQL model for full note.
+      D1 POLARITY: 1=hoch (low deprivation) … 4=sehr_niedrig (most deprived): higher = more
+      deprived. SAME direction as the 2018 thesis status_summe / status_index (higher = worse;
+      thesis §4.2.1.3 p. 31); only the scale differs, no flip (index-definition.md §1.4, #388).
 
       Z-SCORE CROSS-VINTAGE NOTE (binding): lor_pre2021 and lor_2021 z-scores are computed
       within their respective PLR populations and are NOT directly comparable. Cross-vintage
@@ -2600,7 +2681,8 @@ models:
         description: >
           D1 outcome: MSS Social Status ordinal class. 1=hoch (high status, low deprivation) …
           4=sehr_niedrig (lowest status, most deprived). NULL = uninhabited PLR.
-          POLARITY: INVERSE numeric vs 2018 thesis status_summe; same deprivation gradient.
+          POLARITY: higher = more deprived, the SAME direction as the 2018 thesis status_summe /
+          status_index (thesis §4.2.1.3 p. 31); only the scale differs, no flip (#388).
           Treat as ORDINAL — never metric-average (R-A3 C2; index-definition.md §3).
         data_tests:
 
@@ -3217,7 +3299,8 @@ models:
           status_index_tk - status_index_t. ORDINAL transition; do NOT treat as metric.
           Positive = status worsened (more deprived). Negative = status improved (less deprived).
           Range: -3 to +3 (bounded by the 4-class ordinal scale).
-          D1 POLARITY: lower numeric = higher status = LESS deprived (INVERSE of thesis status_summe).
+          D1 POLARITY: lower numeric = higher status = LESS deprived (same direction as thesis
+          status_summe: higher = worse; no flip, #388).
       - name: status_transition
         description: >
           Ordinal transition direction: 'improved' (status_index fell), 'stable' (unchanged),
@@ -5177,9 +5260,40 @@ models:
           The child_label (category or type name) with the largest share in
           this group cell. Ties at 9 decimals are broken alphabetically by
           label, then level (#363 O7); a tie means that no single type leads,
-          not that the named type dominates (tie flag: #379).
+          not that the named type dominates (see n_top_tied / is_top_tied, #379).
       - name: top_child_level
         description: "'category' or 'type' -- the taxonomy grain of top_child."
+      - name: n_top_tied
+        description: >
+          #379 (domain sign-off D4 of #363): number of children whose share, at
+          the same 9-decimal rounding as the #363 O7 tie-break, equals the
+          group's maximum share (>= 1). 1 = a single child leads; > 1 = that
+          many children tie for the top and top_child is only the
+          alphabetically-first of them.
+        data_tests:
+
+          - not_null:
+              config:
+                where: "area_code is not null"
+          - dbt_utils.accepted_range:
+              arguments: { min_value: 1 }
+              config:
+                where: "area_code is not null"
+      - name: is_top_tied
+        description: >
+          #379: TRUE when n_top_tied > 1, i.e. no single type leads and
+          top_child is an arbitrary (alphabetical) pick. Consumers render a
+          tied cell as "Tied (no single leading type)" rather than top_child.
+        data_tests:
+
+          - not_null:
+              config:
+                where: "area_code is not null"
+          - dbt_utils.expression_is_true:
+              arguments:
+                expression: "= (n_top_tied > 1)"
+              config:
+                where: "area_code is not null"
       - name: top_child_offering_tier
         description: >
           top_child's offering_tier from seed_poi_offering_relevance.csv
@@ -5489,7 +5603,7 @@ models:
         description: >
           Population-weighted mean of constituent PLR status_index values, rounded to
           nearest ordinal (1=hoch/best … 4=sehr_niedrig/worst). Clamped to [1, 4].
-          INVERSE numeric vs 2018 thesis status_summe (same deprivation gradient).
+          Same direction as the 2018 thesis status_summe (higher = more deprived); no flip (#388).
         data_tests:
 
           - not_null

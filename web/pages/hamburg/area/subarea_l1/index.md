@@ -23,7 +23,7 @@ sidebar_position: 2
 
   #353 (Hamburg-Berlin parity review): the stale "no real figures are published there yet" lede
   is replaced, and the table now mirrors Berlin's Ortsteil list (pages/berlin/area/ortsteil/
-  index.md): Stadtteil, its district, and how many Gebiete it contains (OA-D1b/#240 crosswalk via
+  index.md): Stadtteil, its district, and how many Gebiete it contains (#374 Gebiet-code prefix edge via
   mart_area_hierarchy, #302). The bare code column is dropped: Stadtteile are officially named.
 -->
 

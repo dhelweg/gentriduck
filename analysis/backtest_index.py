@@ -1251,10 +1251,12 @@ def write_backtest_md(
             "vulnerability-positive orientation defined in `docs/methodology/index-definition.md §5`.\n\n"
         )
         f.write(
-            "This polarity is **inverse** relative to the 2018 thesis `status_summe` (where "
-            "higher = better status). The `live_data` variant uses the native MSS numeric "
-            "encoding without flipping. Cross-comparison with the 2018 thesis requires an "
-            "explicit sign flip (index-definition.md §5 worked example).\n\n"
+            "This polarity is the **same** as the 2018 thesis `status_summe` / `status_index` "
+            "(higher = lower status = more deprived, the MSS convention; thesis §4.2.1.3, "
+            "p. 31). Only the scale differs (ordinal class code 1-4 vs continuous z-score). "
+            "The `live_data` variant uses the native MSS numeric encoding, and no sign flip is "
+            "applied or needed when comparing with the 2018 thesis (index-definition.md §1.4 "
+            "and §5 worked example; erratum #388).\n\n"
         )
 
         f.write("### Pass thresholds and rationale\n\n")

@@ -20,6 +20,12 @@
 -- next candidate 1.1km further); '14005' -> Rothenburgsort '02114' (38.8m
 -- from Veddel's boundary, next candidate 700m+ further).
 --
+-- #374 (2026-12-01): the edge now follows the Gebiet-code prefix rule
+-- (int_hamburg_gebiet_stadtteil). The 3 boundary cases and '90001' (prefix
+-- 90 = Gut Moor) keep their parents under it. '106001' is dropped from this
+-- list: it lies outside the city and has no edge any more (checked by
+-- test_374_hh_gebiet_stadtteil_method_counts and the coverage test).
+--
 -- This is a REGRESSION guard, not a re-derivation -- if Hamburg re-ingests
 -- updated WFS geometry and one of these 5 known cases resolves differently,
 -- that is a real signal worth investigating (a source boundary redraw, or a
@@ -33,8 +39,7 @@
 with
     expected(area_code, expected_parent_area_code) as (
         values
-            ('90001', '02703'),  -- fallback: centroid outside every Stadtteil, nearest = Gut Moor
-            ('106001', '02307'),  -- fallback: centroid outside every Stadtteil, nearest = Schnelsen
+            ('90001', '02703'),  -- prefix 90 = Gut Moor (centroid 16 m outside it)
             ('88003', '02701'),  -- primary, 34m boundary margin: Harburg
             ('28012', '02208'),  -- primary, 36m boundary margin: Lurup
             ('14005', '02114')  -- primary, 38.8m boundary margin: Rothenburgsort

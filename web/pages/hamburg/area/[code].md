@@ -30,19 +30,15 @@ hide_breadcrumbs: true
 
   Hierarchy nav (§2.2 row 8): a `primary`-grain leaf only needs an "Up:" link (no children — same as
   /berlin/area/[code].md's own leaf treatment). Hamburg's subarea_l2 -> subarea_l1 parent edge IS
-  resolved on the data layer (OA-D1b, #240, ST_Within centroid-in-polygon crosswalk, geo-DS +
-  domain-expert PASS, merged to develop -- see transform/models/intermediate/dim_area_hierarchy.sql's
-  `hh_l2_to_l1` CTE) — this SUPERSEDES reference/area-hierarchy.md's current text, written before
-  OA-D1b landed, which still describes this edge as "not currently resolved" (flagged here and in
-  this ticket's own report for the PM/data-analyst to correct as part of I21-j, the docs-refresh
-  ticket; not corrected in this file since that page is out of this ticket's scope).
+  resolved on the data layer by the Gebiet-code prefix (#374; originally OA-D1b, #240), see
+  transform/models/intermediate/dim_area_hierarchy.sql's `hh_l2_to_l1` CTE.
 
   #302 (I21-h): closes the web-layer wiring gap flagged in the previous version of this comment
   (kept in git history) -- dim_area_hierarchy is now exposed to the web layer via the thin
   pass-through mart mart_area_hierarchy.sql (transform/models/marts/), exported to parquet by
   transform/export_serving_parquet.py and registered under
   web/sources/gentriduck_marts/mart_area_hierarchy.sql. This commit is export/wiring only -- it does
-  not re-derive or change the OA-D1b spatial method itself (see mart_area_hierarchy.sql's own header
+  not re-derive or change the Stadtteil assignment itself (#374 code prefix) (see mart_area_hierarchy.sql's own header
   for the grounding citation). The "Up:" link below now queries that mart for a real parent Stadtteil
   code + name (joined against dim_area_geometry for the display name), replacing the previous
   deferred-state Alert.
@@ -101,7 +97,7 @@ hide_breadcrumbs: true
     radar line and district/city status-chart lines (averages never computed or reviewed for
     Hamburg), and the Offering-Advantage-as-index-input sentence (false for Hamburg, whose stage is
     the Sozialmonitoring D1/D2 outcome only).
-  - Up-link / hierarchy: the parent Stadtteil (OA-D1b/#240 crosswalk via mart_area_hierarchy,
+  - Up-link / hierarchy: the parent Stadtteil (#374 code-prefix edge via mart_area_hierarchy,
     #302) and, one hop further, its district (source-provided edge).
   - Still not shown, each with its reason on the page: a written portrait (Berlin's wording is
     I14-reviewed for Berlin areas only), status over time (fct_gentrification_change is BER-only,
@@ -144,8 +140,8 @@ limit 1
 
 ```sql parent_info
 -- #302 (I21-h): resolved parent Stadtteil, via mart_area_hierarchy (thin pass-through of
--- dim_area_hierarchy's hh_l2_to_l1 CTE, the OA-D1b/#240 spatial crosswalk -- see that model's
--- header for the method; this query re-derives nothing). Joined against dim_area_geometry for the
+-- dim_area_hierarchy's hh_l2_to_l1 CTE, the #374 code-prefix Stadtteil assignment -- see that
+-- model's header for the method; this query re-derives nothing). Joined against dim_area_geometry for the
 -- display name (structural lookup, not a statistic -- same framing as area_exists above).
 -- #353: plus the Stadtteil's own parent district (hh_l1_to_district, source-provided), for the
 -- breadcrumb/Up line and the district-total amenity column's label.
@@ -201,6 +197,8 @@ select
     status_index_last,
     status_delta,
     trajectory_type,
+    -- #376: display label, not the raw key (proposal L1).
+    trajectory_label,
     -- #358: display label, not the raw key (spec §1).
     dominant_stage_label,
     trajectory_confidence
@@ -211,15 +209,17 @@ where city_code = 'HH' and area_vintage = 'current' and area_code = '${params.co
 ```sql sibling_trajectory_mix
 -- Distribution of trajectory_type across this Gebiet's sibling Gebiete (same Stadtteil) -- the same
 -- "N of M other areas ... show this pattern" comparison as the PLR page's district_trajectory_mix,
--- resolved via mart_area_hierarchy's already-published subarea_l2 -> subarea_l1 edge (OA-D1b/#240,
+-- resolved via mart_area_hierarchy's already-published subarea_l2 -> subarea_l1 edge (#374 code prefix,
 -- #302/I21-h), not re-derived here.
-select t.trajectory_type, count(*) as n
+select t.trajectory_type, t.trajectory_label, count(*) as n
 from gentriduck_marts.fct_gentrification_trajectory as t
 join
     gentriduck_marts.mart_area_hierarchy as h
     on h.city_code = 'HH' and h.area_level = 'subarea_l2' and h.area_code = t.area_code
 where
     t.city_code = 'HH' and t.area_vintage = 'current'
+    -- #376 review: "usable trajectory" = at least 2 readings (a 'Too few readings' Gebiet has none).
+    and t.n_editions >= 2
     and h.parent_area_code = (
         select parent_area_code
         from gentriduck_marts.mart_area_hierarchy
@@ -250,6 +250,10 @@ where city_code = 'HH' and area_level = 'subarea_l2'
   // expression parser (confirmed: build failed on the equivalent inline ternary in a `##` heading).
   // Computing the fallback here once avoids embedding any quote character in markdown prose.
   $: codeLabel = code_info[0] ? code_info[0].area_code : '';
+
+  // #374: Gebiet 106001 is a placeholder rectangle outside Hamburg with no Stadtteil. Tested here
+  // in the script (no quote characters in markdown text, see the note above).
+  $: isPlaceholderGebiet = codeLabel === '106001';
 
   // #352: the Gebiet label leads (see name_info's comment); the code moves to the eyebrow as
   // secondary text, and only when the label doesn't already contain it (the code-fallback labels
@@ -285,7 +289,7 @@ where city_code = 'HH' and area_level = 'subarea_l2'
   // hrefs in +page.md files (script included), so it must not carry `${base}` itself.
   $: cur = current_stage?.[0];
   $: stageSentence = cur && cur.stage_label
-    ? `In Hamburg's latest Sozialmonitoring edition on this site (${String(cur.period_yyyymm).slice(0, 4)}), this Gebiet is classified in the stage <b>${cur.stage_label}</b>. This is a Hamburg-coded stage: it is <b>not directly equivalent</b> to a Berlin stage of the same name (Hamburg measures Dynamik over 3 years, Berlin over 2, so the same name can mark a different speed of change; see <a href="/methodology">methodology §6</a>).`
+    ? `In Hamburg's latest Sozialmonitoring edition on this site (${String(cur.period_yyyymm).slice(0, 4)}), this Gebiet is classified in the stage <b>${cur.stage_label}</b>. This is a Hamburg-coded stage: it is <b>not directly equivalent</b> to a Berlin stage of the same name (Hamburg measures Dynamik over 3 years, Berlin over 2, so the same name rests on a status trend measured over a different window; see <a href="/methodology">methodology §6</a>).`
     : 'No current Sozialmonitoring stage is on record for this Gebiet in the latest Hamburg edition on this site.';
 
   // #317: pace/comparison sentence for the "Social status & trajectory" section, computed the same
@@ -299,19 +303,25 @@ where city_code = 'HH' and area_level = 'subarea_l2'
       return "Only one annual Sozialmonitoring reading is on record for this Gebiet within the 2019–2025 window, so its pace of change can't be assessed yet.";
     }
     const delta = traj.status_delta != null ? Math.abs(Number(traj.status_delta)) : null;
-    const pace = delta == null ? 'at an unclear pace' : delta < 0.4 ? 'only gradually' : delta < 1.2 ? 'at a moderate pace' : 'quickly, moving several status steps';
+    // #376 (docs/epic-g/376-trajectory-label-proposal.md L4): direction phrases say only what the
+    // rule checks; the pace clause is the class count, used only for improving/declining
+    // (status_delta is an integer, so the old 0.4/1.2 pace bands carried no information).
     const direction = {
-      improving: 'become less deprived',
-      declining: 'become more deprived',
-      'stable-established': 'stayed consistently low-deprivation',
-      'persistently-deprived': 'stayed consistently high-deprivation',
-      mixed: 'shown no single clear direction'
+      improving: 'moved to a higher-status class',
+      declining: 'moved to a lower-status class',
+      'stable-established': 'stayed at middle or high status',
+      'persistently-deprived': 'stayed at low or very low status',
+      mixed: 'shown no clear direction'
     }[traj.trajectory_type] ?? 'shown an unclassified pattern';
-    let sentence = `Within the 2019–2025 window (editions ${traj.first_edition}–${traj.last_edition} on record), it has ${direction}, ${pace} (trajectory confidence: ${traj.trajectory_confidence}).`;
+    const moved = traj.trajectory_type === 'improving' || traj.trajectory_type === 'declining';
+    const pace = !moved || delta == null ? '' : delta === 1 ? ', by one status class' : `, by ${delta} status classes`;
+    let sentence = `Within the 2019–2025 window (editions ${traj.first_edition}–${traj.last_edition} on record), it has ${direction}${pace} (trajectory confidence: ${traj.trajectory_confidence}).`;
     const total = siblingRows.reduce((s, r) => s + Number(r.n || 0), 0);
-    const same = siblingRows.find((r) => r.trajectory_type === traj.trajectory_type);
-    if (total > 0 && same) {
-      sentence += ` ${same.n} of ${total} other Gebiete in this Stadtteil with a usable trajectory show this same "${traj.trajectory_type}" pattern.`;
+    // #376 review: match on the label and exclude the Gebiet itself (counted in both the group and
+    // the total); omit the clause when it is the only Gebiet with a trajectory in its Stadtteil.
+    const same = siblingRows.find((r) => r.trajectory_label === traj.trajectory_label);
+    if (total - 1 > 0 && same) {
+      sentence += ` ${Number(same.n) - 1} of ${total - 1} other Gebiete in this Stadtteil with a usable trajectory show the same "${traj.trajectory_label}" trajectory.`;
     }
     return sentence;
   })();
@@ -423,13 +433,15 @@ where city_code = 'HH' and area_level = 'subarea_l2'
   this site, so no current stage applies here.
 </Alert>
 {/if}
-<BigValue data={trajectory_summary} value=trajectory_type title="Overall trajectory" emptySet="warn"/>
+<BigValue data={trajectory_summary} value=trajectory_label title="Status trajectory, 2019–2025" emptySet="warn"/>
 <BigValue data={trajectory_summary} value=dominant_stage_label title="Most common stage" emptySet="warn"/>
-<BigValue data={trajectory_summary} value=trajectory_confidence title="Confidence" emptySet="warn"/>
+<BigValue data={trajectory_summary} value=trajectory_confidence title="Trajectory confidence" emptySet="warn"/>
 
 <StageNumberLegend />
 
 <StatusTrendLegend />
+
+<TrajectoryLegend />
 
 <!-- #353: the pace sentence now leads the "at a glance" section (as Berlin's speedSentence does)
      and is not repeated here; only the empty state remains. -->
@@ -440,9 +452,9 @@ where city_code = 'HH' and area_level = 'subarea_l2'
 </Alert>
 {/if}
 
-Trajectory labels are explained on the [methodology page](/methodology) — an "improving" label does
-not by itself mean the change was good for existing residents; rising status can reflect
-displacement as easily as incumbent social mobility.
+A *Status class rose* trajectory does not by itself mean the change was good for existing
+residents; rising status can reflect displacement as easily as incumbent social mobility. More
+on the [methodology page](/methodology#status-trajectory-not-a-stage).
 
 <NotYetPublished cityLabel="Hamburg" cityHub="/hamburg" what="A status-over-time chart (Berlin's profile pages draw one, with district and city lines)">
   Berlin's chart reads <code>fct_gentrification_change</code>, which is kept Berlin-only
@@ -475,7 +487,7 @@ order by snapshot_year
 ```sql poi_mix_context
 -- Latest-year top category here vs. this Gebiet's Stadtteil vs. Hamburg -- textual context for the
 -- stacked bar below, same shape as the Berlin PLR page's poi_mix_context (plain sums of counts;
--- the Stadtteil set is the mart_area_hierarchy subarea_l2 -> subarea_l1 edge, OA-D1b/#240).
+-- the Stadtteil set is the mart_area_hierarchy subarea_l2 -> subarea_l1 edge, #374 code prefix).
 with
     area_latest as (
         select max(snapshot_year) as snapshot_year
@@ -838,17 +850,19 @@ where city_code = 'HH' and area_level = 'subarea_l2' and area_code = '${params.c
 />
 
 This is Hamburg's finest published small-area grain (statistisches Gebiet) — there is no further
-level to drill into. Its parent Stadtteil is {#if parent_info[0]?.stadtteil_code}<a href="/hamburg/area/subarea_l1/{parent_info[0].stadtteil_code}">{parent_info[0].stadtteil_name ?? parent_info[0].stadtteil_code}</a>{:else}linked above{/if}
-(see "Up:" above), resolved by a spatial crosswalk (each Gebiet assigned to the Stadtteil that
-contains it; OA-D1b, #240) — see the [area-hierarchy reference](/reference/area-hierarchy).
+level to drill into. {#if parent_info[0]?.stadtteil_code}Its parent Stadtteil is <a href="/hamburg/area/subarea_l1/{parent_info[0].stadtteil_code}">{parent_info[0].stadtteil_name ?? parent_info[0].stadtteil_code}</a>
+(see "Up:" above). The Stadtteil comes from the Gebiet code: the Stadtteil number is the code
+without its last three digits — see the [area-hierarchy reference](/reference/area-hierarchy).{:else if isPlaceholderGebiet}This Gebiet has no parent Stadtteil: it is a placeholder shape in the source geodata, outside the city of Hamburg. See the
+[area-hierarchy reference](/reference/area-hierarchy).{:else}This Gebiet has no parent Stadtteil in the hierarchy. See the
+[area-hierarchy reference](/reference/area-hierarchy).{/if}
 
 ## Honest caveats
 
 - **This Gebiet's name is a label, not an official designation (#307, #352).** Hamburg's own
-  statistisches-Gebiet source has no name field, so the name above is this Gebiet's Stadtteil
+  statistisches-Gebiet source has no name field, so {#if isPlaceholderGebiet}this Gebiet has no Stadtteil and is labelled by its code only.{:else}the name above is this Gebiet's Stadtteil
   plus either an OpenStreetMap `place=neighbourhood`/`quarter` name whose point lies inside the
   Gebiet ({osmLabelCount}) or, where there is none, the Gebiet's code. An OSM name marks a
-  point inside this Gebiet; the neighbourhood it names may be larger or smaller than the Gebiet.
+  point inside this Gebiet; the neighbourhood it names may be larger or smaller than the Gebiet.{/if}
 - **A falling status means the area became *less* deprived** (its status rose) — which is also the
   signature of gentrification, not automatically good news for existing residents.
 - **Hamburg's stage is not directly equivalent to a same-named Berlin stage** — Hamburg's Dynamik

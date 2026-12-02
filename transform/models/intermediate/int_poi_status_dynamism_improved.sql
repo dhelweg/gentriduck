@@ -80,13 +80,21 @@ select
     -- a fixed summation order, so that equal values become the exact ties
     -- that Spearman's average ranks (scipy.stats.spearmanr) then treat as
     -- ties; done here, in the model, so every consumer agrees.
+    -- #380: the same round(..., 9) now also applies to dynamism_score_improved
+    -- (z-scale again, so absolute 1e-9; same §7 rationale: round rather than
+    -- fix a summation order). Observed 2026-12-02 before the change: drift
+    -- <= 5.8e-14 between builds; 74 noise-split ties (gaps < 1e-12) merged
+    -- here, smallest genuine within-year gap 1.9e-8 (> the 1e-9 step), so
+    -- no genuine tie margin is lost (docs/epic-c/380-rounding-note.md).
     round(
         (amenity_weighted_count - avg(amenity_weighted_count) over w_year)
         / nullif(stddev(amenity_weighted_count) over w_year, 0),
         9
     ) as status_score_improved,
-    (amenity_share_yoy_change - avg(amenity_share_yoy_change) over w_year) / nullif(
-        stddev(amenity_share_yoy_change) over w_year, 0
+    round(
+        (amenity_share_yoy_change - avg(amenity_share_yoy_change) over w_year)
+        / nullif(stddev(amenity_share_yoy_change) over w_year, 0),
+        9
     ) as dynamism_score_improved,
     (vacancy_weighted_count - avg(vacancy_weighted_count) over w_year) / nullif(
         stddev(vacancy_weighted_count) over w_year, 0

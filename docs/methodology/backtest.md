@@ -1,6 +1,6 @@
 # B2 Back-Test Harness: Live Index vs Ground Truth
 
-**Last run:** 2026-10-27
+**Last run:** 2026-12-02
 **Gate result (pipeline integrity + label consistency):** ALL PASS
 **Independent check (Test F, Milieuschutz, non-gating):** SUPPORTED (borderline -- weak support; partially independent; Fisher p = 0.0525)
 
@@ -54,7 +54,7 @@ This document records the results of the B2 back-test harness for the live gentr
 
 The `status_index` in the `live_data` variant of `gentrification_index` is the MSS D1 ordinal cast to DOUBLE: `1.0 = hoch` (high status, least deprived) to `4.0 = sehr_niedrig` (lowest status, most deprived). **Higher `status_index` = more deprived = more pre-gentrification vulnerability.** This is the vulnerability-positive orientation defined in `docs/methodology/index-definition.md §5`.
 
-This polarity is **inverse** relative to the 2018 thesis `status_summe` (where higher = better status). The `live_data` variant uses the native MSS numeric encoding without flipping. Cross-comparison with the 2018 thesis requires an explicit sign flip (index-definition.md §5 worked example).
+This polarity is the **same** as the 2018 thesis `status_summe` / `status_index` (higher = lower status = more deprived, the MSS convention; thesis §4.2.1.3, p. 31). Only the scale differs (ordinal class code 1-4 vs continuous z-score). The `live_data` variant uses the native MSS numeric encoding, and no sign flip is applied or needed when comparing with the 2018 thesis (index-definition.md §1.4 and §5 worked example; erratum #388).
 
 ### Pass thresholds and rationale
 
@@ -78,7 +78,7 @@ This polarity is **inverse** relative to the 2018 thesis `status_summe` (where h
 
 ## Latest Results
 
-**Run date:** 2026-10-27
+**Run date:** 2026-12-02
 **Index period:** latest available `live_data` PLR period
 **PLRs in index:** 535 (status_index not null: 535)
 

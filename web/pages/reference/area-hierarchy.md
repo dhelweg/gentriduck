@@ -12,7 +12,7 @@ title: Area hierarchy
 
   Grounding (R-C2): transform/models/intermediate/dim_area_hierarchy.sql (the full derivation --
   Berlin LOR code-prefix nesting, Hamburg's source-provided district<-subarea_l1 edge, the
-  unresolved subarea_l2->subarea_l1 edge, and the two-mechanism Ortsteil treatment),
+  subarea_l2->subarea_l1 edge (Gebiet-code prefix, #374), and the two-mechanism Ortsteil treatment),
   transform/seeds/seed_dim_area_level.csv (the level list + descriptions), ADR-0024 D2 (stock-first/
   LQ-last/broadcast-once roll-up rules), OA-D0 geo sign-off C1/C6/C8 (prefix-sum correctness,
   the C1b mass-conservation test, ST_Union Bezirk dissolve conditions), OA-D0 domain sign-off
@@ -29,7 +29,9 @@ title: Area hierarchy
   #353 (Hamburg-Berlin parity review): the Hamburg section below said the subarea_l2 ->
   subarea_l1 edge was "not currently resolved". That has been stale since OA-D1b (#240, geo +
   domain PASS: docs/methodology/OA-D1b-geo-signoff.md, OA-D1b-domain-signoff.md) resolved it by
-  centroid-in-polygon containment with a nearest-Stadtteil fallback for 2 Gebiete
+  centroid-in-polygon containment with a nearest-Stadtteil fallback for 2 Gebiete; #374 has since
+  replaced that with the Gebiet-code prefix; no fallback in use (a flagged last resort exists,
+  expected 0)
   (dim_area_hierarchy.sql's hh_l2_to_l1 CTE), and #302 published it to the web layer
   (mart_area_hierarchy). Every Hamburg area page flagged this page as stale (I21-j). Corrected
   here as a factual restatement of that signed-off method, not a new claim. The Offering Advantage
@@ -113,8 +115,10 @@ file in the same series as the finer LOR levels.
 
 ## Hamburg: a different hierarchy, not a Berlin clone
 
-Hamburg's equivalent small-area system uses different terms and, critically, **does not nest by
-code prefix at all** — this project deliberately does not assume Berlin's trick generalizes.
+Hamburg's equivalent small-area system uses different terms and its codes do not nest the way
+Berlin's do: a Gebiet code starts with its Stadtteil's number (not the Stadtteil's own key), and the
+district link is a source attribute, not a code prefix. This project deliberately does not assume
+Berlin's trick generalizes.
 
 | Berlin term | Hamburg equivalent (generic label used site-wide) |
 |---|---|
@@ -124,17 +128,19 @@ code prefix at all** — this project deliberately does not assume Berlin's tric
 
 The **district ← subarea (level 1)** edge is resolved directly from Hamburg's own source data (a
 Bezirk attribute the geodata already carries) — no derivation needed. The **subarea (level 1) ←
-subarea (level 2)** edge needs a method of its own: Hamburg's statistisches-Gebiet geodata carries
-only a bare sequential ID and an area figure, with no parent-Stadtteil code and no prefix
-relationship to derive one from. It is resolved by **spatial containment** — each Gebiet is
-assigned to the Stadtteil polygon that contains its centre point, with a nearest-Stadtteil
-fallback for the two Gebiete whose centre falls outside every Stadtteil polygon (OA-D1b,
-[#240](https://github.com/dhelweg/gentriduck/issues/240), reviewed by both methodology reviewers;
+subarea (level 2)** edge is resolved from the Gebiet code itself: a Gebiet's Stadtteil number is its
+code without its last three digits (for example Gebiet 41007 belongs to Stadtteil number 41,
+Schnelsen). The former
+Hamm-Nord, Hamm-Mitte and Hamm-Süd (numbers 8, 9 and 10) all map to Hamm. This agrees with the
+Stadtteil names in the Sozialmonitoring for all 862 scored Gebiete, and every Gebiet inside the
+city lies at least 99.7 % within its assigned Stadtteil on the map
+([#374](https://github.com/dhelweg/gentriduck/issues/374);
 [`dim_area_hierarchy.sql`](https://github.com/dhelweg/gentriduck/blob/main/transform/models/intermediate/dim_area_hierarchy.sql)).
 That is what lets the [Hamburg area profiles](/hamburg/area/district) list a Stadtteil's Gebiete
-and count them by stage. **Hamburg's Offering Advantage figures are not shown rolled up to a
-coarser scale on this site** — each Gebiet's own profile shows its figure, but no Stadtteil or
-district roll-up is published for Hamburg yet.
+and count them by stage. One Gebiet, 106001, is a placeholder shape in the source geodata, outside
+the city of Hamburg, and has no Stadtteil. **Hamburg's Offering Advantage figures are not shown
+rolled up to a coarser scale on this site** — each Gebiet's own profile shows its figure, but no
+Stadtteil or district roll-up is published for Hamburg yet.
 
 ## What this does NOT do
 
@@ -143,9 +149,9 @@ district roll-up is published for Hamburg yet.
   are the opposite. See [the OA methodology page §4](/methodology-oa-modes) for the
   resolution-vs-stability framing this hierarchy is read through.
 - **It does not mean Hamburg is "behind."** Hamburg's hierarchy is genuinely structured
-  differently (source-provided links, not code-prefix derivation) — this is a factual difference
-  between the two cities' open-data systems, not a project gap to be silently closed with a
-  Berlin-style shortcut.
+  differently (its district link is source-provided; its Gebiet → Stadtteil link comes from the
+  Gebiet code, using Hamburg's own numbering rather than Berlin's substr()) — this is a factual
+  difference between the two cities' open-data systems, not a project gap.
 - **It does not produce a re-scored gentrification index at any coarser-than-PLR level.** The
   gentrification index itself is never recomputed at Bezirk/PGR/BZR/Ortsteil grain — only sums and
   distributions of the underlying PLR-level classifications are shown at those levels (see
@@ -162,10 +168,9 @@ district roll-up is published for Hamburg yet.
 - **The Bezirk polygon is derived, not sourced** — while its numeric roll-up is exact (the same
   summed counts as every other level), the dissolved shape is one additional processing step
   compared to the other three levels, disclosed here for full transparency.
-- **Hamburg's Gebiet → Stadtteil link is a spatial assignment, not a source fact** — a Gebiet
-  whose area straddles a Stadtteil boundary is assigned wholly to the Stadtteil containing its
-  centre point. Hamburg Stadtteil and district pages count Gebiete through this link; they never
-  publish a re-scored value for the larger area.
+- **Hamburg's Gebiet → Stadtteil link comes from the Gebiet code (#374).** Hamburg Stadtteil and
+  district pages count Gebiete through this link; they never publish a re-scored value for the
+  larger area.
 
 ## Further reading
 

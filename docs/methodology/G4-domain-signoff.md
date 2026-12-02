@@ -7,6 +7,12 @@ model: transform/models/marts/gentrification_index.sql
 
 # Domain-expert sign-off — G4 live_data binary classification backfill
 
+> **Erratum (#375):** Item 2 is superseded. MSS Dynamik `negativ` means unemployment and benefit
+> receipt developed worse than the Berlin average; it is not a gentrification-pressure measure and
+> must not be presented as one (thesis p. 84). The thesis-variant classes are projections of the
+> MSS indices, not POI measures. See `docs/epic-b/B5-findings-check.md` §2 and the #375 erratum in
+> `docs/epic-b/B6-methodology-signoff.md`.
+
 ## Framing question this ticket raises
 
 This backfill is the field a first-time visitor will actually read as "is this area under
