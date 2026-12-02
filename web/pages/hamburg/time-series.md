@@ -72,7 +72,7 @@ select
     t.status_index_first,
     t.status_index_last,
     t.status_delta,
-    t.trajectory_type
+    t.trajectory_label
 from gentriduck_marts.fct_gentrification_trajectory as t
 left join gentriduck_marts.dim_area_geometry as g
     on g.city_code = 'HH' and g.area_level = 'subarea_l2' and g.area_code = t.area_code
@@ -92,7 +92,7 @@ select * from ${movers} where status_delta < 0 order by status_delta asc, area_n
     <Column id=last_edition title="Latest edition"/>
     <Column id=status_index_last title="Status, latest edition"/>
     <Column id=status_delta title="Change" fmt="+0;-0"/>
-    <Column id=trajectory_type title="Trajectory"/>
+    <Column id=trajectory_label title="Status trajectory"/>
 </DataTable>
 
 ### Status fell the most (toward *more* deprived)
@@ -108,7 +108,7 @@ select * from ${movers} where status_delta > 0 order by status_delta desc, area_
     <Column id=last_edition title="Latest edition"/>
     <Column id=status_index_last title="Status, latest edition"/>
     <Column id=status_delta title="Change" fmt="+0;-0"/>
-    <Column id=trajectory_type title="Trajectory"/>
+    <Column id=trajectory_label title="Status trajectory"/>
 </DataTable>
 
 ## How the Gebiete break down by trajectory
@@ -118,7 +118,8 @@ Hamburg's Gebiete distribute across those types.
 
 ```sql trajectory_mix
 select
-    trajectory_type,
+    -- #376: display label, not the raw key.
+    trajectory_label,
     count(*) as area_count
 from gentriduck_marts.fct_gentrification_trajectory
 where city_code = 'HH' and area_vintage = 'current'
@@ -128,13 +129,15 @@ order by area_count desc
 
 <BarChart
     data={trajectory_mix}
-    x=trajectory_type
+    x=trajectory_label
     y=area_count
     swapXY=true
     title="Hamburg statistische Gebiete by status trajectory (2019 → 2025)"
     xAxisTitle="Number of Gebiete"
-    yAxisTitle="Trajectory type"
+    yAxisTitle="Status trajectory"
 />
+
+<TrajectoryLegend />
 
 ## Honest caveats
 

@@ -32,12 +32,13 @@
 	<b>~6-year window (2019–2025)</b> of Hamburg's own annual Sozialmonitoring panel, not the full
 	13-edition (2013–2025) series on record — the same cadence-normalized window already used for
 	Berlin (H-C2, #159), applied here to Hamburg's annual cadence for the first time (#314). A Gebiet
-	classified <b>persistently-deprived</b> or <b>stable-established</b> reflects only the last ~6
-	years, not necessarily {singular ? "this area's" : 'its'} full history — don't read it as a
+	labelled <b>Stayed at low or very low status</b> or <b>Stayed at middle or high status</b>
+	reflects only the last ~6 years, not necessarily {singular ? "this area's" : 'its'} full history — don't read it as a
 	long-run verdict.<br />
-	<b>2. Status-only, not a displacement verdict.</b> <code>stable-established</code>,
-	<code>persistently-deprived</code>, <code>improving</code>, <code>declining</code>, and
-	<code>mixed</code> describe how {subject}'s <i>officially-measured social status</i> moved over
+	<b>2. Status-only, not a displacement verdict.</b> The trajectory labels (<i>Status class rose</i>,
+	<i>Status class fell</i>, <i>Stayed at middle or high status</i>,
+	<i>Stayed at low or very low status</i>, <i>No clear direction</i>, <i>Too few readings</i>)
+	describe how {subject}'s <i>officially-measured social status</i> moved over
 	that window — never a claim about who moved, why, or whether any resident was displaced. See
 	<a href="{base}/methodology">methodology</a> for what this classification does and doesn't claim.
 </Alert>

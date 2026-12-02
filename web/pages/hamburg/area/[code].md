@@ -197,6 +197,8 @@ select
     status_index_last,
     status_delta,
     trajectory_type,
+    -- #376: display label, not the raw key (proposal L1).
+    trajectory_label,
     -- #358: display label, not the raw key (spec §1).
     dominant_stage_label,
     trajectory_confidence
@@ -209,7 +211,7 @@ where city_code = 'HH' and area_vintage = 'current' and area_code = '${params.co
 -- "N of M other areas ... show this pattern" comparison as the PLR page's district_trajectory_mix,
 -- resolved via mart_area_hierarchy's already-published subarea_l2 -> subarea_l1 edge (#374 code prefix,
 -- #302/I21-h), not re-derived here.
-select t.trajectory_type, count(*) as n
+select t.trajectory_type, t.trajectory_label, count(*) as n
 from gentriduck_marts.fct_gentrification_trajectory as t
 join
     gentriduck_marts.mart_area_hierarchy as h
@@ -299,19 +301,23 @@ where city_code = 'HH' and area_level = 'subarea_l2'
       return "Only one annual Sozialmonitoring reading is on record for this Gebiet within the 2019–2025 window, so its pace of change can't be assessed yet.";
     }
     const delta = traj.status_delta != null ? Math.abs(Number(traj.status_delta)) : null;
-    const pace = delta == null ? 'at an unclear pace' : delta < 0.4 ? 'only gradually' : delta < 1.2 ? 'at a moderate pace' : 'quickly, moving several status steps';
+    // #376 (docs/epic-g/376-trajectory-label-proposal.md L4): direction phrases say only what the
+    // rule checks; the pace clause is the class count, used only for improving/declining
+    // (status_delta is an integer, so the old 0.4/1.2 pace bands carried no information).
     const direction = {
-      improving: 'become less deprived',
-      declining: 'become more deprived',
-      'stable-established': 'stayed consistently low-deprivation',
-      'persistently-deprived': 'stayed consistently high-deprivation',
-      mixed: 'shown no single clear direction'
+      improving: 'moved to a higher status class',
+      declining: 'moved to a lower status class',
+      'stable-established': 'stayed at middle or high status',
+      'persistently-deprived': 'stayed at low or very low status',
+      mixed: 'shown no clear direction'
     }[traj.trajectory_type] ?? 'shown an unclassified pattern';
-    let sentence = `Within the 2019–2025 window (editions ${traj.first_edition}–${traj.last_edition} on record), it has ${direction}, ${pace} (trajectory confidence: ${traj.trajectory_confidence}).`;
+    const moved = traj.trajectory_type === 'improving' || traj.trajectory_type === 'declining';
+    const pace = !moved || delta == null ? '' : delta === 1 ? ', by one status class' : `, by ${delta} status classes`;
+    let sentence = `Within the 2019–2025 window (editions ${traj.first_edition}–${traj.last_edition} on record), it has ${direction}${pace} (trajectory confidence: ${traj.trajectory_confidence}).`;
     const total = siblingRows.reduce((s, r) => s + Number(r.n || 0), 0);
     const same = siblingRows.find((r) => r.trajectory_type === traj.trajectory_type);
     if (total > 0 && same) {
-      sentence += ` ${same.n} of ${total} other Gebiete in this Stadtteil with a usable trajectory show this same "${traj.trajectory_type}" pattern.`;
+      sentence += ` ${same.n} of ${total} other Gebiete in this Stadtteil with a usable trajectory show the same "${traj.trajectory_label}" trajectory.`;
     }
     return sentence;
   })();
@@ -423,13 +429,15 @@ where city_code = 'HH' and area_level = 'subarea_l2'
   this site, so no current stage applies here.
 </Alert>
 {/if}
-<BigValue data={trajectory_summary} value=trajectory_type title="Overall trajectory" emptySet="warn"/>
+<BigValue data={trajectory_summary} value=trajectory_label title="Status trajectory, 2019–2025" emptySet="warn"/>
 <BigValue data={trajectory_summary} value=dominant_stage_label title="Most common stage" emptySet="warn"/>
-<BigValue data={trajectory_summary} value=trajectory_confidence title="Confidence" emptySet="warn"/>
+<BigValue data={trajectory_summary} value=trajectory_confidence title="Trajectory confidence" emptySet="warn"/>
 
 <StageNumberLegend />
 
 <StatusTrendLegend />
+
+<TrajectoryLegend />
 
 <!-- #353: the pace sentence now leads the "at a glance" section (as Berlin's speedSentence does)
      and is not repeated here; only the empty state remains. -->
@@ -440,9 +448,9 @@ where city_code = 'HH' and area_level = 'subarea_l2'
 </Alert>
 {/if}
 
-Trajectory labels are explained on the [methodology page](/methodology) — an "improving" label does
-not by itself mean the change was good for existing residents; rising status can reflect
-displacement as easily as incumbent social mobility.
+A *Status class rose* trajectory does not by itself mean the change was good for existing
+residents; rising status can reflect displacement as easily as incumbent social mobility. More
+on the [methodology page](/methodology).
 
 <NotYetPublished cityLabel="Hamburg" cityHub="/hamburg" what="A status-over-time chart (Berlin's profile pages draw one, with district and city lines)">
   Berlin's chart reads <code>fct_gentrification_change</code>, which is kept Berlin-only

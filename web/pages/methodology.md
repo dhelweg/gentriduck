@@ -191,6 +191,23 @@ driving a score. Instead:
    output variant (labelled `standard` in the site's data selector) — for comparison, not as the
    model's current definition.
 
+### Status trajectory (not a stage)
+
+<!-- #376 (docs/epic-g/376-trajectory-label-proposal.md §5 L5, domain sign-off PASS for these exact
+     strings): the section the "Trajectory labels are explained on the methodology page" promise
+     pointed at. The legend text is the shared component so it is word-for-word the same as on the
+     area and time-series pages. -->
+
+<TrajectoryLegend />
+
+On this site the window is 2021–2025 for Berlin (three editions, current boundaries) and 2019–2025
+for Hamburg (up to seven annual editions). An area that was low status only in recent years and one
+that has been low status for decades get the same label.
+
+A rise in status class can reflect improved conditions for existing residents, a change in who lives
+there, or early upgrading; the official data cannot tell which, and no trajectory label is a
+gentrification or displacement verdict.
+
 ## 4. Ordinal data, honestly
 
 Berlin and Hamburg's official Status and Dynamik classes are **ordered categories** — first, second,
