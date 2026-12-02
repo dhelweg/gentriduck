@@ -113,8 +113,8 @@ select * from ${movers} where status_delta > 0 order by status_delta desc, area_
 
 ## How the Gebiete break down by trajectory
 
-Every Gebiet's path across the 2019–2025 editions is classified into a trajectory type. Here is how
-Hamburg's Gebiete distribute across those types.
+Every Gebiet's path across the 2019–2025 editions is classified into a status trajectory. Here is how
+Hamburg's Gebiete distribute across those trajectories.
 
 ```sql trajectory_mix
 select
@@ -127,14 +127,25 @@ group by all
 order by area_count desc
 ```
 
+<script>
+  // #376 review: the category axis of the horizontal trajectory chart needs room for the longest
+  // label ("Stayed at low or very low status"), which was cut off at the left edge. Same pattern as
+  // the stage charts: wrap long labels and let the grid contain them.
+  const trajChartOptions = {
+    yAxis: { axisLabel: { width: 130, overflow: 'break', interval: 0, hideOverlap: false } },
+    grid: { left: 16, containLabel: true }
+  };
+</script>
+
 <BarChart
     data={trajectory_mix}
     x=trajectory_label
     y=area_count
     swapXY=true
     title="Hamburg statistische Gebiete by status trajectory (2019 → 2025)"
-    xAxisTitle="Number of Gebiete"
-    yAxisTitle="Status trajectory"
+    yAxisTitle="Number of Gebiete"
+    chartAreaHeight=260
+    echartsOptions={trajChartOptions}
 />
 
 <TrajectoryLegend />

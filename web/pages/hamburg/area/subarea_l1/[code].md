@@ -198,6 +198,13 @@ from totals as t cross join top cross join advanced as a
   // existing <script> block (Svelte allows only one instance-level <script> per component/page).
   import { base } from '$app/paths';
 
+  // #376 review: room for the longest trajectory label on the horizontal bar chart (see the same
+  // constant on the time-series pages).
+  const trajChartOptions = {
+    yAxis: { axisLabel: { width: 130, overflow: 'break', interval: 0, hideOverlap: false } },
+    grid: { left: 16, containLabel: true }
+  };
+
   // #353: breadcrumb trail + browser-tab title (see web/components/AreaBreadcrumbs.svelte).
   $: stadtteilLabel = stadtteil_name?.[0]?.area_name ?? null;
   $: crumbs = [
@@ -333,7 +340,9 @@ from totals as t cross join top cross join trending as tr
 <Alert status="warning">No Gebiet trajectory data available for this Stadtteil within the 2019–2025 window.</Alert>
 {/if}
 
-<BarChart data={trajectory_mix} x=trajectory_label y=n_areas title="Gebiete by trajectory classification, 2019–2025 ({stadtteil_name[0] ? stadtteil_name[0].area_name : 'this Stadtteil'})" swapXY=true emptySet="warn" emptyMessage="No Gebiet trajectory data for this Stadtteil."/>
+<BarChart data={trajectory_mix} x=trajectory_label y=n_areas title="Gebiete by trajectory classification, 2019–2025 ({stadtteil_name[0] ? stadtteil_name[0].area_name : 'this Stadtteil'})" swapXY=true chartAreaHeight=260 echartsOptions={trajChartOptions} emptySet="warn" emptyMessage="No Gebiet trajectory data for this Stadtteil."/>
+
+<TrajectoryLegend />
 
 ## Commercial mix & Offering Advantage
 

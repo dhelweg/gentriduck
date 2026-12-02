@@ -129,8 +129,8 @@ limit 12
 
 ## How neighbourhoods' trajectories break down
 
-Every area's path across the recent editions is classified into a trajectory type. Here is how
-Berlin's neighbourhoods distribute across those types.
+Every area's path across the recent editions is classified into a status trajectory. Here is how
+Berlin's neighbourhoods distribute across those trajectories.
 
 ```sql trajectory_mix
 select
@@ -143,14 +143,25 @@ group by all
 order by area_count desc
 ```
 
+<script>
+  // #376 review: the category axis of the horizontal trajectory chart needs room for the longest
+  // label ("Stayed at low or very low status"), which was cut off at the left edge. Same pattern as
+  // the stage charts: wrap long labels and let the grid contain them.
+  const trajChartOptions = {
+    yAxis: { axisLabel: { width: 130, overflow: 'break', interval: 0, hideOverlap: false } },
+    grid: { left: 16, containLabel: true }
+  };
+</script>
+
 <BarChart
     data={trajectory_mix}
     x=trajectory_label
     y=area_count
     swapXY=true
     title="Berlin neighbourhoods by status trajectory (2021 → 2025)"
-    xAxisTitle="Number of areas"
-    yAxisTitle="Status trajectory"
+    yAxisTitle="Number of areas"
+    chartAreaHeight=260
+    echartsOptions={trajChartOptions}
 />
 
 <TrajectoryLegend />

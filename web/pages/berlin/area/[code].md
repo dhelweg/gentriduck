@@ -324,8 +324,8 @@ where
     // old 0.4/1.2 "pace" bands could never say anything useful; the pace clause is now the class
     // count, used only for improving/declining.
     const direction = {
-      improving: 'moved to a higher status class',
-      declining: 'moved to a lower status class',
+      improving: 'moved to a better status class',
+      declining: 'moved to a worse status class',
       'stable-established': 'stayed at middle or high status',
       'persistently-deprived': 'stayed at low or very low status',
       mixed: 'shown no clear direction'
@@ -334,9 +334,12 @@ where
     const pace = !moved || delta == null ? '' : delta === 1 ? ', by one status class' : `, by ${delta} status classes`;
     let sentence = `Across the ${traj.first_edition}–${traj.last_edition} editions on record, it has ${direction}${pace} (trajectory confidence: ${traj.trajectory_confidence}).`;
     const total = districtTrajRows.reduce((s, r) => s + Number(r.n || 0), 0);
-    const same = districtTrajRows.find((r) => r.trajectory_type === traj.trajectory_type);
-    if (total > 0 && same) {
-      sentence += ` ${same.n} of ${total} other areas in ${bezirkName} with a usable trajectory show the same "${traj.trajectory_label}" trajectory.`;
+    // #376 review: match on the label (the rows are keyed key+label; a key can split into two labels)
+    // and exclude the area itself, which is counted in both the group and the total. Omit the
+    // clause when this is the only area with a trajectory in its district.
+    const same = districtTrajRows.find((r) => r.trajectory_label === traj.trajectory_label);
+    if (total - 1 > 0 && same) {
+      sentence += ` ${Number(same.n) - 1} of ${total - 1} other areas in ${bezirkName} with a usable trajectory show the same "${traj.trajectory_label}" trajectory.`;
     }
     return sentence;
   })();
@@ -556,7 +559,7 @@ group by trajectory_type, trajectory_label
 
 A *Status class rose* trajectory does not by itself mean the change was good for existing
 residents; rising status can reflect displacement as easily as incumbent social mobility. More
-on the [methodology page](/methodology).
+on the [methodology page](/methodology#status-trajectory-not-a-stage).
 
 
 ## Commercial mix & Offering Advantage

@@ -305,8 +305,8 @@ where city_code = 'HH' and area_level = 'subarea_l2'
     // rule checks; the pace clause is the class count, used only for improving/declining
     // (status_delta is an integer, so the old 0.4/1.2 pace bands carried no information).
     const direction = {
-      improving: 'moved to a higher status class',
-      declining: 'moved to a lower status class',
+      improving: 'moved to a better status class',
+      declining: 'moved to a worse status class',
       'stable-established': 'stayed at middle or high status',
       'persistently-deprived': 'stayed at low or very low status',
       mixed: 'shown no clear direction'
@@ -315,9 +315,11 @@ where city_code = 'HH' and area_level = 'subarea_l2'
     const pace = !moved || delta == null ? '' : delta === 1 ? ', by one status class' : `, by ${delta} status classes`;
     let sentence = `Within the 2019–2025 window (editions ${traj.first_edition}–${traj.last_edition} on record), it has ${direction}${pace} (trajectory confidence: ${traj.trajectory_confidence}).`;
     const total = siblingRows.reduce((s, r) => s + Number(r.n || 0), 0);
-    const same = siblingRows.find((r) => r.trajectory_type === traj.trajectory_type);
-    if (total > 0 && same) {
-      sentence += ` ${same.n} of ${total} other Gebiete in this Stadtteil with a usable trajectory show the same "${traj.trajectory_label}" trajectory.`;
+    // #376 review: match on the label and exclude the Gebiet itself (counted in both the group and
+    // the total); omit the clause when it is the only Gebiet with a trajectory in its Stadtteil.
+    const same = siblingRows.find((r) => r.trajectory_label === traj.trajectory_label);
+    if (total - 1 > 0 && same) {
+      sentence += ` ${Number(same.n) - 1} of ${total - 1} other Gebiete in this Stadtteil with a usable trajectory show the same "${traj.trajectory_label}" trajectory.`;
     }
     return sentence;
   })();
@@ -450,7 +452,7 @@ where city_code = 'HH' and area_level = 'subarea_l2'
 
 A *Status class rose* trajectory does not by itself mean the change was good for existing
 residents; rising status can reflect displacement as easily as incumbent social mobility. More
-on the [methodology page](/methodology).
+on the [methodology page](/methodology#status-trajectory-not-a-stage).
 
 <NotYetPublished cityLabel="Hamburg" cityHub="/hamburg" what="A status-over-time chart (Berlin's profile pages draw one, with district and city lines)">
   Berlin's chart reads <code>fct_gentrification_change</code>, which is kept Berlin-only

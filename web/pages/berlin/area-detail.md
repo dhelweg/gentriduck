@@ -222,7 +222,7 @@ Pick a district above to see a snapshot of one of its neighbourhoods — each on
 
 A *Status class rose* trajectory does not by itself mean the change was good for existing
 residents; rising status can reflect displacement as easily as incumbent social mobility. More
-on the [methodology page](/methodology).
+on the [methodology page](/methodology#status-trajectory-not-a-stage).
 
 ## Honest caveats
 
