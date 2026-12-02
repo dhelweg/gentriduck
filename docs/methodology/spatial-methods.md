@@ -350,8 +350,8 @@ the chosen bandwidth (it only ever fires for genuinely isolated POIs). Widening 
 - ADR-0010 (`docs/adr/0010-spatial-distance-weighting.md`); ADR-0008 §4–§5; ADR-0005 (city-agnostic
   core); `docs/methodology/index-definition.md` §0.3, §2.3, §2.4, §7; `docs/epic-c/C5-geo-signoff.md`.
 - Thesis (Helweg 2018) p. 91 (best H1 AUC 0.87 on distance-weighted data), Abb. 5-14;
-  (Erratum #391, 2026-12-02: the 0.87 is the BZR result, Abb. 9-34 PDF p. 172 row `h1_bzr`; see the note in the opening section.)
   `reference/system/45_osm_poi_features_domain_piv_distcalc.sql:54-57` (un-normalized centroid spread).
+  *(Erratum #391, 2026-12-02: the 0.87 is the BZR result, Abb. 9-34 PDF p. 172 row `h1_bzr`; see the note in the opening section.)*
 - Fotheringham, Brunsdon & Charlton (2002), *Geographically Weighted Regression: The Analysis of
   Spatially Varying Relationships*, Wiley — Gaussian kernel & bandwidth as analytical scale.
 - Silverman (1986), *Density Estimation for Statistics and Data Analysis* — kernel choice.

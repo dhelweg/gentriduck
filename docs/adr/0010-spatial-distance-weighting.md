@@ -19,7 +19,7 @@ The 2018 thesis computed POI features **two** ways: a hard point-in-polygon coun
 Abb. 5-14). It mattered: the best H1 model (AUC 0.87) ran on the **distance-weighted** data (thesis
 p. 91).
 
-> **Erratum (#391, 2026-12-02).** The sentence above misattributes the thesis's best H1 AUC 0.87. That
+> **Erratum (#391, 2026-12-02).** The sentence above misattributes the thesis's headline H1 AUC 0.87. That
 > figure is the **Bezirksregionen (BZR)** result, not the distance-weighted PLR result: §6.3.1 (PDF
 > p. 85) "Der zweitbeste Klassifikator für die Bezirksregion ..." with Abb. 6-4 "H1/BZR"; Abb. 9-34
 > (PDF p. 172) row `h1_bzr`, column [10] SimpleLogistic_3 = 0.87 (F1 0.79); §5.2.5.2 (PDF p. 74): BZR

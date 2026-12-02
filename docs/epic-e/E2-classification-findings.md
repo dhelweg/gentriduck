@@ -3,6 +3,7 @@
 - **Task:** scikit-learn classification with POI features, per-hypothesis AUCs
 - **Issue:** #65
 - **Date:** 2026-06-29
+- **Regenerated:** 2026-12-02 (#391)
 - **Method:** 5-fold stratified cross-validation (LogisticRegression L2), leakage guard
 
 ## Methodology
@@ -11,13 +12,13 @@ Each thesis hypothesis (H1-H3c from pp. 55-56, p. 91) is implemented as a binary
 
 All tasks use 5-fold stratified cross-validation (`StratifiedKFold(n_splits=5, shuffle=True, random_state=42)`) with a `LogisticRegression(C=1.0, L2)` classifier inside a `StandardScaler` pipeline.  A leakage guard (R-C3) asserts that no PLR `area_code` appears in both train and test folds of any single cross-validation split.
 
-The per-hypothesis thesis AUC reference values are reconstructed from thesis p.91 narrative (no exact table in the thesis; attributed as 'reconstructed from thesis p.91 narrative'), except H1 (see below):
+The per-hypothesis thesis AUC reference values are the Tabelle 6-16 (PDF p. 91) headline values, located per algorithm and spatial unit in Abb. 9-34 (PDF p. 172). Their spatial units differ by hypothesis (see each bullet); only H1 has been re-benchmarked to a PLR reference (#391), and H2/H3 re-benchmarking is #394:
 
-- **H1 (PLR scale)**: thesis AUC = 0.76 = `h1_plr-dc` algorithm mean (Abb. 9-34, PDF p. 172; best 0.83 Vote, SimpleLogistic_3 0.72). The mean is used, not the best, because the best is a maximum over 16 algorithms on the same data whereas this script fits one untuned logistic regression. The thesis never ran a hard-PLR H1 model (§6.2.4, PDF p. 83), so the comparison is against the distance-weighted PLR variant (`plr-dc`, the only PLR variant the thesis ran H1 models on) and is not a hard-vs-weighted comparison. The thesis's 0.87 is the **BZR** result (`h1_bzr` col [10], Abb. 9-34; §6.3.1, PDF p. 85) and is used only in the BZR section below (#391; `docs/epic-b/383-distance-weighting-distortion.md` §1.1).
-- **H2**: thesis AUC = 0.77 (reconstructed from p.91 narrative)
-- **H3a**: thesis AUC = 0.72 (reconstructed from p.91 narrative)
-- **H3b**: thesis AUC = 0.81 (reconstructed from p.91 narrative)
-- **H3c**: thesis AUC = 0.71 (reconstructed from p.91 narrative)
+- **H1 (PLR scale)**: thesis AUC = 0.76 = `h1_plr-dc` algorithm mean (Abb. 9-34, PDF p. 172; best 0.83 Vote, SimpleLogistic_3 0.72). The mean is used, not the best, because the best is a maximum over 16 algorithms on the same data whereas this script fits one untuned logistic regression. The thesis never ran a hard-PLR H1 model (§6.2.4, PDF p. 83), so the only PLR reference is the distance-weighted variant (`plr-dc`). This script uses hard point-in-polygon counts, so the comparison spans hard (revival) vs distance-weighted (thesis) assignment, together with other differences, and cannot isolate the effect of either. The thesis's 0.87 is the **BZR** result (`h1_bzr` col [10], Abb. 9-34; §6.3.1, PDF p. 85) and is used only in the BZR section below (#391; `docs/epic-b/383-distance-weighting-distortion.md` §1.1).
+- **H2**: thesis AUC = 0.77 (MIXED UNIT: thesis value is BZR per Abb. 9-34, PDF p. 172; E2 runs at PLR scale; see #394)
+- **H3a**: thesis AUC = 0.72 (h3a_plr-dc, Abb. 9-34, PDF p. 172)
+- **H3b**: thesis AUC = 0.81 (MIXED UNIT: thesis value is BZR per Abb. 9-34, PDF p. 172; E2 runs at PLR scale; see #394)
+- **H3c**: thesis AUC = 0.71 (MIXED UNIT: thesis value is BZR per Abb. 9-34, PDF p. 172; E2 runs at PLR scale; see #394)
 
 ## Results
 
@@ -37,7 +38,7 @@ The per-hypothesis thesis AUC reference values are reconstructed from thesis p.9
 
 **H1**: AUC = 0.7146 ± 0.0454 (thesis: 0.76) — within ±0.05 of thesis (-0.0454). F1w = 0.6215. n=436.
 
-Partial agreement: AUC > 0.5 confirms above-chance classification. Like-for-like thesis PLR reference: `h1_plr-dc` mean 0.76 (best 0.83 Vote; SimpleLogistic_3 0.72; Abb. 9-34, PDF p. 172); gap to the mean -0.0454. The thesis never ran a hard-PLR H1 model (§6.2.4, PDF p. 83), so no part of the gap is attributable to hard-vs-weighted assignment, and the thesis's 0.87 is a BZR result (§6.3.1, PDF p. 85), not a PLR benchmark. No cause is asserted for the gap (#391).
+Partial agreement: AUC > 0.5 confirms above-chance classification. Like-for-like thesis PLR reference: `h1_plr-dc` mean 0.76 (best 0.83 Vote; SimpleLogistic_3 0.72; Abb. 9-34, PDF p. 172); gap to the mean -0.0454. The thesis's 0.87 is a BZR result (§6.3.1, PDF p. 85), not a PLR benchmark. The comparison is not like-for-like in spatial assignment: this model uses hard point-in-polygon PLR counts, while the thesis reference uses distance-weighted (`plr-dc`) Offering Advantage features. The thesis never ran a hard-PLR H1 model (§6.2.4, PDF p. 83), so the thesis itself cannot separate the two. On the thesis's own data, the #383 reconstruction found that distance weighting raised logistic AUC by about +0.05 over hard PLR (0.720 → 0.771; `docs/epic-b/383-distance-weighting-distortion.md` §4), which is the same order as this gap. Feature construction (raw counts here, OA ratios in the thesis), POI extract, algorithm and CV scheme also differ, so no single cause is asserted for the gap (#391). The gap (-0.0454) is at the edge of the ±0.05 band and equals one CV standard deviation (0.0454), so 'within ±0.05' is a borderline, reference-dependent call (gap -0.005 vs SimpleLogistic_3 0.72, -0.115 vs best 0.83), not a demonstrated match.
 
 ### H2
 
@@ -80,7 +81,7 @@ Diverges from thesis (H3b was only tentatively supported in the thesis (Tabelle 
 - **D1 polarity correction**: `status_index` is inverse-numeric — lower value = higher social status (index-definition.md §5 polarity table; int_mss_lead_lag.sql lines 19-23). H2/H3a/H3c targets corrected to `status_transition == 'worsened'` (ordinal transition column) instead of `delta_status_ordinal > 0`. Prior implementation labelled `delta_status_ordinal > 0` as 'status improves' — this was inverted (positive delta = status worsened, not improved).
 - **H3 C5-corrected predictor**: H3a features and H3b target now use `delta_dynamism_t` (C5-corrected within-vintage dynamism change) not raw `delta_poi`. Raw `delta_poi > 0` had a ~99% positive-class rate reflecting OSM coverage growth artefact, not commercial succession (index-definition.md §2.4; C5 geo-DS sign-off).
 - **Ordinal treatment**: H2/H3a/H3c use `status_transition` ordinal column; metric differencing on non-uniform MSS ordinal codes is prohibited (index-definition.md §3.3).
-- **Thesis AUC attribution**: per-hypothesis AUC values attributed as 'reconstructed from thesis p.91 narrative' (no exact table verifiable).
+- **Thesis AUC attribution**: thesis AUCs are the Tabelle 6-16 (PDF p. 91) headline values, located in Abb. 9-34 (PDF p. 172). H1 uses the `h1_plr-dc` mean (#391); H2, H3b and H3c are BZR values and H3a is `plr-dc`, while E2 runs at PLR scale (#394).
 - Thesis used Weka J48/Random Forest; this revival uses LogisticRegression (L2) for interpretability and to reduce overfitting on the ~400-500 PLR dataset.
 - H3 tests use the live MSS 2021-2025 panel (3 editions, k=1,2); the thesis used a 2010-2018 panel with more edition pairs — temporal coverage affects AUC.
 - H1/H1b use 2018 POI snapshot (lor_pre2021 vintage); H3 uses the lor_2021 vintage panel — cross-vintage consistency not tested.

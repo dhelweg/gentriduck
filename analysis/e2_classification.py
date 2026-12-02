@@ -72,8 +72,8 @@ DUCKDB_PATH = (
 )
 OUTPUT_MD = Path(__file__).parent.parent / "docs" / "epic-e" / "E2-classification-findings.md"
 
-# Thesis per-hypothesis AUC references — reconstructed from thesis p.91 narrative.
-# No exact table in the thesis; values attributed as "reconstructed from thesis p.91 narrative".
+# Thesis per-hypothesis AUC references: the Tabelle 6-16 (PDF p. 91) headline values, located per
+# algorithm and spatial unit in Abb. 9-34 (PDF p. 172) (see the per-entry comments below).
 #
 # H1 (#391 erratum, docs/epic-b/383-distance-weighting-distortion.md §1.1, §6): the thesis's
 # headline H1 AUC 0.87 is the Bezirksregionen (BZR) result, NOT a PLR result — Abb. 9-34 (PDF
@@ -87,7 +87,7 @@ OUTPUT_MD = Path(__file__).parent.parent / "docs" / "epic-e" / "E2-classificatio
 # single untuned model, so the mean over algorithms is the fairer yardstick.
 # NOTE (not changed here, out of #391 scope): per Abb. 9-34 (PDF p. 172), thesis H2 0.77, H3b 0.81
 # and H3c 0.71 are BZR values (h2_bzr [2], h3b_bzr [16], h3c_bzr [10]) while H3a 0.72 is plr-dc [8];
-# Tabelle 6-16 mixes spatial units, yet the E2 H2/H3 tasks run at PLR scale. Follow-up ticket pending.
+# Tabelle 6-16 mixes spatial units, yet the E2 H2/H3 tasks run at PLR scale. Follow-up: #394.
 THESIS_AUC_H1_PLR_DC_MEAN = 0.76  # Abb. 9-34, PDF p. 172, h1_plr-dc, MEAN column
 THESIS_AUC_H1_BZR = 0.87  # Abb. 9-34, PDF p. 172, h1_bzr, col [10] SimpleLogistic_3 — BZR ONLY
 THESIS_AUC: dict[str, float] = {
@@ -760,6 +760,7 @@ def write_findings(all_results: list[dict], results_bzr: list[dict] | None = Non
         f.write("- **Task:** scikit-learn classification with POI features, per-hypothesis AUCs\n")
         f.write("- **Issue:** #65\n")
         f.write("- **Date:** 2026-06-29\n")
+        f.write("- **Regenerated:** 2026-12-02 (#391)\n")
         f.write(
             "- **Method:** 5-fold stratified cross-validation (LogisticRegression L2), leakage guard\n\n"
         )
@@ -774,9 +775,11 @@ def write_findings(all_results: list[dict], results_bzr: list[dict] | None = Non
         f.write("`LogisticRegression(C=1.0, L2)` classifier inside a `StandardScaler` pipeline.  ")
         f.write("A leakage guard (R-C3) asserts that no PLR `area_code` appears in both train ")
         f.write("and test folds of any single cross-validation split.\n\n")
-        f.write("The per-hypothesis thesis AUC reference values are reconstructed from thesis ")
-        f.write("p.91 narrative (no exact table in the thesis; attributed as ")
-        f.write("'reconstructed from thesis p.91 narrative'), except H1 (see below):\n\n")
+        f.write("The per-hypothesis thesis AUC reference values are the Tabelle 6-16 (PDF p. 91) ")
+        f.write("headline values, located per algorithm and spatial unit in Abb. 9-34 ")
+        f.write("(PDF p. 172). Their spatial units differ by hypothesis (see each bullet); ")
+        f.write("only H1 has been re-benchmarked to a PLR reference (#391), and H2/H3 ")
+        f.write("re-benchmarking is #394:\n\n")
         for hyp, auc in THESIS_AUC.items():
             if hyp == "H1":
                 f.write(
@@ -785,16 +788,22 @@ def write_findings(all_results: list[dict], results_bzr: list[dict] | None = Non
                     "The mean is used, not the best, because the best is a maximum over 16 "
                     "algorithms on the same data whereas this script fits one untuned logistic "
                     "regression. The thesis never ran a hard-PLR H1 model (§6.2.4, PDF p. 83), "
-                    "so the comparison is against the distance-weighted PLR variant "
-                    "(`plr-dc`, the only PLR variant the thesis ran H1 models on) and is not a "
-                    "hard-vs-weighted "
-                    "comparison. The thesis's 0.87 is the **BZR** result (`h1_bzr` col [10], "
+                    "so the only PLR reference is the distance-weighted variant (`plr-dc`). "
+                    "This script uses hard point-in-polygon counts, so the comparison spans "
+                    "hard (revival) vs distance-weighted (thesis) assignment, together with "
+                    "other differences, and cannot isolate the effect of either. "
+                    "The thesis's 0.87 is the **BZR** result (`h1_bzr` col [10], "
                     "Abb. 9-34; §6.3.1, PDF p. 85) and is used only in the BZR section below "
                     "(#391; `docs/epic-b/383-distance-weighting-distortion.md` §1.1).\n"
                 )
+            elif hyp == "H3a":
+                f.write(
+                    f"- **{hyp}**: thesis AUC = {auc:.2f} (h3a_plr-dc, Abb. 9-34, PDF p. 172)\n"
+                )
             else:
                 f.write(
-                    f"- **{hyp}**: thesis AUC = {auc:.2f} (reconstructed from p.91 narrative)\n"
+                    f"- **{hyp}**: thesis AUC = {auc:.2f} (MIXED UNIT: thesis value is BZR per "
+                    "Abb. 9-34, PDF p. 172; E2 runs at PLR scale; see #394)\n"
                 )
         f.write("\n")
 
@@ -834,15 +843,29 @@ def write_findings(all_results: list[dict], results_bzr: list[dict] | None = Non
                     )
                 elif best["auc_mean"] > 0.5:
                     gap = best["auc_mean"] - best["thesis_auc"]
+                    gap_sl3 = best["auc_mean"] - 0.72  # h1_plr-dc SimpleLogistic_3 (Abb. 9-34)
+                    gap_best = best["auc_mean"] - 0.83  # h1_plr-dc best, Vote (Abb. 9-34)
                     f.write(
                         "Partial agreement: AUC > 0.5 confirms above-chance classification. "
                         f"Like-for-like thesis PLR reference: `h1_plr-dc` mean {best['thesis_auc']:.2f} "
                         "(best 0.83 Vote; SimpleLogistic_3 0.72; Abb. 9-34, PDF p. 172); "
-                        f"gap to the mean {gap:+.4f}. The thesis never ran a hard-PLR H1 model "
-                        "(§6.2.4, PDF p. 83), so no part of the gap is attributable to "
-                        "hard-vs-weighted assignment, and the thesis's 0.87 is a BZR result "
-                        "(§6.3.1, PDF p. 85), not a PLR benchmark. No cause is asserted for the "
-                        "gap (#391).\n\n"
+                        f"gap to the mean {gap:+.4f}. The thesis's 0.87 is a BZR result "
+                        "(§6.3.1, PDF p. 85), not a PLR benchmark. The comparison is not "
+                        "like-for-like in spatial assignment: this model uses hard "
+                        "point-in-polygon PLR counts, while the thesis reference uses "
+                        "distance-weighted (`plr-dc`) Offering Advantage features. The thesis never "
+                        "ran a hard-PLR H1 model (§6.2.4, PDF p. 83), so the thesis itself cannot "
+                        "separate the two. On the thesis's own data, the #383 reconstruction "
+                        "found that distance weighting raised logistic AUC by about +0.05 over "
+                        "hard PLR (0.720 → 0.771; "
+                        "`docs/epic-b/383-distance-weighting-distortion.md` §4), which is the same "
+                        "order as this gap. Feature construction (raw counts here, OA ratios in the "
+                        "thesis), POI extract, algorithm and CV scheme also differ, so no single "
+                        f"cause is asserted for the gap (#391). The gap ({gap:+.4f}) is at the "
+                        "edge of the ±0.05 band and equals one CV standard deviation "
+                        f"({best['auc_std']:.4f}), so 'within ±0.05' is a borderline, "
+                        f"reference-dependent call (gap {gap_sl3:+.3f} vs SimpleLogistic_3 0.72, "
+                        f"{gap_best:+.3f} vs best 0.83), not a demonstrated match.\n\n"
                     )
                 else:
                     f.write(
@@ -942,8 +965,10 @@ def write_findings(all_results: list[dict], results_bzr: list[dict] | None = Non
         f.write(
             "metric differencing on non-uniform MSS ordinal codes is prohibited (index-definition.md §3.3).\n"
         )
-        f.write("- **Thesis AUC attribution**: per-hypothesis AUC values attributed as ")
-        f.write("'reconstructed from thesis p.91 narrative' (no exact table verifiable).\n")
+        f.write("- **Thesis AUC attribution**: thesis AUCs are the Tabelle 6-16 (PDF p. 91) ")
+        f.write("headline values, located in Abb. 9-34 (PDF p. 172). H1 uses the `h1_plr-dc` ")
+        f.write("mean (#391); H2, H3b and H3c are BZR values and H3a is `plr-dc`, while E2 runs ")
+        f.write("at PLR scale (#394).\n")
         f.write("- Thesis used Weka J48/Random Forest; this revival uses LogisticRegression (L2) ")
         f.write("for interpretability and to reduce overfitting on the ~400-500 PLR dataset.\n")
         f.write("- H3 tests use the live MSS 2021-2025 panel (3 editions, k=1,2); the thesis ")
