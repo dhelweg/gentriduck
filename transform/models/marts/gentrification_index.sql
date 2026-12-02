@@ -100,8 +100,9 @@ select
     own_idx_class,
     own_idx_class_bi,
     -- #358: stage display + status trend are live_data-only (spec §1/§2, geo C3).
-    -- Thesis variants carry the 2018 POI-dynamism projection, not the official
-    -- Dynamik, so no typology stage or status trend exists for them.
+    -- Thesis variants carry the 2018 thesis's own projection (0 / +/-0.5 cuts, thesis
+    -- §5.2.4) of the MSS 2017 Status/Dynamik z-scores, not the official MSS classes,
+    -- so no typology stage or status trend is derived for them.
     cast(null as varchar) as typology_stage,
     cast(null as integer) as stage_number,
     cast(null as varchar) as stage_label,

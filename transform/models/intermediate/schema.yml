@@ -59,9 +59,9 @@ models:
                 values: ["standard", "distance_weighted"]
       - name: status_class_bi
         description: >
-          Projected status class (binary English label; high/medium/low).
-          high = low deprivation / high POI status score.
-          low = high deprivation / low POI status score.
+          Projected class of the official MSS Status-Index (binary English label; high/medium/low).
+          high = high social status / low deprivation (thesis 'hoch').
+          low = low social status / high deprivation (thesis 'niedrig').
           See B5-findings-check.md for the label polarity explanation.
         data_tests:
 
@@ -71,10 +71,12 @@ models:
       - name: dynamism_class_bi
         description: >
           Projected dynamism class (binary English label; positive/neutral/negative).
-          Thesis 2018 projected POI-dynamism class (not the official MSS Dynamik); polarity
-          as documented in B5-findings-check.md.
-          positive = above-average POI churn.
-          negative = below-average POI churn.
+          Thesis 2018 projected class of the official MSS Dynamik-Index (2-year change in
+          unemployment and transfer-benefit indicators; NOT POI-based); polarity as documented
+          in B5-findings-check.md.
+          positive = indicators developed better than the Berlin average.
+          negative = indicators developed worse than the Berlin average.
+          Not a gentrification-pressure measure (thesis p. 84).
         data_tests:
 
           - accepted_values:

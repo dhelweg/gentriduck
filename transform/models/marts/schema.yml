@@ -15,9 +15,11 @@ models:
       and this mart rebuilds without schema changes.
 
       All class labels use English values (translated at the staging boundary).
-      Label polarity note: status_class 'low' = low deprivation / wealthier area;
+      Label polarity note: status_class_bi (and thesis-variant status_class) 'low' = low
+      social status / high deprivation (MSS niedrig); 'high' = high social status.
       dynamism_class: live_data = official Dynamik class (status trend); thesis variants =
-      2018 POI-dynamism class, polarity per B5-findings-check.md. Not a pressure measure.
+      the 2018 thesis's projected class of the MSS Dynamik-Index, polarity per
+      B5-findings-check.md. Not a pressure measure.
 
       #358 (docs/epic-g/358-spec.md Rev. 1): four display columns appended for
       variant='live_data' only (NULL for every other variant) -- typology_stage,
@@ -109,8 +111,8 @@ models:
         description: >
           R-A1 update (#64): for live_data variant, now carries D1 MSS Social Status ordinal
           (cast to DOUBLE: 1.0=hoch/best … 4.0=sehr_niedrig/worst; NULL=uninhabited PLR).
-          For thesis variants (standard/distance_weighted): z-score of POI-based status features
-          (original 2018 definition unchanged).
+          For thesis variants (standard/distance_weighted): the MSS Status-Index z-score carried
+          by the 2018 thesis (higher = lower social status; NOT POI-based; B5-findings-check.md).
           For 'improved' (OA-B.3 #172): status_score_improved, a z-score of the
           tier-weighted amenity-OA composite (NOT the MSS ordinal -- this
           variant swaps in the curated POI PREDICTOR, the D1 social-status
@@ -155,7 +157,8 @@ models:
         description: >
           R-A1 update (#64): for live_data variant, now carries D2 MSS Dynamik ordinal
           (cast to DOUBLE: 1.0=positiv/improving … 3.0=negativ/worsening; NULL=uninhabited PLR).
-          For thesis variants (standard/distance_weighted): z-score of POI-based dynamism features.
+          For thesis variants (standard/distance_weighted): the MSS Dynamik-Index z-score carried
+          by the 2018 thesis (2-year change; higher = developed worse than Berlin; NOT POI-based).
           For 'improved' (OA-B.3 #172): dynamism_score_improved, a z-score of the
           tier-weighted amenity-OA composite's YoY share change (curated POI
           PREDICTOR only, not a recomputed D2 outcome). NOT comparable in scale
@@ -167,7 +170,8 @@ models:
           Projected dynamism class (three values; positive/neutral/negative).
           live_data: official Dynamik class, positive = status indicators improved relative
           to the city (Berlin MSS, 2 years; Hamburg Sozialmonitoring, 3 years). Thesis
-          variants: 2018 POI-dynamism class (B5-findings-check.md). Not a pressure measure.
+          variants: the 2018 thesis's projected class of the MSS Dynamik-Index (cuts at +/-0.5,
+          not the official +/-1; B5-findings-check.md). Not a pressure measure.
           For live_data (G4 #138): direct relabel of the D2 Dynamik ordinal
           (1=positiv->positive, 2=stabil->neutral, 3=negativ->negative; ADR-0008 D2 binding).
           See B5-findings-check.md for the thesis-variant explanation.
@@ -263,7 +267,8 @@ models:
           city (Berlin MSS, 2 years; Hamburg Sozialmonitoring, 3 years). "Improving"
           means the official status indicators improved -- not that residents are better
           off, and not a gentrification or pressure measure. NULL for every non-live_data
-          variant (their dynamism_class is the 2018 POI-dynamism projection; geo C3).
+          variant (thesis variants carry the 2018 thesis's own projection of the MSS Dynamik
+          z-score, not the official class; 'improved' carries a POI predictor score; geo C3).
         data_type: varchar
         data_tests:
 

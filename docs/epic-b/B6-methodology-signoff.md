@@ -36,6 +36,40 @@ publication.
 
 ---
 
+## Erratum (#375) — supersedes parts of this sign-off
+
+The PASS verdict stands, but this sign-off misdescribed the 2018 indices. In the thesis variants,
+`status_index` and `dynamism_index` are Berlin's official **MSS Status- and Dynamik-Index**
+(thesis §4.2.1.3, p. 31; §6.2, p. 70) — the classification **target**, not POI measures (the POI
+features are the thesis's predictors). Both follow the MSS convention: higher = worse.
+
+- §1 (l.44–49): status_index = MSS Status-Index z-score, high = low social status / high
+  deprivation. dynamism_index = MSS Dynamik-Index z-score (2-year change in unemployment and
+  benefit receipt), high = developed worse than the Berlin average. Neither is a
+  gentrification-pressure measure; a `negative` class does not flag "high pressure".
+- §2 table (l.60–61): the Status labels are inverted. 37% = `hoch` = high status / **low**
+  deprivation; 29% = `niedrig` = low status / **high** deprivation. Dynamism 27% `negative` =
+  developed worse than the city (not "high pressure"); 25% `positive` = developed better.
+- l.67, l.79: read "MSS Dynamik" for "POI dynamism" / "POI churn", and "MSS Status" for
+  "established POI density".
+- §4 (l.89–90): Reuterkiez = favourable MSS Dynamik (projected `positiv`; official MSS class
+  `stabil`), not POI dynamism. Boulevard Kastanienallee is in Hellersdorf Ost
+  (Marzahn-Hellersdorf), not Prenzlauer Berg, and is not a gentrification example. Kollwitzplatz
+  "high" = high social status: not an anomaly. The thesis names none of these PLRs. See B5 §3.
+- l.135–142 (hypotheses): per Tabelle 6-16 (p. 78), H1 = POI stock ⇔ MSS Status; H2 = prior POI
+  stock ⇔ MSS Dynamik; H3a = prior POI change ⇔ Dynamik; H3b = prior Dynamik ⇔ POI change;
+  H3c = concurrent change. The thesis found H1 and H1b supported, H3b "eher bestätigt", little
+  support for H3a and no clear picture for H2/H3c. It did not report H2–H3 as "confirmed", and
+  its outcome is MSS, not EWR. The sentence "highest in gentrification pressure (positive
+  dynamism + low deprivation)" rests on the inverted status reading and is withdrawn.
+- C-3 (l.179–184) is **withdrawn**. The public site must not say "a higher dynamism score means
+  more gentrification pressure" or "the 'negative' label flags areas under the highest pressure".
+  Replacement mandate: explain that Dynamik measures the change in unemployment and benefit
+  receipt relative to the Berlin average (higher = worse), and that it is not a
+  gentrification-pressure measure (thesis p. 84).
+
+---
+
 ## Evidence summary
 
 ### 1. Index definition fidelity
