@@ -4033,6 +4033,12 @@ def checks_and_context(raws, grains, fine, statuses, builders, ctx: Ctx) -> dict
             w = child.xs(e, level="edition")["wT"]
             g = pd.Series({u: gr.parent[u] for u in raw.balanced})
             cw = weighted_mean(ce.reindex(g.index), w.reindex(g.index), g)
+            # #374 (R-C2: docs/epic-c/363-geo-tolerance-note.md §7): a weighted mean of identical
+            # class codes is the code only in exact arithmetic; float noise in the weights splits
+            # such ties differently per warehouse build. Rounding to 9 decimals restores them as
+            # exact ties before Spearman's average ranks (class codes 1-4; any real gap is far
+            # larger than 1e-9).
+            cw = cw.round(9)
             r, n = _rho(st.K.xs(e, level="edition")["K"], cw)
             meta["validity"].append(
                 {
