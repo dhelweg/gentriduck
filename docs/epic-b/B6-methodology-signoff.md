@@ -43,6 +43,8 @@ The PASS verdict stands, but this sign-off misdescribed the 2018 indices. In the
 (thesis §4.2.1.3, p. 31; §6.2, p. 70) — the classification **target**, not POI measures (the POI
 features are the thesis's predictors). Both follow the MSS convention: higher = worse.
 
+Line numbers below refer to this file as signed, before this erratum was inserted.
+
 - §1 (l.44–49): status_index = MSS Status-Index z-score, high = low social status / high
   deprivation. dynamism_index = MSS Dynamik-Index z-score (2-year change in unemployment and
   benefit receipt), high = developed worse than the Berlin average. Neither is a
@@ -50,8 +52,10 @@ features are the thesis's predictors). Both follow the MSS convention: higher = 
 - §2 table (l.60–61): the Status labels are inverted. 37% = `hoch` = high status / **low**
   deprivation; 29% = `niedrig` = low status / **high** deprivation. Dynamism 27% `negative` =
   developed worse than the city (not "high pressure"); 25% `positive` = developed better.
-- l.67, l.79: read "MSS Dynamik" for "POI dynamism" / "POI churn", and "MSS Status" for
-  "established POI density".
+- l.67: read "MSS Dynamik" for "POI dynamism".
+- l.77–81 (status/dynamism correlation, r = −0.23): both are the official MSS Status- and
+  Dynamik-Index (thesis target, §4.2.1.3, p. 31), not "established POI density" or "POI churn";
+  read "MSS Status" / "MSS Dynamik" there. See B5 §5.
 - §4 (l.89–90): Reuterkiez = favourable MSS Dynamik (projected `positiv`; official MSS class
   `stabil`), not POI dynamism. Boulevard Kastanienallee is in Hellersdorf Ost
   (Marzahn-Hellersdorf), not Prenzlauer Berg, and is not a gentrification example. Kollwitzplatz

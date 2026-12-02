@@ -34,7 +34,8 @@ sidebar_position: 10
   `status_class` instead takes `high`/`medium`/`low` (verified against the build parquet: 137/137
   rows, 3 distinct values, none of the six-stage strings), so every `stage_label` came out NULL
   and the map rendered blank with an empty legend. Switched to `dynamism_index` (137/137 populated,
-  scalar) -- same "speed of change" framing and scalar-legend convention (no colorPalette,
+  scalar) -- the signed MSS Dynamik z-score (direction relative to Berlin, not speed; #375)
+  with the scalar-legend convention (no colorPalette,
   Evidence's default single-hue sequential ramp, `legendType="scalar"`) /berlin/maps already uses
   for this indicator. `status_class`'s own `high`/`medium`/`low` labelling was left for a future
   pass rather than bolted on here under review-fix time pressure -- see that page's Dropdown/
