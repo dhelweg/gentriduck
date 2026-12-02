@@ -3,9 +3,8 @@
 -- (a) the four #358 columns are live_data-only: every non-live_data row (the 2018
 -- thesis variants 'standard'/'distance_weighted', which carry the thesis's own
 -- projection of the MSS indices rather than the official classes, and the 'improved'
--- POI-predictor variant) must carry NULL in typology_stage, stage_number, stage_label
--- and
--- status_trend;
+-- POI-predictor variant) must carry NULL in typology_stage, stage_number,
+-- stage_label and status_trend;
 -- (b) on live_data rows status_trend must agree with the existing dynamism_class
 -- relabel of the same D2 Dynamik ordinal (positive -> Improving, neutral -> Stable,
 -- negative -> Worsening, NULL -> No trend on record; index-definition.md §1.4,

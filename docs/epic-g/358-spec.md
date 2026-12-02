@@ -1,5 +1,11 @@
 # #358 implementation spec: neutral status trend, numbered stages, no "pressure" ordering
 
+> **Erratum (#375):** Where this document calls the thesis-variant `dynamism_class` a "2018
+> POI-dynamism projection/class", read: the 2018 thesis's own projection (0 / ±0.5 cuts) of the
+> official MSS Dynamik-Index — not POI-based. The replacement wording it prescribes for
+> `staging/`, `intermediate/` and `marts/schema.yml` is superseded by #375; do not re-apply it.
+> See `docs/epic-b/B5-findings-check.md` §2.
+
 - **Author:** gentrification-domain-expert
 - **Date:** 2026-11-06
 - **Issue:** #358 (methodology-bearing; dual geo-DS + domain sign-off before integration)

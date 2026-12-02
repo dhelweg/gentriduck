@@ -45,7 +45,7 @@ features are the thesis's predictors). Both follow the MSS convention: higher = 
 
 Line numbers below refer to this file as signed, before this erratum was inserted.
 
-- §1 (l.44–49): status_index = MSS Status-Index z-score, high = low social status / high
+- §1 (l.45–50): status_index = MSS Status-Index z-score, high = low social status / high
   deprivation. dynamism_index = MSS Dynamik-Index z-score (2-year change in unemployment and
   benefit receipt), high = developed worse than the Berlin average. Neither is a
   gentrification-pressure measure; a `negative` class does not flag "high pressure".
@@ -71,6 +71,11 @@ Line numbers below refer to this file as signed, before this erratum was inserte
   Replacement mandate: explain that Dynamik measures the change in unemployment and benefit
   receipt relative to the Berlin average (higher = worse), and that it is not a
   gentrification-pressure measure (thesis p. 84).
+- l.73–81 heading/claim, l.153 ("Status/dynamism independence: Confirmed"): the two are not
+  independent constructs — both derive from the same four MSS indicators (levels vs. 2-year
+  changes); r = −0.23 shows they are related but not redundant (B5 §5). l.95 ff., l.158 and
+  C-4 (l.186 ff., Kollwitzplatz anomaly) are withdrawn: the "anomaly" came from the inverted
+  status reading and needs no Epic C investigation.
 
 ---
 
