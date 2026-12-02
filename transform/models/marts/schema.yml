@@ -785,6 +785,26 @@ models:
                   - "5 · Consolidation"
                   - "6 · Stable / established"
                   - "No stage on record"
+      - name: trajectory_label
+        description: >
+          #376: exact public label of trajectory_type (trajectory_type_label macro;
+          docs/epic-g/376-trajectory-label-proposal.md §3). 'Status class rose' /
+          'Status class fell' / 'Stayed at middle or high status' / 'Stayed at low or
+          very low status' / 'No clear direction' (mixed, n_editions >= 2) / 'Too few
+          readings' (mixed, n_editions <= 1). Display this, never the raw key.
+        data_type: varchar
+        data_tests:
+
+          - not_null
+          - accepted_values:
+              arguments:
+                values:
+                  - "Status class rose"
+                  - "Status class fell"
+                  - "Stayed at middle or high status"
+                  - "Stayed at low or very low status"
+                  - "No clear direction"
+                  - "Too few readings"
 
   - name: mart_price_rent_dimension
     description: >
