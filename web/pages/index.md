@@ -294,8 +294,9 @@ gentrification. The full methodology, thresholds, and PLR-by-PLR detail are in
 - **Status trend** is the city's own official change class (Berlin: MSS Dynamik over 2 years;
   Hamburg: Sozialmonitoring Dynamik over 3 years). It says whether an area's social-status
   indicators **improved**, stayed **stable** or **worsened** relative to the city as a whole. A
-  **low** status class means **lower** deprivation
-  (a wealthier area) — so "low" is not the same as "bad." The
+  **low** status class (MSS *niedrig*) means **more** unemployment and benefit receipt than the
+  city average, and a **high** class means less. It describes an area's indicators, not the
+  people who live there. The
   [methodology & data sources](/methodology) page is the full decoder;
   [ADR-0004](https://github.com/dhelweg/gentriduck/blob/main/docs/adr/0004-data-governance-and-index-definition.md)
   is the technical spec.
