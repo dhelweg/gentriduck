@@ -218,6 +218,8 @@ join
     on h.city_code = 'HH' and h.area_level = 'subarea_l2' and h.area_code = t.area_code
 where
     t.city_code = 'HH' and t.area_vintage = 'current'
+    -- #376 review: "usable trajectory" = at least 2 readings (a 'Too few readings' Gebiet has none).
+    and t.n_editions >= 2
     and h.parent_area_code = (
         select parent_area_code
         from gentriduck_marts.mart_area_hierarchy
@@ -305,8 +307,8 @@ where city_code = 'HH' and area_level = 'subarea_l2'
     // rule checks; the pace clause is the class count, used only for improving/declining
     // (status_delta is an integer, so the old 0.4/1.2 pace bands carried no information).
     const direction = {
-      improving: 'moved to a better status class',
-      declining: 'moved to a worse status class',
+      improving: 'moved to a higher-status class',
+      declining: 'moved to a lower-status class',
       'stable-established': 'stayed at middle or high status',
       'persistently-deprived': 'stayed at low or very low status',
       mixed: 'shown no clear direction'

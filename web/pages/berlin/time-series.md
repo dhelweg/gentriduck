@@ -148,6 +148,7 @@ order by area_count desc
   // label ("Stayed at low or very low status"), which was cut off at the left edge. Same pattern as
   // the stage charts: wrap long labels and let the grid contain them.
   const trajChartOptions = {
+    xAxis: { minInterval: 1 },
     yAxis: { axisLabel: { width: 130, overflow: 'break', interval: 0, hideOverlap: false } },
     grid: { left: 16, containLabel: true }
   };

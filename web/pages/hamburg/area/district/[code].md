@@ -187,6 +187,7 @@ from totals as t cross join top cross join advanced as a
   // #376 review: room for the longest trajectory label on the horizontal bar chart (see the same
   // constant on the time-series pages).
   const trajChartOptions = {
+    xAxis: { minInterval: 1 },
     yAxis: { axisLabel: { width: 130, overflow: 'break', interval: 0, hideOverlap: false } },
     grid: { left: 16, containLabel: true }
   };
@@ -224,7 +225,7 @@ from totals as t cross join top cross join advanced as a
           ? `<b>${trajMix.top_label}</b> is the only trajectory holding a majority (${Math.round(topShare * 100)}%)`
           : 'no single trajectory holds a majority';
         const gebietNoun = nTotal === 1 ? 'Gebiet' : 'Gebiete';
-        return `<b>${nTrending}</b> of <b>${nTotal}</b> ${gebietNoun} here moved to a better or worse status class over the 2019–2025 window; ${majorityClause} — a distribution across this district's own Gebiete, never a single re-scored value for the district itself.`;
+        return `<b>${nTrending}</b> of <b>${nTotal}</b> ${gebietNoun} here moved to a different status class over the 2019–2025 window; ${majorityClause} — a distribution across this district's own Gebiete, never a single re-scored value for the district itself.`;
       })();
 </script>
 

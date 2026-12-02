@@ -324,8 +324,8 @@ where
     // old 0.4/1.2 "pace" bands could never say anything useful; the pace clause is now the class
     // count, used only for improving/declining.
     const direction = {
-      improving: 'moved to a better status class',
-      declining: 'moved to a worse status class',
+      improving: 'moved to a higher-status class',
+      declining: 'moved to a lower-status class',
       'stable-established': 'stayed at middle or high status',
       'persistently-deprived': 'stayed at low or very low status',
       mixed: 'shown no clear direction'
@@ -529,6 +529,8 @@ select trajectory_type, trajectory_label, count(*) as n
 from gentriduck_marts.fct_gentrification_trajectory
 where
     city_code = 'BER' and area_vintage = 'lor_2021'
+    -- #376 review: "usable trajectory" = at least 2 readings (a 'Too few readings' area has none).
+    and n_editions >= 2
     and substr(area_code, 1, 2) = substr('${params.code}', 1, 2)
 group by trajectory_type, trajectory_label
 ```
