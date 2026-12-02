@@ -288,8 +288,9 @@ transport, public and tourist facilities found no clear link.
 <Details title="H1a: cafés">
 
 Among the roughly one in eight Hamburg statistical areas with at least ten gastronomy outlets, cafés
-make up a larger share of the gastronomy mix where the Sozialmonitoring status is better (ρ −0.27, a
-small effect). This is significant under the false-discovery-rate correction used for all headline
+make up a larger share of the gastronomy mix where the Sozialmonitoring status is higher (ρ −0.27,
+a small effect; the sign is negative because the status classes are numbered from 1 = high to
+4 = very low). This is significant under the false-discovery-rate correction used for all headline
 tests, but not under the stricter family-wise correction. The number of cafés per resident shows no
 clear link. Treat it as tentative. Status here is Hamburg's composite index, which includes migration
 background and school-leaving outcomes. Berlin's own re-test found no café link, which is not
@@ -300,7 +301,7 @@ evidence that the two cities differ.
 <Details title="H1b: fast food's share of the gastronomy mix">
 
 Among the roughly one in eight areas with at least ten gastronomy outlets, fast food makes up a
-larger share of the gastronomy mix where the Sozialmonitoring status is worse (ρ 0.42, moderate), as
+larger share of the gastronomy mix where the Sozialmonitoring status is lower (ρ 0.42, moderate), as
 in Berlin; a matching result is not evidence that the same process is at work. Status here is Hamburg's composite index as a whole (seven indicators, including
 migration background and school-leaving outcomes), not any single one of its indicators. This is an
 area-level pattern, not a statement about any group or business. We could not test whether it
@@ -312,7 +313,7 @@ Hamburg column.
 <Details title="H1c: sport and leisure facilities">
 
 Opposite direction, small, as in Berlin (a matching result, not evidence of the same process): more
-sport and leisure facilities go slightly with a worse Sozialmonitoring status (Hamburg's composite index, which includes migration background and
+sport and leisure facilities go slightly with a lower Sozialmonitoring status (Hamburg's composite index, which includes migration background and
 school-leaving outcomes). In OpenStreetMap these are mostly playgrounds and public table tennis,
 provided where many families live.
 

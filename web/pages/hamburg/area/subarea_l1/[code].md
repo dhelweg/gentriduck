@@ -223,11 +223,14 @@ from totals as t cross join top cross join advanced as a
     : (() => {
         const nTotal = Number(mssMix.n_total);
         const nAdvanced = Number(mssMix.n_advanced || 0);
+        // #387: noun follows the total (M), verb follows the advanced count (N).
+        const mssGebietNoun = nTotal === 1 ? 'Gebiet' : 'Gebiete';
+        const mssVerb = nAdvanced === 1 ? 'is' : 'are';
         const topShare = mssMix.top_stage_share != null ? Number(mssMix.top_stage_share) : null;
         const majorityClause = (topShare != null && topShare > 0.5)
           ? `<b>${mssMix.top_stage}</b> is the only stage holding a majority (${Math.round(topShare * 100)}%)`
           : 'no single stage holds a majority';
-        return `<b>${nAdvanced}</b> of <b>${nTotal}</b> Gebiete with a current stage here are classified <b>4 · Active gentrification</b> or <b>3 · Pioneer signal</b>; ${majorityClause} — a distribution across this Stadtteil's own Gebiete, never a single re-scored gentrification-index value for the Stadtteil itself.`;
+        return `<b>${nAdvanced}</b> of <b>${nTotal}</b> ${mssGebietNoun} with a current stage here ${mssVerb} classified <b>4 · Active gentrification</b> or <b>3 · Pioneer signal</b>; ${majorityClause} — a distribution across this Stadtteil's own Gebiete, never a single re-scored gentrification-index value for the Stadtteil itself.`;
       })();
 
   $: trajMix = trajectory_mix_summary?.[0];
@@ -241,7 +244,7 @@ from totals as t cross join top cross join advanced as a
           ? `<b>${trajMix.top_label}</b> is the only trajectory holding a majority (${Math.round(topShare * 100)}%)`
           : 'no single trajectory holds a majority';
         const gebietNoun = nTotal === 1 ? 'Gebiet' : 'Gebiete';
-        return `<b>${nTrending}</b> of <b>${nTotal}</b> ${gebietNoun} here moved to a different status class over the 2019–2025 window; ${majorityClause} — a distribution across this Stadtteil's own Gebiete, never a single re-scored value for the Stadtteil itself.`;
+        return `<b>${nTrending}</b> of <b>${nTotal}</b> ${gebietNoun} with at least two Sozialmonitoring readings here moved to a different status class over the 2019–2025 window; ${majorityClause} — a distribution across this Stadtteil's own Gebiete, never a single re-scored value for the Stadtteil itself.`;
       })();
 </script>
 
@@ -304,9 +307,11 @@ order by n_areas desc
 ```
 
 ```sql trajectory_mix_summary
--- Modal trajectory type + "trending" (improving/declining) share, computed from the SAME
--- trajectory_mix rows above (no new query logic) -- same "N of M ... no single type holds a
--- majority" distributional takeaway pattern as Berlin's own stage_mix_summary query.
+-- Modal trajectory type + "trending" (improving/declining) share -- same "N of M ... no single
+-- type holds a majority" distributional takeaway pattern as Berlin's own stage_mix_summary query.
+-- #387: restricted to Gebiete with >= 2 Sozialmonitoring readings (t.n_editions >= 2): a Gebiet
+-- with one reading cannot have "moved", so it is not in the base of a "moved" count. The
+-- trajectory_mix bar chart above stays unfiltered so its "Too few readings" bar remains visible.
 with
     mix as (
         select t.trajectory_type, t.trajectory_label, count(*) as n_areas
@@ -317,6 +322,7 @@ with
         where
             t.city_code = 'HH' and t.area_vintage = 'current'
             and h.parent_area_code = '${params.code}'
+            and t.n_editions >= 2
         group by all
     ),
     totals as (select sum(n_areas) as n_total from mix),
@@ -339,7 +345,7 @@ from totals as t cross join top cross join trending as tr
 {#if trajTakeaway}
 <p>{@html trajTakeaway}</p>
 {:else}
-<Alert status="warning">No Gebiet trajectory data available for this Stadtteil within the 2019–2025 window.</Alert>
+<Alert status="warning">No Gebiet in this Stadtteil has at least two Sozialmonitoring readings within the 2019–2025 window, so there is no trajectory to summarise.</Alert>
 {/if}
 
 <BarChart data={trajectory_mix} x=trajectory_label y=n_areas title="Gebiete by trajectory classification, 2019–2025 ({stadtteil_name[0] ? stadtteil_name[0].area_name : 'this Stadtteil'})" swapXY=true chartAreaHeight=260 echartsOptions={trajChartOptions} emptySet="warn" emptyMessage="No Gebiet trajectory data for this Stadtteil."/>
