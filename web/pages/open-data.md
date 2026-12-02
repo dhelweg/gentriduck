@@ -84,8 +84,9 @@ Hamburg statistical Gebiet (106001) in the source geodata is a placeholder shape
 near Quickborn. It had been assigned to Schnelsen. It is now left out, so its mapped places no
 longer count for Schnelsen, the Eimsbüttel district or the Hamburg city totals. Schnelsen's mapped
 places in 2025 go from about 950 to 492, and in 2019 from about 494 to 294, because the earlier
-figures included places from outside the city. No headline or primary result of the
-[Berlin vs Hamburg](/berlin-vs-hamburg) comparison changes; the details are in the
+figures included places from outside the city. No headline or primary verdict of the
+[Berlin vs Hamburg](/berlin-vs-hamburg) comparison or the Hamburg re-check changes; some figures
+move slightly. The details are in the
 [E1c findings, §7.8](https://github.com/dhelweg/gentriduck/blob/main/docs/epic-e/E1c-matched-comparison-findings.md).
 
 Hamburg's `dl-de/by-2.0` licence requires attribution. This project credits **"Freie und Hansestadt
