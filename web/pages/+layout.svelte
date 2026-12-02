@@ -15,6 +15,14 @@
 	// Evidence's config loader), and the static `data-svelte-h` table nodes are never re-rendered, so
 	// moving them into a wrapper is safe. Pages are prerendered without the wrapper; it is added on
 	// load and again whenever client-side navigation renders a new article.
+	//
+	// Maintenance notes (#373 review):
+	// - Everything except this script and the <style> block is a verbatim copy of Evidence 40.1.8's
+	//   stock layout (node_modules/@evidence-dev/evidence/template/src/pages/+layout.svelte). When
+	//   bumping @evidence-dev/evidence, diff this file against the new stock template.
+	// - Do not put a markdown table directly after a Svelte {#if}/{#each}/{#await} block: Svelte uses
+	//   the next sibling as that block's anchor, and moving the table would break it. Put a paragraph
+	//   between them.
 	const WRAPPER = 'md-table-scroll';
 
 	function wrapMarkdownTables() {
