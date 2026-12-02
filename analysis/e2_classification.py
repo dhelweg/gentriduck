@@ -85,16 +85,17 @@ OUTPUT_MD = Path(__file__).parent.parent / "docs" / "epic-e" / "E2-classificatio
 # col [18]; SimpleLogistic_3 0.72). We benchmark against the MEAN, not the best: the best is a
 # maximum over 16 algorithms selected on the same data (optimistic), whereas this script fits a
 # single untuned model, so the mean over algorithms is the fairer yardstick.
-# NOTE (not changed here, out of #391 scope): per Abb. 9-34, thesis H2 0.77 and H3b 0.81 are also
-# BZR values and H3a 0.72 is plr-dc; Tabelle 6-16 mixes spatial units.
+# NOTE (not changed here, out of #391 scope): per Abb. 9-34 (PDF p. 172), thesis H2 0.77, H3b 0.81
+# and H3c 0.71 are BZR values (h2_bzr [2], h3b_bzr [16], h3c_bzr [10]) while H3a 0.72 is plr-dc [8];
+# Tabelle 6-16 mixes spatial units, yet the E2 H2/H3 tasks run at PLR scale. Follow-up ticket pending.
 THESIS_AUC_H1_PLR_DC_MEAN = 0.76  # Abb. 9-34, PDF p. 172, h1_plr-dc, MEAN column
 THESIS_AUC_H1_BZR = 0.87  # Abb. 9-34, PDF p. 172, h1_bzr, col [10] SimpleLogistic_3 — BZR ONLY
 THESIS_AUC: dict[str, float] = {
     "H1": THESIS_AUC_H1_PLR_DC_MEAN,  # PLR reference (h1_plr-dc mean); BZR 0.87 kept separately
-    "H2": 0.77,  # Reconstructed from thesis p.91 narrative: POI stock → future status change
-    "H3a": 0.72,  # Reconstructed from thesis p.91 narrative: ΔPOI leads Δstatus; rejected
-    "H3b": 0.81,  # Reconstructed from thesis p.91 narrative: Δstatus leads ΔPOI; confirmed
-    "H3c": 0.71,  # Reconstructed from thesis p.91 narrative: simultaneous co-movement; unclear
+    "H2": 0.77,  # MIXED UNIT: h2_bzr RandomForest col [2], Abb. 9-34 (BZR, not PLR). Reconstructed from thesis p.91 narrative: POI stock → future status change
+    "H3a": 0.72,  # h3a_plr-dc col [8], Abb. 9-34 (PLR). Reconstructed from thesis p.91 narrative: ΔPOI leads Δstatus; rejected
+    "H3b": 0.81,  # MIXED UNIT: h3b_bzr col [16], Abb. 9-34 (BZR, not PLR). Reconstructed from thesis p.91 narrative: Δstatus leads ΔPOI; confirmed
+    "H3c": 0.71,  # MIXED UNIT: h3c_bzr SimpleLogistic_3 col [10], Abb. 9-34 (BZR, not PLR). Reconstructed from thesis p.91 narrative: simultaneous co-movement; unclear
 }
 
 # POI feature columns used as predictors (H1/H2).
@@ -148,6 +149,8 @@ def load_h1_data(con: duckdb.DuckDBPyConnection) -> object:
         WHERE t.area_level = 'plr'
           AND t.status_class_bi IS NOT NULL
           AND p.total_poi_count IS NOT NULL
+        -- Deterministic row order: CV folds (shuffle, random_state=42) depend on row order.
+        ORDER BY t.raum_id, t.status_class_bi, t.own_idx_class_bi
     """).df()
     return df
 
@@ -196,6 +199,8 @@ def load_lead_lag_data(con: duckdb.DuckDBPyConnection) -> object:
             AND ll.edition_tk = p_tk.snapshot_year
             AND ll.area_vintage = p_tk.area_vintage
         WHERE ll.area_vintage = 'lor_2021'
+        -- Deterministic row order (CV folds depend on row order).
+        ORDER BY ll.area_code, ll.lag_k, ll.edition_t, ll.edition_tk
     """).df()
     return df
 
@@ -237,6 +242,8 @@ def load_h1_bzr_data(con: duckdb.DuckDBPyConnection, scale: str = "bzr") -> obje
             JOIN bzr_poi p ON t.raum_id = p.bzr_code
             WHERE t.status_class_bi IS NOT NULL
               AND p.total_poi_count IS NOT NULL
+            -- Deterministic row order (CV folds depend on row order; #391 fix).
+            ORDER BY t.raum_id
         """).df()
     else:
         df = con.execute("""
@@ -292,6 +299,7 @@ def load_h1_bzr_data(con: duckdb.DuckDBPyConnection, scale: str = "bzr") -> obje
                 p.poi_nightlife, p.poi_hairdresser, p.poi_clothing, p.poi_beauty
             FROM bezirk_thesis t
             JOIN bezirk_poi p ON t.bezirk_code = p.bezirk_code
+            ORDER BY t.bezirk_code
         """).df()
     return df
 
