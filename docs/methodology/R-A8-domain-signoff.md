@@ -115,6 +115,18 @@ page (G2), the names need plain-language explanations:
 - `declining` → "Areas with worsening social indicators (vulnerability increasing; counter-gentrification or urban decline trajectory)"
 - `mixed` → "Indeterminate trajectory (insufficient data or complex pattern)"
 
+> **SUPERSEDED (2026-12-02, #386; originally recorded as superseded by #376).** The draft public
+> wording in this §3 list ("Stable affluent areas", "Chronically deprived areas … primary
+> gentrification pressure zones", and the other plain-language descriptions) is replaced by the
+> reviewed public labels `Status class rose`, `Status class fell`, `Stayed at middle or high
+> status`, `Stayed at low or very low status`, `No clear direction` and `Too few readings`
+> (`docs/epic-g/376-trajectory-label-proposal.md` §3; `transform/macros/trajectory_type_display.sql`;
+> `docs/methodology/index-definition.md` §3.5). Reasons: most `stable-established` areas are middle
+> status, not affluent; "persistently" overclaims for a 3–7 reading window; and "pressure zones"
+> invites rent-gap targeting of low-status areas (Smith 1979; Holm 2010). The wording above must not
+> reach the public site. This sign-off's Verdict and the binding `improving` caveat (Condition 1)
+> are unchanged; the original text is left as signed.
+
 **Condition 2 (advisory for G2):** Add these plain-language descriptions to the methodology page.
 The `improving` type in particular requires careful framing to avoid misinterpretation as
 unambiguously positive social change.

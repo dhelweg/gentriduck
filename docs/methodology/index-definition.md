@@ -143,10 +143,20 @@ Notes:
 
 - **D1 Status** (`status_index`, `stg_berlin_mss`): `1=hoch` (high status), `2=mittel`, `3=niedrig`,
   `4=sehr_niedrig` (lowest status). **Lower numeric = higher status = less deprived = less vulnerable.**
-  This is the **INVERSE numeric direction** of the 2018 thesis `status_summe`
-  (`reference/system/50_lor_mss_idx_bzr_idx.sql`), where higher `status_summe` = worse status. The
-  *meaning* is the same (both encode a deprivation gradient); only the numeric polarity differs. See §5
-  for the worked sign example.
+  This is the **same numeric direction** as the 2018 thesis `status_summe` / `status_index`
+  (`reference/system/50_lor_mss_idx_bzr_idx.sql` l.12–18: a low z-score maps to `hoch`, z > 1.5 to
+  `sehr niedrig`; thesis §4.2.1.3, p. 31; `docs/epic-b/B5-findings-check.md` §2): in **both**, a
+  **higher value = lower status = more deprived** (Berlin MSS convention, "higher = worse"). Only
+  the *scale* differs — the live value is the ordinal class code 1–4, the thesis value is a
+  continuous z-score — so **no sign flip is applied or needed** when comparing them. See §5 for the
+  worked sign example.
+  *Erratum #388 (2026-12-02):* earlier editions of this section, §5 and several code comments
+  called this the "INVERSE numeric direction" of the thesis and said comparisons "must flip". That
+  was wrong (see `docs/epic-b/B6-methodology-signoff.md` erratum #375). Evidence: on the 436 PLR
+  present in both the thesis golden and the live MSS 2017 edition (`lor_pre2021`), the Spearman
+  rank correlation of live `status_index` (1–4) with thesis `status_index` is **ρ = +0.857**
+  (p < 1e-100; rank-based, per §3.2). Every live class 3 or 4 PLR is a thesis `low` PLR, and every
+  live class 1 PLR is a thesis `high` PLR.
 - **D2 Dynamik** (`dynamik_index`, `stg_berlin_mss`): `1=positiv` (improving social status),
   `2=stabil`, `3=negativ` (worsening). Mapped from WFS odd-step codes `{1,3,5}` (R-A3 §a).
   `1=positiv = improving`; `3=negativ = worsening`. Worsening is filtering-down: at most a rent-gap
@@ -338,6 +348,10 @@ mean across cells) is **forbidden** (R-A3 C2; ADR-0008 D1 binding).
 Never: arithmetic mean of class codes, Pearson correlation on raw codes, OLS with the class code as a
 metric response.
 
+One documented exception: the trajectory rule in §3.5 uses `status_index_mean` only as an ordinally
+equivalent "at least half the readings in the band" guard (equivalent count form given there); it
+makes no interval-scale claim.
+
 ### 3.3 Binary simplification + metrics vs. the 2018 baseline
 
 For the headline "did the 2018 finding hold?" test (Epic B directional revival), collapse D1 to a
@@ -365,40 +379,107 @@ gate is non-negotiable.
 
 ### 3.5 Trajectory classification thresholds (R-A8; fct_gentrification_trajectory)
 
-[R-A8 #78; Dangschat 1988 double invasion-succession; index-definition.md §3.1]
+[R-A8 #78; Dangschat 1988 double invasion-succession; index-definition.md §3.1; rule as coded in
+`transform/models/marts/fct_gentrification_trajectory.sql` (`with_trajectory` CTE); public labels:
+`docs/epic-g/376-trajectory-label-proposal.md` §3 and `transform/macros/trajectory_type_display.sql`;
+doc brought into step with the code by #386, 2026-12-02]
 
-The `fct_gentrification_trajectory` mart classifies each PLR's D1 social-status trajectory
-across the available MSS panel (currently 3 editions: 2021, 2023, 2025). The classification
-uses rule-based thresholds on the ordinal `status_index`. The threshold rationale:
+The `fct_gentrification_trajectory` mart classifies each area's D1 social-status trajectory across
+the MSS / Sozialmonitoring editions of one LOR vintage (§2.5), bounded to the most recent
+`trajectory_window_years` = 6 years (H-C2 #159; `docs/epic-h/159-hc2-geo-spike.md`). Berlin
+`lor_2021` therefore has 3 editions (2021, 2023, 2025), Berlin `lor_pre2021` 4 (2013–2019), and
+Hamburg `current` up to 7 annual editions (2019–2025; #314). The classification uses rule-based
+thresholds on the ordinal `status_index`. The `CASE` is evaluated in this order, with
+`status_delta = last − first` (positive = the status class fell to a higher-deprivation class):
+
+| # | `trajectory_type` | Rule exactly as coded |
+|---|---|---|
+| 1 | `mixed` | `n_editions <= 1` |
+| 2 | `declining` | `status_delta >= 1` |
+| 3 | `improving` | `status_delta <= -1` |
+| 4 | `stable-established` | `status_index_first <= 2 AND status_index_last <= 2 AND status_index_mean <= 2.5 AND status_range <= 1` |
+| 5 | `persistently-deprived` | `status_index_first >= 3 AND status_index_last >= 3 AND status_index_mean >= 2.5 AND status_range <= 1` |
+| 6 | `mixed` | everything else |
 
 **Trend direction threshold (±1 ordinal step):**
 The minimum meaningful change in a 4-level ordinal is a one-class step (e.g. sehr_niedrig → niedrig,
-or hoch → mittel). A zero delta (same class at first and last edition) is classified as the
-stable-end categories (stable-established or persistently-deprived) or mixed, never as improving or
-declining. A ±1 step change is a real reclassification of the PLR by the official MSS methodology —
-a meaningful social-status shift that required the Senate to move the area to a different class.
+or hoch → mittel). A zero delta (same class at first and last edition) is classified as one of the
+stable-end categories (rows 4–5) or `mixed`, never as improving or declining. A ±1 step change is a
+real reclassification of the area by the official methodology — a meaningful social-status shift
+that required the Senate (Hamburg: the Sozialmonitoring) to move the area to a different class.
 
-- `status_delta >= +1` -> **declining** (worsened by >= 1 ordinal step over the panel)
-- `status_delta <= -1` -> **improving** (improved by >= 1 ordinal step over the panel)
+- `status_delta >= +1` -> **declining** (worsened by >= 1 ordinal step over the window)
+- `status_delta <= -1` -> **improving** (improved by >= 1 ordinal step over the window)
 
-**Mean boundary (2.5) for stable/deprived endpoints:**
-The D1 scale midpoint is 2.5 (midpoint of the 1-4 range). A panel mean <= 2.0 (predominantly hoch
-or mittel) combined with limited volatility (status_range <= 1) classifies an area as
-**stable-established**. A panel mean >= 2.5 (predominantly mittel-to-niedrig or above) combined with
-limited volatility classifies an area as **persistently-deprived**.
+Only the first and the latest edition enter the delta; interior readings are ignored (a limitation
+already recorded in the model header, "Left out of scope (spike R2)").
 
-- `status_index_first <= 2 AND status_index_last <= 2 AND mean <= 2.5 AND range <= 1` -> **stable-established**
-- `status_index_first >= 3 AND status_index_last >= 3 AND mean >= 2.5 AND range <= 1` -> **persistently-deprived**
+**Mean bound (2.5) for the stable and deprived ends:**
+The D1 scale midpoint is 2.5 (midpoint of the 1–4 range). The bound is **2.5 on both sides** in the
+code (`<= 2.5` for `stable-established`, `>= 2.5` for `persistently-deprived`); earlier editions of
+this section stated "≤ 2.0" for the stable end, which was never what the code does (#386). Together
+with the first/last conditions this classifies an area as **stable-established** when it starts and
+ends in class 1 or 2, and as **persistently-deprived** when it starts and ends in class 3 or 4, in
+each case with limited volatility (range, below).
+
+**Explicit exception to §3.1 — the mean here is an "at least half the readings" guard:**
+§3.1 forbids averaging class codes. The `status_index_mean` condition in rows 4–5 is the one place
+the code does so, and it is an *ordinally equivalent* count condition, not an interval-scale claim:
+with `status_range <= 1` every reading lies in two adjacent classes `{a, a+1}`.
+
+- Row 4: first and last are `<= 2` and the range is `<= 1`, so either all readings are in
+  `{1, 2}` (the guard holds trivially) or they are in `{2, 3}` with first = last = 2; then
+  mean = 2 + (share of readings in class 3), so `mean <= 2.5` holds exactly when **at least half of
+  the readings are in classes 1–2**.
+- Row 5 is the mirror image: `mean >= 2.5` holds exactly when **at least half of the readings are in
+  classes 3–4** (all readings in `{3, 4}` satisfy it trivially; in `{2, 3}` it needs half in class 3).
+
+Equivalent count form: `2 * count(status_index <= 2) >= n_editions` (row 4) and
+`2 * count(status_index >= 3) >= n_editions` (row 5). The code keeps the mean form; only the
+equivalence is asserted here. No interval property of the codes is used, so this does not
+contradict §3.1's rule against metric treatment of D1. Verified read-only against the built
+warehouse (2026-12-02): over all 1,831 (city, area, vintage) trajectories in the mart, the count
+form reproduces `trajectory_type` on all 1,831 rows and the mean form agrees with it on all 1,831.
+The guard changes the outcome for exactly one row (a Hamburg Gebiet that starts and ends in class 3
+with most readings in class 2: `mixed` instead of `persistently-deprived`); it never binds in Berlin.
+(`is_persistently_vulnerable`, `status_index_mean >= 3.0`, and `is_persistently_affluent`,
+`status_index_mean <= 1.5`, are separate display flags that use their own bounds.)
 
 **Range threshold (<=1) for stable endpoints:**
-A within-panel range of <= 1 ordinal step means the PLR never crossed more than one class boundary
-during the available editions. This prevents labelling as stable-established a PLR that was hoch in
-one edition and niedrig in another (range = 2).
+A within-window range of <= 1 ordinal step means the area never crossed more than one class
+boundary during the available editions. This prevents labelling as stable-established an area that
+was hoch in one edition and niedrig in another (range = 2).
 
 **Mixed:**
-All remaining patterns are classified as **mixed**. With 3 editions and an integer ordinal, the
-mixed category is structurally vacuous (all PLRs clear the thresholds), but it will capture
-V-shapes and N-shapes when the full 7-edition panel (2013-2025) becomes available. **(Follow-up now tracked: #260 — see `docs/planning/deferred-work-audit-2026-07.md`.)**
+All remaining patterns are classified as **mixed**: a single reading (`n_editions <= 1`), or a zero
+net change with a swing of two or more classes, or a zero net change where most of the readings sit
+one class away from the start/end class (the guard above). `mixed` is **not vacuous**: in the built
+warehouse it has 0 Berlin rows but **6 Hamburg rows** — 3 with a single reading (`n_editions = 1`)
+and 3 with `n_editions >= 2` (two with a range of 2, one failing the half-the-readings guard). The
+V-/N-shape case for Berlin's full 7-edition panel (2013-2025) is still tracked in #260
+(`docs/planning/deferred-work-audit-2026-07.md`).
+
+**Public labels (#376; supersede the R-A8 draft wording):**
+`trajectory_type` stays the data key; readers see the `trajectory_label` column built by
+`trajectory_type_label()` (`transform/macros/trajectory_type_display.sql`; domain sign-off PASS for
+these exact strings, `docs/epic-g/376-trajectory-label-proposal.md` §3). The labels describe the
+change of the indicator class within the window, not the residents, and are city-agnostic:
+
+| `trajectory_type` | Condition | Public label (`trajectory_label`) |
+|---|---|---|
+| `improving` | — | Status class rose |
+| `declining` | — | Status class fell |
+| `stable-established` | — | Stayed at middle or high status (classes 1–2) |
+| `persistently-deprived` | — | Stayed at low or very low status (classes 3–4) |
+| `mixed` | `n_editions >= 2` | No clear direction |
+| `mixed` | `n_editions <= 1` | Too few readings |
+
+The R-A8 domain sign-off's draft public wording ("Stable affluent areas", "Chronically deprived
+areas … primary gentrification pressure zones") is **superseded** by these labels and must not be
+used on the public site (#376 proposal §1, §3; superseded note added to
+`docs/methodology/R-A8-domain-signoff.md`, #386). Most `stable-established` areas are middle
+status, not affluent (318 of 389 Berlin `lor_2021` areas are class 2 throughout; #376 proposal §1),
+and a 3–7 reading window does not show "persistence".
 
 **Caveat — improving trajectory interpretation:**
 A trajectory classified as `improving` (D1 status numerically decreased = less deprived) does NOT
@@ -406,7 +487,8 @@ unambiguously indicate positive social change. It may reflect completed gentrifi
 displacement (original low-income residents replaced by higher-income arrivals), genuine social
 mobility of incumbent residents, or early pioneer-stage succession. D5 displacement data
 (Milieuschutzgebiete, rent-burden, turnover from R-B1 #70) is required for mechanism disambiguation.
-The `improving` label should NOT be presented as unambiguously positive on the G2 methodology page.
+The `improving` label (public: "Status class rose") should NOT be presented as unambiguously
+positive on the G2 methodology page.
 
 ---
 
@@ -504,7 +586,7 @@ integrates both.
 
 | Dim | Variable | Raw measurement direction | Vulnerability-positive reading | z-score / orientation convention | Expected role | Note |
 |---|---|---|---|---|---|---|
-| **D1** | MSS Status-Index `status_index` | `1=hoch` … `4=sehr_niedrig`; **lower numeric = higher status = less deprived** | **Higher D1 numeric = lower status = more pre-gentrification = vulnerability-positive** | **FLIP required**: z = −(class − mean)/sd. Treat as **ordinal** — flip is for *orientation reasoning only*; never metric-average codes (§3). | **Outcome** (not a predictor term). `Δstatus` = ordinal worsening transition. | **INVERSE numeric vs 2018 thesis `status_summe`** (where higher=worse). Same meaning, opposite numeric scale. Must flip when comparing to 2018 baseline. |
+| **D1** | MSS Status-Index `status_index` | `1=hoch` … `4=sehr_niedrig`; **lower numeric = higher status = less deprived** | **Higher D1 numeric = lower status = more pre-gentrification = vulnerability-positive** | **No flip required**: the class code is already vulnerability-positive (higher = lower status = more deprived), the same orientation as D2. Treat as **ordinal**; never metric-average codes (§3). *(Erratum #388: an earlier edition required a flip `z = −(class − mean)/sd`; no model or script applies one.)* | **Outcome** (not a predictor term). `Δstatus` = ordinal worsening transition. | **Same direction as the 2018 thesis `status_summe` / `status_index`** (higher = worse in both; thesis §4.2.1.3, p. 31). Different scale (ordinal class code vs continuous z-score), same sign: **no flip** when comparing to the 2018 baseline (erratum #388). |
 | **D2** | MSS Dynamik-Index `dynamik_index` | `1=positiv` (improving), `2=stabil`, `3=negativ` (worsening) | **Higher D2 numeric = worsening = vulnerability-positive** | Already vulnerability-positive in numeric order (3=negativ=worsening). Ordinal; confirm ordering first (§3.4). | **Outcome direction** / ready-made `Δstatus` (thesis p. 97). | `indexind *_dynamik` positive value = worsening ↔ MSS Dynamik class 3 (negativ, worsening). **Confirmed consistent.** Never reuse the class "positiv=good" sign for the raw `*_dynamik` values (R-A4 C1/C2). |
 | **D3** | POI `dynamism_score` (C5-corrected) | z-score of `share_yoy_change`; higher = faster relative amenity growth | **Lower D3 = fewer amenities, pre-pioneer commercial landscape = vulnerability-positive** | D3 sign must be **FLIPPED** before pooling into any vulnerability-side composite. Used as-published for the lead-lag predictor (it is a predictor, not a vulnerability measure). | **Predictor.** H3b: status change should *precede* amenity change. C5-corrected before entry (§2.4). | Higher D3 = commercial succession signal. Predictor, never relabelled "Status"/"Dynamism" outcome. |
 | **D3** | POI `status_score` | z-score of `total_poi_count` per year | Lower = sparser POI landscape = more vulnerable | as published | Predictor (density face); use delta in lead-lag. | Cross-section of POI richness; vulnerable to coverage bias in *levels* — prefer the share-based dynamism for temporal claims. |
@@ -523,11 +605,16 @@ integrates both.
 
 **Worked sign example — D1 end-to-end (thesis → current model):**
 A PLR with MSS `status_index = 4` (`sehr_niedrig`) is the **most deprived / most vulnerable**.
-In vulnerability-positive orientation its D1 z is **most negative** after the flip `z = −(4 − mean)/sd`.
-The *same* PLR in the 2018 thesis would have the **highest** `status_summe`. So:
-`2018-high-status_summe` ↔ `status_index = 4` ↔ most-vulnerable — scales inverted, meaning identical.
-Any cross-edition or vs-2018 comparison must apply this flip explicitly or the deprivation gradient
-reverses silently. **The DE pair must put this note as a SQL comment in every model that touches D1.**
+Its D1 value is already the **highest** on the vulnerability-positive scale; no sign flip is applied.
+The *same* PLR in the 2018 thesis has a **high** `status_summe` / `status_index` (z > 1.5 is
+`sehr niedrig` in `reference/system/50_lor_mss_idx_bzr_idx.sql` l.12–18; thesis §4.2.1.3, p. 31). So:
+`2018-high-status_summe` ↔ `status_index = 4` ↔ most-vulnerable — **same direction, different
+scale** (z-score vs ordinal class). A vs-2018 comparison therefore uses the raw signs as they are;
+what it must *not* do is flip one side (that would reverse the deprivation gradient silently).
+Measured: Spearman ρ(live 2017 `status_index`, thesis `status_index`) = +0.857 (n = 436 PLR).
+*Erratum #388 (2026-12-02):* the previous text here claimed the scales were inverted and required
+a flip; that claim was false (see §1.4). **The DE pair must put the polarity note (higher = worse
+in both) as a SQL comment in every model that touches D1.**
 
 **Trajectory narrative (§0.4, Dangschat double cycle, as a sign check):**
 As a PLR gentrifies across Stages 0→4: **D1 numeric falls** (status rises toward `hoch`),
@@ -746,8 +833,8 @@ thesis Tabelle 6-16).
   correction)
 - `transform/seeds/seed_lor_crosswalk_2006_to_2021.csv` (448-row areal-weighted LOR crosswalk,
   EPSG:25833, ±0.01 tolerance)
-- `reference/system/50_lor_mss_idx_bzr_idx.sql` (2018 thesis `status_summe` definition — D1 inversion
-  reference)
+- `reference/system/50_lor_mss_idx_bzr_idx.sql` (2018 thesis `status_summe` definition — D1 polarity
+  reference: higher = worse, same as the live ordinal; erratum #388)
 
 ---
 
