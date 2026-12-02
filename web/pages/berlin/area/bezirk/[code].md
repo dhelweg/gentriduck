@@ -364,17 +364,15 @@ figure.
 
 ## Within-group dominance
 
-<!-- #363 D4 (domain sign-off docs/epic-c/363-domain-signoff.md): top_child ties are broken alphabetically
-(int_poi_within_group_dominance, #363 O7), so a tie is disclosed here until the tie flag of #379
-lets the table mark tied cells itself. -->
+<!-- #379 (domain sign-off D4 of #363): a cell whose top share is tied between two or more types shows
+"Tied (no single leading type)" in the Leading type column (is_top_tied, computed in the dominance
+SQL below), instead of the alphabetically-first label that top_child carries for reproducibility. -->
 <Alert status="info">
   <b>Dominance is sign-blind</b> — a high concentration figure says only that a group's mix is
   concentrated in the named leading type, never whether that is an up-market or down-market shift.
   Read it alongside each neighbourhood's own status/dynamism trajectory. Cuisine-typed dominance is
   barred from this table (public-safe groups only); see the
   <a href="/methodology-oa-modes">Offering Advantage decoder</a> §5 for the full ethics note.
-  Where two or more types have exactly the same top share, the table names the alphabetically
-  first one; such a tie means that no single type leads, not that the named type dominates.
 </Alert>
 
 <Dropdown name="dom_group" title="Business group" defaultValue="gastronomy_category">
@@ -425,7 +423,7 @@ select
     coalesce(gi.area_name, d.area_code) as area_name,
     d.hhi,
     d.top_share,
-    d.top_child,
+    case when d.is_top_tied then 'Tied (no single leading type)' else d.top_child end as top_child_label,
     d.top_child_offering_tier,
     d.n_children,
     d.group_stock_local,
@@ -461,7 +459,7 @@ limit 15
     <Column id=area_name title="Neighbourhood (PLR)"/>
     <Column id=hhi title="HHI (higher = more concentrated)" fmt="num2"/>
     <Column id=top_share title="Top-share" fmt="pct1"/>
-    <Column id=top_child title="Leading type"/>
+    <Column id=top_child_label title="Leading type"/>
     <Column id=n_children title="Types in this group here"/>
     <Column id=group_stock_local title="Group's total POI count here" fmt="num0"/>
 </DataTable>

@@ -742,9 +742,9 @@ group by poi_domain_h
   domain sign-off Condition B.4).
 -->
 
-<!-- #363 D4 (domain sign-off docs/epic-c/363-domain-signoff.md): top_child ties are broken alphabetically
-(int_poi_within_group_dominance, #363 O7), so a tie is disclosed here until the tie flag of #379
-lets the table mark tied cells itself. -->
+<!-- #379 (domain sign-off D4 of #363): a cell whose top share is tied between two or more types shows
+"Tied (no single leading type)" in the Leading type column (is_top_tied, computed in the dominance
+SQL below), instead of the alphabetically-first label that top_child carries for reproducibility. -->
 
 **Within-group dominance** asks a different question from Offering Advantage: within a curated
 group of businesses, is one type dominating, or is the mix diverse? ("Are fast-food places crowding
@@ -753,9 +753,7 @@ concentration reading says only that this area's mix is concentrated in the name
 never whether that is an up-market or down-market shift; read it alongside the status/trajectory
 section above, never in isolation. See the [Offering Advantage decoder](/methodology-oa-modes) §5
 for the full methodology, ethics note, and why cuisine-typed dominance never appears on any public
-page (this table included). Where two or more types have exactly the same top share, the table
-names the alphabetically first one; such a tie means that no single type leads, not that the named
-type dominates.
+page (this table included).
 
 ```sql dominance_area
 select
@@ -769,7 +767,7 @@ select
     end as group_label,
     hhi,
     top_share,
-    top_child,
+    case when is_top_tied then 'Tied (no single leading type)' else top_child end as top_child_label,
     top_child_offering_tier,
     n_children,
     group_stock_local,
@@ -804,7 +802,7 @@ order by hhi desc
     <Column id=group_label title="Business group"/>
     <Column id=hhi title="HHI (higher = more concentrated)" fmt="num2"/>
     <Column id=top_share title="Top-share" fmt="pct1"/>
-    <Column id=top_child title="Leading type"/>
+    <Column id=top_child_label title="Leading type"/>
     <Column id=n_children title="Types in this group here"/>
     <Column id=group_stock_local title="Group's total POI count here" fmt="num0"/>
 </DataTable>
