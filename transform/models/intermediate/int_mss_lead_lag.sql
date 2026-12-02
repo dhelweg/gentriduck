@@ -18,7 +18,8 @@
 --
 -- D1 POLARITY NOTE (thesis §3.2; reference/system/50_lor_mss_idx_bzr_idx.sql):
 -- status_index = 4 (sehr_niedrig) = most deprived / most vulnerable.
--- 2018 thesis used status_summe where HIGHER = MORE deprived (inverse numeric).
+-- 2018 thesis status_summe / status_index runs the same way (HIGHER = MORE deprived;
+-- thesis §4.2.1.3, p. 31): same direction, different scale; no flip (erratum #388).
 -- delta_status_ordinal > 0 → status_index increased → STATUS WORSENED (more deprived).
 -- delta_status_ordinal < 0 → status_index decreased → STATUS IMPROVED (less deprived).
 --
