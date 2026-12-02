@@ -11,9 +11,9 @@ Each thesis hypothesis (H1-H3c from pp. 55-56, p. 91) is implemented as a binary
 
 All tasks use 5-fold stratified cross-validation (`StratifiedKFold(n_splits=5, shuffle=True, random_state=42)`) with a `LogisticRegression(C=1.0, L2)` classifier inside a `StandardScaler` pipeline.  A leakage guard (R-C3) asserts that no PLR `area_code` appears in both train and test folds of any single cross-validation split.
 
-The per-hypothesis thesis AUC reference values are reconstructed from thesis p.91 narrative (no exact table in the thesis; attributed as 'reconstructed from thesis p.91 narrative'):
+The per-hypothesis thesis AUC reference values are reconstructed from thesis p.91 narrative (no exact table in the thesis; attributed as 'reconstructed from thesis p.91 narrative'), except H1 (see below):
 
-- **H1**: thesis AUC = 0.87 (reconstructed from p.91 narrative)
+- **H1 (PLR scale)**: thesis AUC = 0.76 = `h1_plr-dc` algorithm mean (Abb. 9-34, PDF p. 172; best 0.83 Vote, SimpleLogistic_3 0.72). The mean is used, not the best, because the best is a maximum over 16 algorithms on the same data whereas this script fits one untuned logistic regression. The thesis never ran a hard-PLR H1 model (§6.2.4, PDF p. 83), so the comparison is against the distance-weighted PLR variant (`plr-dc`, the only PLR variant the thesis ran H1 models on) and is not a hard-vs-weighted comparison. The thesis's 0.87 is the **BZR** result (`h1_bzr` col [10], Abb. 9-34; §6.3.1, PDF p. 85) and is used only in the BZR section below (#391; `docs/epic-b/383-distance-weighting-distortion.md` §1.1).
 - **H2**: thesis AUC = 0.77 (reconstructed from p.91 narrative)
 - **H3a**: thesis AUC = 0.72 (reconstructed from p.91 narrative)
 - **H3b**: thesis AUC = 0.81 (reconstructed from p.91 narrative)
@@ -23,7 +23,7 @@ The per-hypothesis thesis AUC reference values are reconstructed from thesis p.9
 
 | Task | N | Thesis AUC | Revival AUC | AUC std | F1w | F1w std | Leakage | Features |
 |---|---|---|---|---|---|---|---|---|
-| H1 | 436 | 0.87 | 0.7218 | 0.0194 | 0.6171 | 0.0203 | None — POI counts are independent of status_class_bi | total_poi_count, poi_cafe, poi_bar, poi_restaurant, poi_fast_food, poi_nightlife |
+| H1 | 436 | 0.76 | 0.7245 | 0.0499 | 0.6224 | 0.0255 | None — POI counts are independent of status_class_bi | total_poi_count, poi_cafe, poi_bar, poi_restaurant, poi_fast_food, poi_nightlife |
 | H2 (k=1) | 1071 | 0.77 | 0.7426 | 0.0408 | 0.9113 | 0.0146 | None — POI at t predicts status transition from t to t+k | poi_count_t, poi_cafe_t, poi_bar_t, poi_restaurant_t, poi_fast_food_t |
 | H2 (k=2) | 535 | 0.77 | 0.7286 | 0.0775 | 0.8785 | 0.0278 | None — POI at t predicts status transition from t to t+k | poi_count_t, poi_cafe_t, poi_bar_t, poi_restaurant_t, poi_fast_food_t |
 | H3a (k=1) | 535 | 0.72 | 0.6290 | 0.1066 | 0.9443 | 0.0196 | None — C5-corrected dynamism at t precedes status transition from t to t+k | delta_dynamism_t (C5-corrected), dynamism_score_t |
@@ -35,9 +35,9 @@ The per-hypothesis thesis AUC reference values are reconstructed from thesis p.9
 
 ### H1
 
-**H1**: AUC = 0.7218 ± 0.0194 (thesis: 0.87) — below thesis by -0.1482. F1w = 0.6171. n=436.
+**H1**: AUC = 0.7245 ± 0.0499 (thesis: 0.76) — within ±0.05 of thesis (-0.0355). F1w = 0.6224. n=436.
 
-Partial agreement: AUC > 0.5 confirms above-chance classification; below thesis 0.87 likely reflects narrower feature set.
+Partial agreement: AUC > 0.5 confirms above-chance classification. Like-for-like thesis PLR reference: `h1_plr-dc` mean 0.76 (best 0.83 Vote; SimpleLogistic_3 0.72; Abb. 9-34, PDF p. 172); gap to the mean -0.0355. The thesis never ran a hard-PLR H1 model (§6.2.4, PDF p. 83), so no part of the gap is attributable to hard-vs-weighted assignment, and the thesis's 0.87 is a BZR result (§6.3.1, PDF p. 85), not a PLR benchmark. No cause is asserted for the gap (#391).
 
 ### H2
 
@@ -71,7 +71,7 @@ Diverges from thesis (H3b was only tentatively supported in the thesis (Tabelle 
 
 | Task | N | Thesis AUC | Revival AUC | AUC std | F1w | F1w std | Leakage | Features |
 |---|---|---|---|---|---|---|---|---|
-| H1 (BZR scale) | 137 | 0.87 | 0.7137 | 0.1330 | 0.5962 | 0.0808 | None — POI counts are independent of status_class_bi | total_poi_count, poi_cafe, poi_bar, poi_restaurant, poi_fast_food, poi_nightlife |
+| H1 (BZR scale) | 137 | 0.87 | 0.7585 | 0.0905 | 0.6774 | 0.0795 | None — POI counts are independent of status_class_bi | total_poi_count, poi_cafe, poi_bar, poi_restaurant, poi_fast_food, poi_nightlife |
 
 > MAUP note (B10): BZR AUC reflects spatial smoothing (~4-6 PLRs per BZR). Higher AUC expected vs PLR due to within-BZR variance cancellation (thesis §3.2; index-definition.md §8). Not an independent confirmation.
 
