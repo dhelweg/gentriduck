@@ -267,8 +267,9 @@ with
     -- docs/epic-c/363-geo-signoff.md flag 4: deterministic, documented
     -- convention; domain sign-off docs/epic-c/363-domain-signoff.md §4: the
     -- alphabetical-first label is not neutral in meaning, so a tie means "no
-    -- single type leads" and is disclosed on every page that shows top_child,
-    -- tie flag: n_top_tied / is_top_tied, #379). top_share is unchanged. The share is
+    -- single type leads"; since #379 a tie is flagged by n_top_tied /
+    -- is_top_tied and the pages render it as 'Tied (no single leading type)'
+    -- instead of a disclosure sentence). top_share is unchanged. The share is
     -- compared at 9 decimals so that float noise in the gaussian variant's
     -- fractional stocks (up to ~1e-15, docs/epic-c/363-geo-tolerance-note.md
     -- §7) cannot split an exact tie. For the standard variant this merges no
