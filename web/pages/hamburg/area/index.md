@@ -22,9 +22,9 @@ sidebar_position: 4
   Why a flat list here, unlike Berlin's chained bezirk->pgr->bzr crawl: Berlin's coarser-to-finer
   "children" tables can link down because the LOR code-prefix nesting (dim_area_hierarchy.sql) is a
   cheap substr() on the child's own code -- no separate join needed. Hamburg's subarea_l2 ->
-  subarea_l1 parent link is NOT a code-prefix fact; it is a resolved spatial crosswalk
-  (`hh_l2_to_l1` in transform/models/intermediate/dim_area_hierarchy.sql, OA-D1b/#240, geo-DS +
-  domain-expert PASS, merged to develop) that is NOT currently exported to the web layer -- only
+  subarea_l1 parent link is a code-prefix fact since #374 (originally a spatial crosswalk,
+  OA-D1b/#240), resolved in `hh_l2_to_l1` in transform/models/intermediate/dim_area_hierarchy.sql,
+  and was NOT exported to the web layer -- only
   `transform/models/marts/*.sql` are exported to parquet (see transform/export_serving_parquet.py's
   `MART_MODELS` glob), and dim_area_hierarchy is an INTERMEDIATE model, not a mart. So there is no
   web-queryable parent/child edge to build a "children of this Stadtteil" table from yet (a separate,

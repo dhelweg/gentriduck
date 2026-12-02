@@ -30,8 +30,7 @@ hide_breadcrumbs: true
 
   Hierarchy nav (§2.2 row 8): a `primary`-grain leaf only needs an "Up:" link (no children — same as
   /berlin/area/[code].md's own leaf treatment). Hamburg's subarea_l2 -> subarea_l1 parent edge IS
-  resolved on the data layer (OA-D1b, #240, ST_Within centroid-in-polygon crosswalk, geo-DS +
-  domain-expert PASS, merged to develop -- see transform/models/intermediate/dim_area_hierarchy.sql's
+  resolved on the data layer (originally OA-D1b, #240; since #374 by Gebiet-code prefix, see transform/models/intermediate/dim_area_hierarchy.sql's
   `hh_l2_to_l1` CTE) — this SUPERSEDES reference/area-hierarchy.md's current text, written before
   OA-D1b landed, which still describes this edge as "not currently resolved" (flagged here and in
   this ticket's own report for the PM/data-analyst to correct as part of I21-j, the docs-refresh
@@ -144,8 +143,8 @@ limit 1
 
 ```sql parent_info
 -- #302 (I21-h): resolved parent Stadtteil, via mart_area_hierarchy (thin pass-through of
--- dim_area_hierarchy's hh_l2_to_l1 CTE, the OA-D1b/#240 spatial crosswalk -- see that model's
--- header for the method; this query re-derives nothing). Joined against dim_area_geometry for the
+-- dim_area_hierarchy's hh_l2_to_l1 CTE, the #374 code-prefix Stadtteil assignment -- see that
+-- model's header for the method; this query re-derives nothing). Joined against dim_area_geometry for the
 -- display name (structural lookup, not a statistic -- same framing as area_exists above).
 -- #353: plus the Stadtteil's own parent district (hh_l1_to_district, source-provided), for the
 -- breadcrumb/Up line and the district-total amenity column's label.
@@ -838,9 +837,10 @@ where city_code = 'HH' and area_level = 'subarea_l2' and area_code = '${params.c
 />
 
 This is Hamburg's finest published small-area grain (statistisches Gebiet) — there is no further
-level to drill into. Its parent Stadtteil is {#if parent_info[0]?.stadtteil_code}<a href="/hamburg/area/subarea_l1/{parent_info[0].stadtteil_code}">{parent_info[0].stadtteil_name ?? parent_info[0].stadtteil_code}</a>{:else}linked above{/if}
-(see "Up:" above), resolved by a spatial crosswalk (each Gebiet assigned to the Stadtteil that
-contains it; OA-D1b, #240) — see the [area-hierarchy reference](/reference/area-hierarchy).
+level to drill into. {#if parent_info[0]?.stadtteil_code}Its parent Stadtteil is <a href="/hamburg/area/subarea_l1/{parent_info[0].stadtteil_code}">{parent_info[0].stadtteil_name ?? parent_info[0].stadtteil_code}</a>
+(see "Up:" above). The Stadtteil comes from the Gebiet code: the Stadtteil number is the code
+minus its last three digits — see the [area-hierarchy reference](/reference/area-hierarchy).{:else}This Gebiet has no parent Stadtteil: it is a placeholder area outside the city of Hamburg. See the
+[area-hierarchy reference](/reference/area-hierarchy).{/if}
 
 ## Honest caveats
 

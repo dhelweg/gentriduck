@@ -35,8 +35,8 @@ hide_breadcrumbs: true
   district) and no parent (district is Hamburg's coarsest level) — mirrors Berlin bezirk's own
   up-link-less, children-table-only treatment. Hamburg's district -> subarea_l1 edge is
   SOURCE-PROVIDED (the WFS 'bezirk' attribute on the Stadtteil layer, passed through unmodified in
-  dim_area_hierarchy.sql's `hh_l1_to_district` CTE — not a derivation, unlike the L2->L1 spatial
-  crosswalk).
+  dim_area_hierarchy.sql's `hh_l1_to_district` CTE — not a derivation, unlike the L2->L1 Gebiet-code
+  prefix assignment).
 
   #302 (I21-h): closes the web-layer wiring gap flagged in the previous version of this comment
   (kept in git history) — this edge is now published via the thin pass-through mart
@@ -256,8 +256,8 @@ same-named Berlin stages (Hamburg's Dynamik window is 3 years, Berlin's 2;
 <StageNumberLegend />
 
 Which Gebiete belong to this district comes from its Stadtteile (a source-provided attribute) and,
-one level down, a spatial crosswalk assigning each Gebiet to the Stadtteil that contains it
-(OA-D1b, #240).
+one level down, the Gebiet code (a Gebiet's Stadtteil number is its code minus the last three
+digits; #374).
 
 ### Trajectory mix, 2019–2025
 
