@@ -2887,7 +2887,7 @@
     ],
     "dc374_changes": {
       "available": true,
-      "n_estimate_changed": 212,
+      "n_estimate_changed": 211,
       "n_flags_changed": 3,
       "n_primary_verdict_changed": 0,
       "n_verdict_changed": 2,
@@ -7933,18 +7933,6 @@
           ],
           "role": "sensitivity",
           "row": "[fine_W24] Delta = theta_BER - theta_HH (spearman; Spearman(g(c)_W, dK_W), same window, W1"
-        },
-        {
-          "city": "BER",
-          "cluster_unit": "none",
-          "estimate": [
-            "0.856904",
-            "0.856876"
-          ],
-          "family": "none",
-          "hypothesis": "K",
-          "role": "validity",
-          "row": "§3.6 Spearman(K, population-weighted mean of the own index's status class), edition 2023"
         }
       ]
     },
@@ -9293,7 +9281,7 @@
     },
     "run": {
       "n_boot": 1999,
-      "run_sha": "0682a165cbc8",
+      "run_sha": "23b03f67bb56",
       "seed": 42,
       "seed_x8_hh": 43
     },
@@ -9497,7 +9485,7 @@
         "edition": 2023,
         "n": 143,
         "pass": null,
-        "rho": 0.856876,
+        "rho": 0.856904,
         "threshold": null
       },
       {

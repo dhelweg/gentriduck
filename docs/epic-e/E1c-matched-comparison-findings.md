@@ -2,7 +2,7 @@
 
 > **Generated** by `analysis/thesis_hypothesis_suite.py --panel matched` from `docs/epic-e/matched-comparison-results.csv` and `docs/epic-e/matched-comparison-metadata.json` — do not hand-edit (pre-registration §9.2). Interpretation is left to the reviewers and the analyst.
 
-- **Run:** `run_sha` 0682a165cbc8; B = 1999 block-bootstrap draws; seed 42 (Hamburg X8 stream 43); α = 0.05; G = 24 k-means blocks per city.
+- **Run:** `run_sha` 23b03f67bb56; B = 1999 block-bootstrap draws; seed 42 (Hamburg X8 stream 43); α = 0.05; G = 24 k-means blocks per city.
 - **Binding design:** `docs/methodology/371-matched-comparison-preregistration.md` (Revisions 1–3, Amendment 4, Amendment 4 revision 1, and Amendment 5 (post-results-generation, with its correction note, 4b3551bf); the M3 clarification of the §8.2 guard, ccf06121), with `docs/methodology/354-355-hypothesis-suite-preregistration.md` (Amendments 1–3) for the shared estimators. Data evidence: `docs/epic-e/371-data-checks.md`.
 - **Gate:** methodology-bearing (R-C1). Geo-DS and domain `Verdict: PASS` on these results are required before integration into `develop` or any publication.
 
@@ -1218,9 +1218,8 @@ Significant under BH but not under Holm ("significant at FDR 5%; not at family-w
 | BER-HH | H3a | sensitivity | [fine_W24] Delta = theta_BER - theta_HH (partial_spearman... | spatial_block_k24 | 0.000286 → 0.016193 | -0.082673 → -0.067777 | 0.072297 → 0.089156 | – | – |
 | BER-HH | H3b | sensitivity | [fine_W24] Delta = theta_BER - theta_HH (partial_spearman... | spatial_block_k24 | -0.035292 → -0.037778 | -0.119577 → -0.122737 | 0.040046 → 0.036995 | – | – |
 | BER-HH | H3c | sensitivity | [fine_W24] Delta = theta_BER - theta_HH (spearman; Spearm... | spatial_block_k24 | -0.002247 → -0.003922 | -0.079739 → -0.081354 | 0.078678 → 0.075840 | – | – |
-| BER | K | validity | §3.6 Spearman(K, population-weighted mean of the own inde... | none | 0.856904 → 0.856876 | – | – | – | – |
 
-213 rows changed: 212 estimates, 3 flag sets, 2 verdicts (0 in the primary families T8, N and X8); reference rows without a counterpart: 0.
+212 rows changed: 211 estimates, 3 flag sets, 2 verdicts (0 in the primary families T8, N and X8); reference rows without a counterpart: 0.
 
 Two non-primary verdicts change at the edge: HH H3b 'H3b at pivot 2023 only' (sensitivity), NOT SIGNIFICANT → SUPPORTED, upper 95% CI bound 0.000136 → -0.001072; HH H3c 'H3c with OA-basket change' (secondary), CONTRADICTED → NOT SIGNIFICANT, lower 95% CI bound 0.002825 → -0.000283. Each sits at a CI bound within about 0.001 of zero; they are uncorrected non-primary rows, outside every confirmatory family (P354 §5.4), and are not findings. They change no primary verdict, flag or statement-rule outcome; in the §5 tables they carry the marker †.
 
