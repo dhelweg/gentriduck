@@ -50,7 +50,7 @@ hide_breadcrumbs: true
   #317 (Hamburg trajectory web wiring): the "Social status & trajectory" section below now shows a
   real **distribution** of this district's constituent Gebiete's own trajectory classifications --
   a two-hop join (district -> subarea_l1 -> subarea_l2) through `mart_area_hierarchy` (#302, I21-h,
-  itself a pass-through of the already-approved OA-D1b/#240 crosswalk + the source-provided
+  itself a pass-through of the already-approved #374 code-prefix edge + the source-provided
   district<->Stadtteil edge) against `fct_gentrification_trajectory` (Hamburg admitted #314,
   dual-signed-off PASS: docs/epic-h/314-hh-trajectory-geo-signoff.md,
   314-hh-trajectory-domain-signoff.md), city_code='HH', area_vintage='current'. Same
@@ -70,7 +70,7 @@ hide_breadcrumbs: true
   figures already public under a sign-off.
   - Neighbourhood stage mix: a COUNT of the district's Gebiete by current stage
     (gentrification_index, the per-Gebiet stages /hamburg/maps shows, H3/#237), two hops through
-    mart_area_hierarchy (district <- Stadtteil source-provided, Stadtteil <- Gebiet OA-D1b/#240).
+    mart_area_hierarchy (district <- Stadtteil source-provided, Stadtteil <- Gebiet #374 code prefix).
     Same display as Berlin's I18-web stage mix, plus H3 condition 1(iv)'s "not directly
     equivalent" label.
   - Mapped places: a SUM of the Gebiete's latest-snapshot fct_poi_development counts.
@@ -256,7 +256,7 @@ same-named Berlin stages (Hamburg's Dynamik window is 3 years, Berlin's 2;
 <StageNumberLegend />
 
 Which Gebiete belong to this district comes from its Stadtteile (a source-provided attribute) and,
-one level down, the Gebiet code (a Gebiet's Stadtteil number is its code minus the last three
+one level down, the Gebiet code (a Gebiet's Stadtteil number is its code without its last three
 digits; #374).
 
 ### Trajectory mix, 2019–2025

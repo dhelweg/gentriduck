@@ -31,14 +31,14 @@ hide_breadcrumbs: true
   transform/export_serving_parquet.py, registered under
   web/sources/gentriduck_marts/mart_area_hierarchy.sql). Export/wiring only — no re-derivation of
   either edge (see mart_area_hierarchy.sql's own header for the grounding citation back to
-  OA-D1b/#240). The "Up:" link and the "Gebiete in this Stadtteil" children table below now query
+  #374 code prefix). The "Up:" link and the "Gebiete in this Stadtteil" children table below now query
   that mart for real parent/child codes + names (names joined from dim_area_geometry), replacing
   the previous deferred-state Alerts.
 
   #317 (Hamburg trajectory web wiring): the "Social status & trajectory" section below now shows a
   real **distribution** of this Stadtteil's constituent Gebiete's own trajectory classifications --
   a one-hop join (this Stadtteil's own code as `parent_area_code`) through `mart_area_hierarchy`
-  (#302, I21-h, itself a pass-through of the already-approved OA-D1b/#240 spatial crosswalk) against
+  (#302, I21-h, itself a pass-through of the already-approved #374 code-prefix edge) against
   `fct_gentrification_trajectory` (Hamburg admitted #314, dual-signed-off PASS:
   docs/epic-h/314-hh-trajectory-geo-signoff.md, 314-hh-trajectory-domain-signoff.md), city_code='HH',
   area_vintage='current'. Same distribution-not-point-value discipline this file's own header
@@ -59,7 +59,7 @@ hide_breadcrumbs: true
   that are already public under a sign-off; no averaged or re-scored Stadtteil value.
   - Neighbourhood stage mix: a COUNT of this Stadtteil's Gebiete by their current stage
     (`gentrification_index`, live_data, latest Hamburg period -- the per-Gebiet stages /hamburg/maps
-    already shows, H3/#237), grouped through mart_area_hierarchy's OA-D1b/#240 edge (#302). Same
+    already shows, H3/#237), grouped through mart_area_hierarchy's #374 code-prefix edge (#302). Same
     distribution-not-point-value display as Berlin's I18-web-signed stage mix
     (docs/epic-i/I18-web-geo-signoff.md / -domain-signoff.md), plus H3 domain condition 1(iv)'s
     "not directly equivalent" label. The crosswalk-provenance note the #302 domain sign-off asks
@@ -271,7 +271,7 @@ Berlin stages (Hamburg's Dynamik window is 3 years, Berlin's 2; [methodology §6
 <StageNumberLegend />
 
 Which Gebiete belong to this Stadtteil comes from the Gebiet codes themselves: a Gebiet's Stadtteil
-number is its code minus the last three digits (#374).
+number is its code without its last three digits (#374).
 
 ### Trajectory mix, 2019–2025
 
