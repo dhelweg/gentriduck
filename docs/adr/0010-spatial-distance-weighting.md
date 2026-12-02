@@ -19,6 +19,17 @@ The 2018 thesis computed POI features **two** ways: a hard point-in-polygon coun
 Abb. 5-14). It mattered: the best H1 model (AUC 0.87) ran on the **distance-weighted** data (thesis
 p. 91).
 
+> **Erratum (#391, 2026-12-02).** The sentence above misattributes the thesis's headline H1 AUC 0.87. That
+> figure is the **Bezirksregionen (BZR)** result, not the distance-weighted PLR result: §6.3.1 (PDF
+> p. 85) "Der zweitbeste Klassifikator für die Bezirksregion ..." with Abb. 6-4 "H1/BZR"; Abb. 9-34
+> (PDF p. 172) row `h1_bzr`, column [10] SimpleLogistic_3 = 0.87 (F1 0.79); §5.2.5.2 (PDF p. 74): BZR
+> received no weighting factor. The like-for-like thesis reference for the distance-weighted PLR data is
+> `h1_plr-dc` (Abb. 9-34, PDF p. 172): algorithm mean 0.76, best 0.83 (Vote, column [18]). The thesis
+> never ran a hard-PLR H1 model (§6.2.4, PDF p. 83). Evidence:
+> `docs/epic-b/383-distance-weighting-distortion.md` §1.1, §6. **The decision of this ADR is
+> unaffected** (it rests on the per-POI mass argument, see #383 §5, not on the 0.87 figure); the
+> accepted text above is left as written.
+
 The revival never reproduced this. Today:
 
 - the live POI→PLR assignment is a **hard `ST_Within` point-in-polygon** with "no buffer applied"
@@ -316,6 +327,9 @@ bandwidth/kernel/contiguity/H3-resolution remain deferred to `spatial-methods.md
   `reference/system/70_oa_helper_disctcalc.sql` (thesis `dist_weighted` spread);
   `transform/models/intermediate/int_osm_poi_plr.sql:23-52` (current hard point-in-polygon).
 - Thesis (Helweg 2018) p. 91 (best H1 AUC 0.87 on distance-weighted data), Abb. 5-14.
+  *Erratum (#391, 2026-12-02): the 0.87 is the BZR result (Abb. 9-34, PDF p. 172, row `h1_bzr`; §6.3.1,
+  PDF p. 85), not a distance-weighted one; the `h1_plr-dc` reference is mean 0.76 / best 0.83. See the
+  Erratum note in Context.*
 - PySAL — `libpysal` (weights/graph), `esda` (Moran's I / LISA / Getis-Ord Gi*), `spreg` (spatial
   regression); BSD-3. <https://pysal.org/>
 - DuckDB `spatial` core extension (`ST_DWithin` / `ST_Distance` / `ST_Transform` / `ST_AsWKB`); DuckDB

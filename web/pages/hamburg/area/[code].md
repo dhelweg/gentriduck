@@ -289,7 +289,7 @@ where city_code = 'HH' and area_level = 'subarea_l2'
   // hrefs in +page.md files (script included), so it must not carry `${base}` itself.
   $: cur = current_stage?.[0];
   $: stageSentence = cur && cur.stage_label
-    ? `In Hamburg's latest Sozialmonitoring edition on this site (${String(cur.period_yyyymm).slice(0, 4)}), this Gebiet is classified in the stage <b>${cur.stage_label}</b>. This is a Hamburg-coded stage: it is <b>not directly equivalent</b> to a Berlin stage of the same name (Hamburg measures Dynamik over 3 years, Berlin over 2, so the same name can mark a different speed of change; see <a href="/methodology">methodology §6</a>).`
+    ? `In Hamburg's latest Sozialmonitoring edition on this site (${String(cur.period_yyyymm).slice(0, 4)}), this Gebiet is classified in the stage <b>${cur.stage_label}</b>. This is a Hamburg-coded stage: it is <b>not directly equivalent</b> to a Berlin stage of the same name (Hamburg measures Dynamik over 3 years, Berlin over 2, so the same name rests on a status trend measured over a different window; see <a href="/methodology">methodology §6</a>).`
     : 'No current Sozialmonitoring stage is on record for this Gebiet in the latest Hamburg edition on this site.';
 
   // #317: pace/comparison sentence for the "Social status & trajectory" section, computed the same

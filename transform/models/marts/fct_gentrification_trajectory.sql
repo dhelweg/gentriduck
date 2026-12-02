@@ -283,8 +283,12 @@ with
     -- Thresholds (index-definition.md §3.1, R-A8):
     -- status_delta >= +1: 'declining' (worsened by ≥1 ordinal step)
     -- status_delta <= -1: 'improving' (improved by ≥1 ordinal step)
-    -- Both stable ends: 'stable-established' if mean ≤ 2.0 and range ≤ 1
-    -- Both deprived ends: 'persistently-deprived' if mean ≥ 3.0 and range ≤ 1
+    -- Both stable ends: 'stable-established' if first/last ≤ 2, mean ≤ 2.5, range ≤ 1
+    -- Both deprived ends: 'persistently-deprived' if first/last ≥ 3, mean ≥ 2.5,
+    -- range ≤ 1
+    -- (the mean acts only as an ordinally equivalent "at least half the readings in
+    -- the band" guard, an explicit exception to index-definition.md §3.1; see §3.5,
+    -- #386)
     -- Otherwise: 'mixed' (volatile, indeterminate, or single-edition)
     --
     -- Priority order for disambiguation:

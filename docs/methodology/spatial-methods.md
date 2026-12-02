@@ -19,6 +19,11 @@ distance-weighted variant (`sum(anz * dist_weighted)` over a precomputed PLR-cen
 `reference/system/45_osm_poi_features_domain_piv_distcalc.sql:54-57`; thesis Abb. 5-14), and the best
 H1 model (AUC 0.87) ran on the distance-weighted data (thesis p. 91).
 
+> **Erratum (#391, 2026-12-02).** The AUC 0.87 is the thesis's **BZR** result (Abb. 9-34, PDF p. 172, row
+> `h1_bzr`; §6.3.1, PDF p. 85; BZR had no weighting, §5.2.5.2, PDF p. 74), not a distance-weighted one.
+> The like-for-like `h1_plr-dc` reference is mean 0.76 / best 0.83. See
+> `docs/epic-b/383-distance-weighting-distortion.md` §1.1. The method decision here is unaffected.
+
 We adopt **inverse-distance decay via a Gaussian kernel** as the going-forward default, computed in
 pure DuckDB `spatial` SQL (ADR-0010 Decision 1) from exact POI coordinates to PLR geometries — an
 improvement on the thesis's un-normalized centroid-to-centroid spread. For each POI `j` and PLR `i`
@@ -346,6 +351,7 @@ the chosen bandwidth (it only ever fires for genuinely isolated POIs). Widening 
   core); `docs/methodology/index-definition.md` §0.3, §2.3, §2.4, §7; `docs/epic-c/C5-geo-signoff.md`.
 - Thesis (Helweg 2018) p. 91 (best H1 AUC 0.87 on distance-weighted data), Abb. 5-14;
   `reference/system/45_osm_poi_features_domain_piv_distcalc.sql:54-57` (un-normalized centroid spread).
+  *(Erratum #391, 2026-12-02: the 0.87 is the BZR result, Abb. 9-34 PDF p. 172 row `h1_bzr`; see the note in the opening section.)*
 - Fotheringham, Brunsdon & Charlton (2002), *Geographically Weighted Regression: The Analysis of
   Spatially Varying Relationships*, Wiley — Gaussian kernel & bandwidth as analytical scale.
 - Silverman (1986), *Density Estimation for Statistics and Data Analysis* — kernel choice.

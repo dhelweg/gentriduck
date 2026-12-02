@@ -59,7 +59,10 @@ models:
                 values: ["standard", "distance_weighted"]
       - name: status_class_bi
         description: >
-          Projected class of the official MSS Status-Index (binary English label; high/medium/low).
+          Thesis 2018 projected class of the official MSS Status-Index (English labels). The
+          golden projection is two-valued: only high/low occur (status_index <= 0 -> high,
+          > 0 -> low; thesis §5.2.4, Abb. 9-27); the accepted_values test also lists 'medium'
+          for the three-valued live_data analogue, but no thesis row carries it.
           high = high social status / low deprivation (thesis 'hoch').
           low = low social status / high deprivation (thesis 'niedrig').
           See B5-findings-check.md for the label polarity explanation.
@@ -2580,8 +2583,9 @@ models:
         D3 = status_score / dynamism_score (C5-corrected POI z-scores) — commercial PREDICTOR
         D4 = ewr_composite (5-indicator z-score mean) — demographic BASELINE COVARIATE
 
-      D1 POLARITY: 1=hoch (low deprivation) … 4=sehr_niedrig (most deprived). INVERSE numeric
-      vs 2018 thesis status_summe but SAME deprivation gradient. See SQL model for full note.
+      D1 POLARITY: 1=hoch (low deprivation) … 4=sehr_niedrig (most deprived): higher = more
+      deprived. SAME direction as the 2018 thesis status_summe / status_index (higher = worse;
+      thesis §4.2.1.3 p. 31); only the scale differs, no flip (index-definition.md §1.4, #388).
 
       Z-SCORE CROSS-VINTAGE NOTE (binding): lor_pre2021 and lor_2021 z-scores are computed
       within their respective PLR populations and are NOT directly comparable. Cross-vintage
@@ -2677,7 +2681,8 @@ models:
         description: >
           D1 outcome: MSS Social Status ordinal class. 1=hoch (high status, low deprivation) …
           4=sehr_niedrig (lowest status, most deprived). NULL = uninhabited PLR.
-          POLARITY: INVERSE numeric vs 2018 thesis status_summe; same deprivation gradient.
+          POLARITY: higher = more deprived, the SAME direction as the 2018 thesis status_summe /
+          status_index (thesis §4.2.1.3 p. 31); only the scale differs, no flip (#388).
           Treat as ORDINAL — never metric-average (R-A3 C2; index-definition.md §3).
         data_tests:
 
@@ -3294,7 +3299,8 @@ models:
           status_index_tk - status_index_t. ORDINAL transition; do NOT treat as metric.
           Positive = status worsened (more deprived). Negative = status improved (less deprived).
           Range: -3 to +3 (bounded by the 4-class ordinal scale).
-          D1 POLARITY: lower numeric = higher status = LESS deprived (INVERSE of thesis status_summe).
+          D1 POLARITY: lower numeric = higher status = LESS deprived (same direction as thesis
+          status_summe: higher = worse; no flip, #388).
       - name: status_transition
         description: >
           Ordinal transition direction: 'improved' (status_index fell), 'stable' (unchanged),
@@ -5597,7 +5603,7 @@ models:
         description: >
           Population-weighted mean of constituent PLR status_index values, rounded to
           nearest ordinal (1=hoch/best … 4=sehr_niedrig/worst). Clamped to [1, 4].
-          INVERSE numeric vs 2018 thesis status_summe (same deprivation gradient).
+          Same direction as the 2018 thesis status_summe (higher = more deprived); no flip (#388).
         data_tests:
 
           - not_null

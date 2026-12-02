@@ -347,7 +347,7 @@ Hamburg's own indicators, area levels, and observation window.
 <Dropdown name="indicator" title="Indicator" defaultValue="status_class">
   <DropdownOption value="status_class" valueLabel="Gentrification stage — plain-language, colour-coded"/>
   <DropdownOption value="status_index" valueLabel="Social status — how deprived or affluent (current snapshot)"/>
-  <DropdownOption value="dynamism_index" valueLabel="Dynamism — how fast that status is changing"/>
+  <DropdownOption value="dynamism_index" valueLabel="Dynamism — status trend vs. Berlin, 2-year window (1 = improving, 2 = stable, 3 = worsening)"/>
 </Dropdown>
 {:else}
 <p class="text-sm mb-2">
@@ -698,7 +698,7 @@ order by area_name
 <DataTable data={area_table_rollup} rows=10>
     <Column id=area_name title="Area"/>
     <Column id=status_index title="Social status — mean ordinal class (mean rank; 1=least deprived … 4=most deprived), population-weighted where population data is complete and equal-weighted otherwise"/>
-    <Column id=dynamism_index title="Speed of change — mean ordinal class (mean rank), population-weighted where population data is complete and equal-weighted otherwise"/>
+    <Column id=dynamism_index title="Status trend — mean ordinal class (mean rank; 1 = improving … 3 = worsening), population-weighted where population data is complete and equal-weighted otherwise"/>
     <Column id=stage_label title="Most widespread gentrification stage"/>
     <Column id=dominant_share title="Most widespread stage's share (population-weighted, or equal-weighted — see the incomplete-data column)" fmt="pct0"/>
     <Column id=stages_2_4_share title="Share in stages 2–4 (improving from very low, low or middle status; population-weighted, or equal-weighted — see the incomplete-data column)" fmt="pct0"/>
@@ -796,7 +796,7 @@ Bezirksregion (BZR) map instead? It now lives on
   (residents where population data exists, otherwise constituent areas — in the tooltip and table
   above) and the Planungsraum (PLR) level — the finest grain this site publishes — are where such
   change can actually be located.
-- **The rollup "Social status"/"Speed of change" figures are a mean ordinal class (a mean rank),
+- **The rollup "Social status"/"Status trend" figures are a mean ordinal class (a mean rank),
   population-weighted where population data is complete and equal-weighted otherwise, not a
   rescaled score.** They are not offered as a map colour at Bezirk/PGR/Ortsteil grain, and the
   table above no longer ranks by them, for exactly this reason — see the Indicator note above the
