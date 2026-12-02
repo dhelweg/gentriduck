@@ -5252,9 +5252,40 @@ models:
           The child_label (category or type name) with the largest share in
           this group cell. Ties at 9 decimals are broken alphabetically by
           label, then level (#363 O7); a tie means that no single type leads,
-          not that the named type dominates (tie flag: #379).
+          not that the named type dominates (see n_top_tied / is_top_tied, #379).
       - name: top_child_level
         description: "'category' or 'type' -- the taxonomy grain of top_child."
+      - name: n_top_tied
+        description: >
+          #379 (domain sign-off D4 of #363): number of children whose share, at
+          the same 9-decimal rounding as the #363 O7 tie-break, equals the
+          group's maximum share (>= 1). 1 = a single child leads; > 1 = that
+          many children tie for the top and top_child is only the
+          alphabetically-first of them.
+        data_tests:
+
+          - not_null:
+              config:
+                where: "area_code is not null"
+          - dbt_utils.accepted_range:
+              arguments: { min_value: 1 }
+              config:
+                where: "area_code is not null"
+      - name: is_top_tied
+        description: >
+          #379: TRUE when n_top_tied > 1, i.e. no single type leads and
+          top_child is an arbitrary (alphabetical) pick. Consumers render a
+          tied cell as "Tied (no single leading type)" rather than top_child.
+        data_tests:
+
+          - not_null:
+              config:
+                where: "area_code is not null"
+          - dbt_utils.expression_is_true:
+              arguments:
+                expression: "= (n_top_tied > 1)"
+              config:
+                where: "area_code is not null"
       - name: top_child_offering_tier
         description: >
           top_child's offering_tier from seed_poi_offering_relevance.csv

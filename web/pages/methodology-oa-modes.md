@@ -581,8 +581,8 @@ their math only, not their usual connotation (see the ethics note below):
   Advantage curation already uses, and should be read alongside an area's status/dynamism trajectory,
   never in isolation
   (<a href="https://github.com/dhelweg/gentriduck/blob/main/docs/methodology/OA-D0-domain-signoff.md">OA-D0 domain sign-off, Condition B.2</a>).
-  Where two or more types have exactly the same top share, the table names the alphabetically
-  first one; such a tie means that no single type leads, not that the named type dominates.
+  Where two or more types have exactly the same top share, the area tables show
+  <b>Tied (no single leading type)</b> instead of naming one of them.
 </Alert>
 
 <Alert status="warning">

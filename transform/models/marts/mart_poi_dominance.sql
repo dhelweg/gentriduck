@@ -53,6 +53,8 @@ select
     evenness,
     top_child,
     top_child_level,
+    n_top_tied,
+    is_top_tied,
     top_child_offering_tier,
     top_child_offering_weight,
     is_thin_base
