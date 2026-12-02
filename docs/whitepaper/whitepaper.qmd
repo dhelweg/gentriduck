@@ -110,7 +110,9 @@ in the 2018 thesis's legacy model was averaging predictors and outcome into one 
 Every feature is oriented **vulnerability-positive** (higher = more pre-gentrification
 vulnerability), following the common-polarity-before-aggregation principle
 [@oecdjrc2008]; index-definition.md §5 carries the full polarity table and a worked sign example
-for D1, whose numeric direction is the *inverse* of the 2018 thesis's `status_summe`.
+for D1, whose numeric direction (higher = lower status = more deprived) is the *same* as the 2018
+thesis's `status_summe`; only the scale differs (ordinal class code vs continuous z-score), so no
+sign flip is applied (erratum #388).
 
 ### Typology
 

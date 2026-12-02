@@ -125,7 +125,9 @@ page (G2), the names need plain-language explanations:
 > status, not affluent; "persistently" overclaims for a 3–7 reading window; and "pressure zones"
 > invites rent-gap targeting of low-status areas (Smith 1979; Holm 2010). The wording above must not
 > reach the public site. This sign-off's Verdict and the binding `improving` caveat (Condition 1)
-> are unchanged; the original text is left as signed.
+> are unchanged; the original text is left as signed. Condition 2 is now met by the #376
+> descriptions and the `/methodology` subsection 'Status trajectory (not a stage)', not by the
+> list above.
 
 **Condition 2 (advisory for G2):** Add these plain-language descriptions to the methodology page.
 The `improving` type in particular requires careful framing to avoid misinterpretation as

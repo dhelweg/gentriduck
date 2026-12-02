@@ -406,7 +406,8 @@ The minimum meaningful change in a 4-level ordinal is a one-class step (e.g. seh
 or hoch → mittel). A zero delta (same class at first and last edition) is classified as one of the
 stable-end categories (rows 4–5) or `mixed`, never as improving or declining. A ±1 step change is a
 real reclassification of the area by the official methodology — a meaningful social-status shift
-that required the Senate (Hamburg: the Sozialmonitoring) to move the area to a different class.
+relative to the whole city (the class cut-points move with everyone else) that required the Senate
+(Hamburg: the Sozialmonitoring) to move the area to a different class.
 
 - `status_delta >= +1` -> **declining** (worsened by >= 1 ordinal step over the window)
 - `status_delta <= -1` -> **improving** (improved by >= 1 ordinal step over the window)
@@ -469,10 +470,13 @@ change of the indicator class within the window, not the residents, and are city
 |---|---|---|
 | `improving` | — | Status class rose |
 | `declining` | — | Status class fell |
-| `stable-established` | — | Stayed at middle or high status (classes 1–2) |
-| `persistently-deprived` | — | Stayed at low or very low status (classes 3–4) |
+| `stable-established` | — | Stayed at middle or high status |
+| `persistently-deprived` | — | Stayed at low or very low status |
 | `mixed` | `n_editions >= 2` | No clear direction |
 | `mixed` | `n_editions <= 1` | Too few readings |
+
+The labels above are the exact strings the macro emits. The class ranges (classes 1–2 and 3–4) are
+part of the one-line descriptions in the #376 proposal §3 and the site legend, not of the labels.
 
 The R-A8 domain sign-off's draft public wording ("Stable affluent areas", "Chronically deprived
 areas … primary gentrification pressure zones") is **superseded** by these labels and must not be

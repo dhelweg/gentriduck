@@ -11,6 +11,19 @@
 - **Warehouse check:** `data/gentriduck.duckdb`, opened read-only, table
   `main.fct_gentrification_trajectory`.
 
+> **Correction (2026-12-02, #386).** Some counts in this proposal are wrong. The built warehouse
+> (`main.fct_gentrification_trajectory`, read-only) has **3** Hamburg Gebiete with one reading in
+> the window, not 2 (§1 window table, l.41; §3, l.131 "Today this affects 2 Hamburg Gebiete": read
+> 3). Hamburg's 6 `mixed` rows are **3 with one reading + 3 with two or more readings**, not "2 with
+> one reading, 4 with a swing" (§1, l.67). Of those 3, two (88003, 28012) swing by two classes, and
+> one (100008: 3 → 3, range 1, mean 2.429) fails the "at least half the readings" guard without a
+> larger swing. Berlin `lor_2021` has 1 PLR with 2 editions, not "a few" (l.39). Because of the
+> guard case, the `No clear direction` description in §3 and the L3 legend ("after a larger swing")
+> were replaced during implementation by "none of the above, for example back in its starting class
+> after a larger swing, or not consistently in one band" (`docs/epic-g/376-domain-signoff.md`,
+> re-check addendum §A; `web/components/TrajectoryLegend.svelte`). No label string changes and the
+> Verdict stands. The original text below is left as signed.
+
 ```json
 {
   "verdict": "pass",
