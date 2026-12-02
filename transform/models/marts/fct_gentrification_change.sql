@@ -18,7 +18,8 @@
 -- deprived).
 -- status_transition='worsened' means status_index INCREASED (higher numeric = more
 -- deprived).
--- D1 is INVERSE numeric vs 2018 thesis status_summe; same deprivation gradient.
+-- D1 runs in the SAME direction as the 2018 thesis status_summe (higher = more
+-- deprived; thesis §4.2.1.3, p. 31); only the scale differs. No flip (erratum #388).
 --
 -- LAG is computed within (city_code, area_code, area_vintage) to avoid
 -- cross-vintage rank comparisons at the 2021 LOR reform boundary.

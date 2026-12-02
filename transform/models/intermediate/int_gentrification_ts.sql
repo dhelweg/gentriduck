@@ -18,10 +18,12 @@
 --
 -- D1 POLARITY NOTE (thesis §3.2, reference/system/50_lor_mss_idx_bzr_idx.sql):
 -- status_index = 4 (sehr_niedrig) is the MOST deprived / most vulnerable area.
--- The 2018 thesis used `status_summe` where HIGHER = MORE deprived.
--- These are INVERSE numeric scales encoding the identical deprivation gradient.
--- 2018-high-status_summe ↔ status_index = 4 ↔ most-vulnerable. Any comparison
--- to the 2018 baseline must apply an explicit flip (index-definition.md §5).
+-- The 2018 thesis `status_summe` / `status_index` runs in the SAME direction: HIGHER =
+-- MORE deprived (thesis §4.2.1.3, p. 31; reference/system/50_lor_mss_idx_bzr_idx.sql
+-- l.12-18). Only the scale differs (ordinal class 1-4 vs continuous z-score).
+-- 2018-high-status_summe ↔ status_index = 4 ↔ most-vulnerable. NO flip is applied or
+-- needed when comparing to the 2018 baseline (index-definition.md §1.4/§5, erratum
+-- #388).
 --
 -- C5 correction: dynamism_score is the z-score of share_yoy_change (PLR POI share
 -- delta), NOT of raw count deltas. Controls OSM completeness-bias (~40% coverage;
