@@ -239,7 +239,8 @@ from totals as t cross join top cross join advanced as a
         const majorityClause = (topShare != null && topShare > 0.5)
           ? `<b>${trajMix.top_label}</b> is the only trajectory holding a majority (${Math.round(topShare * 100)}%)`
           : 'no single trajectory holds a majority';
-        return `<b>${nTrending}</b> of <b>${nTotal}</b> Gebiete here moved to a higher or lower status class over the 2019–2025 window; ${majorityClause} — a distribution across this Stadtteil's own Gebiete, never a single re-scored value for the Stadtteil itself.`;
+        const gebietNoun = nTotal === 1 ? 'Gebiet' : 'Gebiete';
+        return `<b>${nTrending}</b> of <b>${nTotal}</b> ${gebietNoun} here moved to a better or worse status class over the 2019–2025 window; ${majorityClause} — a distribution across this Stadtteil's own Gebiete, never a single re-scored value for the Stadtteil itself.`;
       })();
 </script>
 
