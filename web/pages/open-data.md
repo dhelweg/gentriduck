@@ -79,6 +79,16 @@ counts carried over from the old boundaries are not reliable
 ([#372](https://github.com/dhelweg/gentriduck/issues/372)), so those years are left out there. The
 demographic figures shown on the site's pages are current values and did not change.
 
+**Correction (2 December 2026, [#374](https://github.com/dhelweg/gentriduck/issues/374)):** one
+Hamburg statistical Gebiet (106001) in the source geodata is a placeholder shape outside the city,
+near Quickborn. It had been assigned to Schnelsen. It is now left out, so its mapped places no
+longer count for Schnelsen, the Eimsbüttel district or the Hamburg city totals. Schnelsen's mapped
+places in 2025 go from about 950 to 492, and in 2019 from about 494 to 294, because the earlier
+figures included places from outside the city. No headline or primary verdict of the
+[Berlin vs Hamburg](/berlin-vs-hamburg) comparison or the Hamburg re-check changes; some figures
+move slightly. The details are in the
+[E1c findings, §7.8](https://github.com/dhelweg/gentriduck/blob/main/docs/epic-e/E1c-matched-comparison-findings.md).
+
 Hamburg's `dl-de/by-2.0` licence requires attribution. This project credits **"Freie und Hansestadt
 Hamburg, Behörde für Stadtentwicklung und Wohnen"** for the Sozialmonitoring and its annex, the
 soziale Erhaltungsverordnungen and the Mietenspiegel / Wohnlagen; **"Freie und Hansestadt Hamburg,

@@ -40,6 +40,11 @@ seeds:
       +column_types:
         # PLR codes are zero-padded 8-digit strings; must not be read as INTEGER.
         plr_id: varchar
+    seed_hamburg_stadtteil_nummer:
+      +column_types:
+        # #374: Stadtteil-Schluessel are zero-padded 5-digit strings ('02101').
+        stadtteil_nummer: integer
+        stadtteil_code: varchar
 
 # Test severity overrides for standalone SQL test files.
 # C5 anomaly tests use warn severity: data quality alerts, not hard blockers.
@@ -55,12 +60,6 @@ data_tests:
     # geographic fact about the dominant-assignment crosswalk method, not a
     # data-quality bug. See the test file's own header for the full note.
     test_ortsteil_overlap_ortsteil_never_dominant:
-      +severity: warn
-    # #282: distance-cap/count-guard on dim_area_hierarchy's Hamburg subarea_l2
-    # -> subarea_l1 nearest-Stadtteil fallback path. WARN, not ERROR -- a small
-    # amount of fallback growth may be legitimate WFS-edition noise; see the
-    # test file's own header for the threshold rationale.
-    test_dim_area_hierarchy_hh_l2_fallback_guard:
       +severity: warn
     test_mss_plr_row_count:
       +severity: error

@@ -4157,6 +4157,20 @@ def _hh_deviations(records: list[dict], meta: dict) -> list[str]:
         "wording. No estimate, CI, p, verdict, effect label or holds value changed, and no "
         "Berlin row or Berlin findings text changed."
     )
+    devs.append(
+        "**Data correction #374 (2026-12-02), data only; no rule changed.** Hamburg Gebiet "
+        "106001 is a placeholder rectangle outside the city (near Quickborn) in the LGV Gebiet "
+        "layer; it carried OSM POIs from outside Hamburg into the Hamburg city totals (200 / 231 / "
+        "449 / 458 POIs in 2019 / 2021 / 2023 / 2025). Since #374 it has no Stadtteil and its POIs "
+        "are removed from the Hamburg POI stocks and city totals, so every Hamburg OA and C5 value "
+        "moves slightly; 106001 is not scored in any Sozialmonitoring edition and is in no panel. "
+        "Against the previous outputs (commit 609373dd1), 72 Hamburg estimates move (CI and p "
+        "with them) and 0 primary verdicts change. One sensitivity row changes verdict at the "
+        "edge: modern H2 'category OA + one base indicator per domain (A1.1 (i))', p 0.050 → "
+        "0.048, NOT SIGNIFICANT → SUPPORTED (a sensitivity row: unadjusted CI, outside every "
+        "family, §5.2 and §5.4). The site shows primary rows only, so no page verdict changes. "
+        "No Berlin row changed."
+    )
     nd = [
         r
         for r in records

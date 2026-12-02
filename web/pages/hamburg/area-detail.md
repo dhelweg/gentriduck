@@ -18,8 +18,8 @@ sidebar_position: 3
   - The spotlight's trajectory and confidence read fct_gentrification_trajectory's Hamburg rows
     (#314), with the binding window/status-only disclosure (<HamburgTrajectoryNote>).
   - District membership: two hops through mart_area_hierarchy (district <- Stadtteil,
-    source-provided; Stadtteil <- Gebiet, OA-D1b/#240), the same edges every Hamburg profile page
-    uses (#302). Hamburg codes don't nest by prefix, so Berlin's substr() can't be used.
+    source-provided; Stadtteil <- Gebiet, Gebiet-code prefix #374), the same edges every Hamburg profile page
+    uses (#302). The district edge is not a code prefix, so Berlin's substr() can't be used.
   - The district Dropdown is query-driven (dim_area_geometry's 7 named Hamburg districts) instead
     of Berlin's hard-coded 12-entry list.
 

@@ -22,8 +22,8 @@ hide_breadcrumbs: true
 
   Hierarchy nav (§2.2 row 8): a `headline` grain has BOTH a parent (district) and children
   (subarea_l2 / Gebiete in this Stadtteil) — mirrors Berlin's BZR page shape. Both edges exist on
-  the data layer (district -> subarea_l1 is source-provided; subarea_l2 -> subarea_l1 is the OA-D1b
-  spatial crosswalk, #240, geo-DS + domain-expert PASS).
+  the data layer (district -> subarea_l1 is source-provided; subarea_l2 -> subarea_l1 is the
+  Gebiet-code prefix, #374; originally the OA-D1b spatial crosswalk, #240).
 
   #302 (I21-h): closes the web-layer wiring gap flagged in the previous version of this comment
   (kept in git history) — both edges are now published via the thin pass-through mart
@@ -31,14 +31,14 @@ hide_breadcrumbs: true
   transform/export_serving_parquet.py, registered under
   web/sources/gentriduck_marts/mart_area_hierarchy.sql). Export/wiring only — no re-derivation of
   either edge (see mart_area_hierarchy.sql's own header for the grounding citation back to
-  OA-D1b/#240). The "Up:" link and the "Gebiete in this Stadtteil" children table below now query
+  #374 code prefix). The "Up:" link and the "Gebiete in this Stadtteil" children table below now query
   that mart for real parent/child codes + names (names joined from dim_area_geometry), replacing
   the previous deferred-state Alerts.
 
   #317 (Hamburg trajectory web wiring): the "Social status & trajectory" section below now shows a
   real **distribution** of this Stadtteil's constituent Gebiete's own trajectory classifications --
   a one-hop join (this Stadtteil's own code as `parent_area_code`) through `mart_area_hierarchy`
-  (#302, I21-h, itself a pass-through of the already-approved OA-D1b/#240 spatial crosswalk) against
+  (#302, I21-h, itself a pass-through of the already-approved #374 code-prefix edge) against
   `fct_gentrification_trajectory` (Hamburg admitted #314, dual-signed-off PASS:
   docs/epic-h/314-hh-trajectory-geo-signoff.md, 314-hh-trajectory-domain-signoff.md), city_code='HH',
   area_vintage='current'. Same distribution-not-point-value discipline this file's own header
@@ -59,7 +59,7 @@ hide_breadcrumbs: true
   that are already public under a sign-off; no averaged or re-scored Stadtteil value.
   - Neighbourhood stage mix: a COUNT of this Stadtteil's Gebiete by their current stage
     (`gentrification_index`, live_data, latest Hamburg period -- the per-Gebiet stages /hamburg/maps
-    already shows, H3/#237), grouped through mart_area_hierarchy's OA-D1b/#240 edge (#302). Same
+    already shows, H3/#237), grouped through mart_area_hierarchy's #374 code-prefix edge (#302). Same
     distribution-not-point-value display as Berlin's I18-web-signed stage mix
     (docs/epic-i/I18-web-geo-signoff.md / -domain-signoff.md), plus H3 domain condition 1(iv)'s
     "not directly equivalent" label. The crosswalk-provenance note the #302 domain sign-off asks
@@ -97,8 +97,8 @@ limit 1
 
 ```sql children
 -- #302 (I21-h): constituent Gebiete, via mart_area_hierarchy (thin pass-through of
--- dim_area_hierarchy's hh_l2_to_l1 CTE, the OA-D1b/#240 spatial crosswalk -- see that model's
--- header for the method; this query re-derives nothing). Joined against dim_area_geometry for the
+-- dim_area_hierarchy's hh_l2_to_l1 CTE, the #374 code-prefix Stadtteil assignment -- see that
+-- model's header for the method; this query re-derives nothing). Joined against dim_area_geometry for the
 -- display name. #353: plus each Gebiet's current stage (the same per-Gebiet row /hamburg/maps
 -- shows), mirroring the stage column on Berlin's coarse-page children tables.
 select
@@ -270,8 +270,8 @@ Berlin stages (Hamburg's Dynamik window is 3 years, Berlin's 2; [methodology §6
 
 <StageNumberLegend />
 
-Which Gebiete belong to this Stadtteil comes from a spatial crosswalk (each Gebiet assigned to the
-Stadtteil that contains it; OA-D1b, #240), not from the Gebiet codes themselves.
+Which Gebiete belong to this Stadtteil comes from the Gebiet codes themselves: a Gebiet's Stadtteil
+number is its code without its last three digits (#374).
 
 ### Trajectory mix, 2019–2025
 
@@ -340,7 +340,7 @@ from totals as t cross join top cross join trending as tr
 
 ```sql poi_mix
 -- #353: SUM of this Stadtteil's Gebiete' latest-snapshot counts -- same shape as Berlin's
--- coarse-page poi_mix, grouped through mart_area_hierarchy (OA-D1b/#240) instead of a code prefix.
+-- coarse-page poi_mix, grouped through mart_area_hierarchy (#374 Gebiet-code prefix edge) instead of Berlin's substr().
 select
     f.poi_category_h,
     sum(f.poi_count) as poi_count
@@ -532,8 +532,8 @@ others, and makes no claim about whether it is a good or bad place to live.
 ## Where this area sits
 
 <!-- #308: shared per-area drill-down mini map (web/components/AreaDrilldownMap.svelte). This
-     Stadtteil's own polygon highlighted, its statistische Gebiete (the next level down, OA-D1b/#240
-     ST_Within spatial crosswalk, published via mart_area_hierarchy) clickable -- see
+     Stadtteil's own polygon highlighted, its statistische Gebiete (the next level down, #374
+     code-prefix assignment, published via mart_area_hierarchy) clickable -- see
      pages/hamburg/area/district/[code].md's own drill-down mini map comment for the general
      pattern. Uses area_name (the derived Gebiet label, #307/#352: '<Stadtteil> · <OSM place
      name>' or '<Stadtteil> · Gebiet <code>', see int_hamburg_gebiet_names.sql) as the visible
@@ -585,7 +585,7 @@ order by sort_order, area_name
 <StatusTrendLegend />
 
 The parent district ("Up:" above) is a source-provided attribute of Hamburg's Stadtteil geodata;
-the Gebiet list comes from the OA-D1b (#240) spatial crosswalk. Both are published through
+the Gebiet list comes from the Gebiet-code prefix (#374). Both are published through
 <code>mart_area_hierarchy</code> (#302) without re-deciding either method.
 
 ## Honest caveats

@@ -1088,3 +1088,51 @@ seeds:
         data_tests:
 
           - not_null
+
+  - name: seed_hamburg_stadtteil_nummer
+    description: |
+      #374: Hamburg Stadtteil number -> Stadtteil-Schluessel. A statistisches
+      Gebiet code is the Stadtteil number followed by a 3-digit Gebiet serial
+      ('41001' = Stadtteil number 41 = Schnelsen); this seed maps the number
+      to the 5-digit Stadtteil-Schluessel of the LGV WFS Stadtteil layer
+      (HH_WFS_Verwaltungsgrenzen, app:stadtteile, `stadtteil_schluessel`).
+      Read by int_hamburg_gebiet_stadtteil.
+
+      106 numbers for 104 Stadtteile: 8, 9 and 10 are the former Stadtteile
+      Hamm-Nord, Hamm-Mitte and Hamm-Sued (named so in earlier Sozialmonitoring
+      editions), all now Hamm (02108); 105 (Neuwerk) and 107 (Neuallermoehe)
+      follow the 1-104 sequence. Number 106 is deliberately absent: its only
+      Gebiet, 106001, is a placeholder rectangle outside the city (see
+      int_hamburg_gebiet_stadtteil).
+
+      Provenance (R-C2), derived 2026-12-01 from the ingested sources and
+      checked by tests on every build:
+      - key_evidence 'sozialmonitoring_name': the Sozialmonitoring Integrierte
+        Stadtteilentwicklung (Freie und Hansestadt Hamburg, Behoerde fuer
+        Stadtentwicklung und Wohnen, dl-de/by-2.0; WFS editions 2013-2025 and
+        report annexes 2016-2025) names the Stadtteil of every scored Gebiet;
+        all 862 agree with this seed
+        (test_374_hh_gebiet_stadtteil_sozialmonitoring_names).
+      - key_evidence 'wfs_geometry': every Gebiet of the number lies in that
+        Stadtteil's LGV WFS polygon (Freie und Hansestadt Hamburg, LGV,
+        dl-de/by-2.0) (test_374_hh_gebiet_stadtteil_spatial_agreement).
+        Numbers 18, 19, 90, 99 and 105 have no scored Gebiet and rest on
+        geometry alone.
+    meta:
+      dbt_meta_owner: data-engineer
+    columns:
+      - name: stadtteil_nummer
+        description: Stadtteil number (the Gebiet code minus its last 3 digits).
+        data_tests:
+          - not_null
+          - unique
+      - name: stadtteil_code
+        description: Stadtteil-Schluessel (Hamburg subarea_l1 area_code).
+        data_tests:
+          - not_null
+      - name: stadtteil_name
+        description: WFS Stadtteil name, for readability only.
+      - name: key_evidence
+        description: Which source confirms the mapping (see above).
+      - name: note
+        description: Former Stadtteil names / numbering remarks.

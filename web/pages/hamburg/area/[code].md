@@ -30,19 +30,15 @@ hide_breadcrumbs: true
 
   Hierarchy nav (§2.2 row 8): a `primary`-grain leaf only needs an "Up:" link (no children — same as
   /berlin/area/[code].md's own leaf treatment). Hamburg's subarea_l2 -> subarea_l1 parent edge IS
-  resolved on the data layer (OA-D1b, #240, ST_Within centroid-in-polygon crosswalk, geo-DS +
-  domain-expert PASS, merged to develop -- see transform/models/intermediate/dim_area_hierarchy.sql's
-  `hh_l2_to_l1` CTE) — this SUPERSEDES reference/area-hierarchy.md's current text, written before
-  OA-D1b landed, which still describes this edge as "not currently resolved" (flagged here and in
-  this ticket's own report for the PM/data-analyst to correct as part of I21-j, the docs-refresh
-  ticket; not corrected in this file since that page is out of this ticket's scope).
+  resolved on the data layer by the Gebiet-code prefix (#374; originally OA-D1b, #240), see
+  transform/models/intermediate/dim_area_hierarchy.sql's `hh_l2_to_l1` CTE.
 
   #302 (I21-h): closes the web-layer wiring gap flagged in the previous version of this comment
   (kept in git history) -- dim_area_hierarchy is now exposed to the web layer via the thin
   pass-through mart mart_area_hierarchy.sql (transform/models/marts/), exported to parquet by
   transform/export_serving_parquet.py and registered under
   web/sources/gentriduck_marts/mart_area_hierarchy.sql. This commit is export/wiring only -- it does
-  not re-derive or change the OA-D1b spatial method itself (see mart_area_hierarchy.sql's own header
+  not re-derive or change the Stadtteil assignment itself (#374 code prefix) (see mart_area_hierarchy.sql's own header
   for the grounding citation). The "Up:" link below now queries that mart for a real parent Stadtteil
   code + name (joined against dim_area_geometry for the display name), replacing the previous
   deferred-state Alert.
@@ -101,7 +97,7 @@ hide_breadcrumbs: true
     radar line and district/city status-chart lines (averages never computed or reviewed for
     Hamburg), and the Offering-Advantage-as-index-input sentence (false for Hamburg, whose stage is
     the Sozialmonitoring D1/D2 outcome only).
-  - Up-link / hierarchy: the parent Stadtteil (OA-D1b/#240 crosswalk via mart_area_hierarchy,
+  - Up-link / hierarchy: the parent Stadtteil (#374 code-prefix edge via mart_area_hierarchy,
     #302) and, one hop further, its district (source-provided edge).
   - Still not shown, each with its reason on the page: a written portrait (Berlin's wording is
     I14-reviewed for Berlin areas only), status over time (fct_gentrification_change is BER-only,
@@ -144,8 +140,8 @@ limit 1
 
 ```sql parent_info
 -- #302 (I21-h): resolved parent Stadtteil, via mart_area_hierarchy (thin pass-through of
--- dim_area_hierarchy's hh_l2_to_l1 CTE, the OA-D1b/#240 spatial crosswalk -- see that model's
--- header for the method; this query re-derives nothing). Joined against dim_area_geometry for the
+-- dim_area_hierarchy's hh_l2_to_l1 CTE, the #374 code-prefix Stadtteil assignment -- see that
+-- model's header for the method; this query re-derives nothing). Joined against dim_area_geometry for the
 -- display name (structural lookup, not a statistic -- same framing as area_exists above).
 -- #353: plus the Stadtteil's own parent district (hh_l1_to_district, source-provided), for the
 -- breadcrumb/Up line and the district-total amenity column's label.
@@ -211,7 +207,7 @@ where city_code = 'HH' and area_vintage = 'current' and area_code = '${params.co
 ```sql sibling_trajectory_mix
 -- Distribution of trajectory_type across this Gebiet's sibling Gebiete (same Stadtteil) -- the same
 -- "N of M other areas ... show this pattern" comparison as the PLR page's district_trajectory_mix,
--- resolved via mart_area_hierarchy's already-published subarea_l2 -> subarea_l1 edge (OA-D1b/#240,
+-- resolved via mart_area_hierarchy's already-published subarea_l2 -> subarea_l1 edge (#374 code prefix,
 -- #302/I21-h), not re-derived here.
 select t.trajectory_type, count(*) as n
 from gentriduck_marts.fct_gentrification_trajectory as t
@@ -250,6 +246,10 @@ where city_code = 'HH' and area_level = 'subarea_l2'
   // expression parser (confirmed: build failed on the equivalent inline ternary in a `##` heading).
   // Computing the fallback here once avoids embedding any quote character in markdown prose.
   $: codeLabel = code_info[0] ? code_info[0].area_code : '';
+
+  // #374: Gebiet 106001 is a placeholder rectangle outside Hamburg with no Stadtteil. Tested here
+  // in the script (no quote characters in markdown text, see the note above).
+  $: isPlaceholderGebiet = codeLabel === '106001';
 
   // #352: the Gebiet label leads (see name_info's comment); the code moves to the eyebrow as
   // secondary text, and only when the label doesn't already contain it (the code-fallback labels
@@ -475,7 +475,7 @@ order by snapshot_year
 ```sql poi_mix_context
 -- Latest-year top category here vs. this Gebiet's Stadtteil vs. Hamburg -- textual context for the
 -- stacked bar below, same shape as the Berlin PLR page's poi_mix_context (plain sums of counts;
--- the Stadtteil set is the mart_area_hierarchy subarea_l2 -> subarea_l1 edge, OA-D1b/#240).
+-- the Stadtteil set is the mart_area_hierarchy subarea_l2 -> subarea_l1 edge, #374 code prefix).
 with
     area_latest as (
         select max(snapshot_year) as snapshot_year
@@ -838,17 +838,19 @@ where city_code = 'HH' and area_level = 'subarea_l2' and area_code = '${params.c
 />
 
 This is Hamburg's finest published small-area grain (statistisches Gebiet) — there is no further
-level to drill into. Its parent Stadtteil is {#if parent_info[0]?.stadtteil_code}<a href="/hamburg/area/subarea_l1/{parent_info[0].stadtteil_code}">{parent_info[0].stadtteil_name ?? parent_info[0].stadtteil_code}</a>{:else}linked above{/if}
-(see "Up:" above), resolved by a spatial crosswalk (each Gebiet assigned to the Stadtteil that
-contains it; OA-D1b, #240) — see the [area-hierarchy reference](/reference/area-hierarchy).
+level to drill into. {#if parent_info[0]?.stadtteil_code}Its parent Stadtteil is <a href="/hamburg/area/subarea_l1/{parent_info[0].stadtteil_code}">{parent_info[0].stadtteil_name ?? parent_info[0].stadtteil_code}</a>
+(see "Up:" above). The Stadtteil comes from the Gebiet code: the Stadtteil number is the code
+without its last three digits — see the [area-hierarchy reference](/reference/area-hierarchy).{:else if isPlaceholderGebiet}This Gebiet has no parent Stadtteil: it is a placeholder shape in the source geodata, outside the city of Hamburg. See the
+[area-hierarchy reference](/reference/area-hierarchy).{:else}This Gebiet has no parent Stadtteil in the hierarchy. See the
+[area-hierarchy reference](/reference/area-hierarchy).{/if}
 
 ## Honest caveats
 
 - **This Gebiet's name is a label, not an official designation (#307, #352).** Hamburg's own
-  statistisches-Gebiet source has no name field, so the name above is this Gebiet's Stadtteil
+  statistisches-Gebiet source has no name field, so {#if isPlaceholderGebiet}this Gebiet has no Stadtteil and is labelled by its code only.{:else}the name above is this Gebiet's Stadtteil
   plus either an OpenStreetMap `place=neighbourhood`/`quarter` name whose point lies inside the
   Gebiet ({osmLabelCount}) or, where there is none, the Gebiet's code. An OSM name marks a
-  point inside this Gebiet; the neighbourhood it names may be larger or smaller than the Gebiet.
+  point inside this Gebiet; the neighbourhood it names may be larger or smaller than the Gebiet.{/if}
 - **A falling status means the area became *less* deprived** (its status rose) — which is also the
   signature of gentrification, not automatically good news for existing residents.
 - **Hamburg's stage is not directly equivalent to a same-named Berlin stage** — Hamburg's Dynamik
