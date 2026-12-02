@@ -30,11 +30,8 @@ hide_breadcrumbs: true
 
   Hierarchy nav (§2.2 row 8): a `primary`-grain leaf only needs an "Up:" link (no children — same as
   /berlin/area/[code].md's own leaf treatment). Hamburg's subarea_l2 -> subarea_l1 parent edge IS
-  resolved on the data layer (originally OA-D1b, #240; since #374 by Gebiet-code prefix, see transform/models/intermediate/dim_area_hierarchy.sql's
-  `hh_l2_to_l1` CTE) — this SUPERSEDES reference/area-hierarchy.md's current text, written before
-  OA-D1b landed, which still describes this edge as "not currently resolved" (flagged here and in
-  this ticket's own report for the PM/data-analyst to correct as part of I21-j, the docs-refresh
-  ticket; not corrected in this file since that page is out of this ticket's scope).
+  resolved on the data layer by the Gebiet-code prefix (#374; originally OA-D1b, #240), see
+  transform/models/intermediate/dim_area_hierarchy.sql's `hh_l2_to_l1` CTE.
 
   #302 (I21-h): closes the web-layer wiring gap flagged in the previous version of this comment
   (kept in git history) -- dim_area_hierarchy is now exposed to the web layer via the thin
@@ -843,17 +840,17 @@ where city_code = 'HH' and area_level = 'subarea_l2' and area_code = '${params.c
 This is Hamburg's finest published small-area grain (statistisches Gebiet) — there is no further
 level to drill into. {#if parent_info[0]?.stadtteil_code}Its parent Stadtteil is <a href="/hamburg/area/subarea_l1/{parent_info[0].stadtteil_code}">{parent_info[0].stadtteil_name ?? parent_info[0].stadtteil_code}</a>
 (see "Up:" above). The Stadtteil comes from the Gebiet code: the Stadtteil number is the code
-without its last three digits — see the [area-hierarchy reference](/reference/area-hierarchy).{:else if isPlaceholderGebiet}This Gebiet has no parent Stadtteil: it is a placeholder area outside the city of Hamburg. See the
+without its last three digits — see the [area-hierarchy reference](/reference/area-hierarchy).{:else if isPlaceholderGebiet}This Gebiet has no parent Stadtteil: it is a placeholder shape in the source geodata, outside the city of Hamburg. See the
 [area-hierarchy reference](/reference/area-hierarchy).{:else}This Gebiet has no parent Stadtteil in the hierarchy. See the
 [area-hierarchy reference](/reference/area-hierarchy).{/if}
 
 ## Honest caveats
 
 - **This Gebiet's name is a label, not an official designation (#307, #352).** Hamburg's own
-  statistisches-Gebiet source has no name field, so the name above is this Gebiet's Stadtteil
+  statistisches-Gebiet source has no name field, so {#if isPlaceholderGebiet}this Gebiet has no Stadtteil and is labelled by its code only.{:else}the name above is this Gebiet's Stadtteil
   plus either an OpenStreetMap `place=neighbourhood`/`quarter` name whose point lies inside the
   Gebiet ({osmLabelCount}) or, where there is none, the Gebiet's code. An OSM name marks a
-  point inside this Gebiet; the neighbourhood it names may be larger or smaller than the Gebiet.
+  point inside this Gebiet; the neighbourhood it names may be larger or smaller than the Gebiet.{/if}
 - **A falling status means the area became *less* deprived** (its status rose) — which is also the
   signature of gentrification, not automatically good news for existing residents.
 - **Hamburg's stage is not directly equivalent to a same-named Berlin stage** — Hamburg's Dynamik

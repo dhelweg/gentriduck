@@ -12,7 +12,7 @@ title: Area hierarchy
 
   Grounding (R-C2): transform/models/intermediate/dim_area_hierarchy.sql (the full derivation --
   Berlin LOR code-prefix nesting, Hamburg's source-provided district<-subarea_l1 edge, the
-  unresolved subarea_l2->subarea_l1 edge, and the two-mechanism Ortsteil treatment),
+  subarea_l2->subarea_l1 edge (Gebiet-code prefix, #374), and the two-mechanism Ortsteil treatment),
   transform/seeds/seed_dim_area_level.csv (the level list + descriptions), ADR-0024 D2 (stock-first/
   LQ-last/broadcast-once roll-up rules), OA-D0 geo sign-off C1/C6/C8 (prefix-sum correctness,
   the C1b mass-conservation test, ST_Union Bezirk dissolve conditions), OA-D0 domain sign-off
@@ -133,14 +133,14 @@ code without its last three digits (for example Gebiet 41007 belongs to Stadttei
 Schnelsen). The former
 Hamm-Nord, Hamm-Mitte and Hamm-Süd (numbers 8, 9 and 10) all map to Hamm. This agrees with the
 Stadtteil names in the Sozialmonitoring for all 862 scored Gebiete, and every Gebiet inside the
-city lies at least 99.8 % within its assigned Stadtteil on the map
+city lies at least 99.7 % within its assigned Stadtteil on the map
 ([#374](https://github.com/dhelweg/gentriduck/issues/374);
 [`dim_area_hierarchy.sql`](https://github.com/dhelweg/gentriduck/blob/main/transform/models/intermediate/dim_area_hierarchy.sql)).
-One Gebiet, 106001, is a placeholder area outside Hamburg and has no Stadtteil.
 That is what lets the [Hamburg area profiles](/hamburg/area/district) list a Stadtteil's Gebiete
-and count them by stage. **Hamburg's Offering Advantage figures are not shown rolled up to a
-coarser scale on this site** — each Gebiet's own profile shows its figure, but no Stadtteil or
-district roll-up is published for Hamburg yet.
+and count them by stage. One Gebiet, 106001, is a placeholder shape in the source geodata, outside
+the city of Hamburg, and has no Stadtteil. **Hamburg's Offering Advantage figures are not shown
+rolled up to a coarser scale on this site** — each Gebiet's own profile shows its figure, but no
+Stadtteil or district roll-up is published for Hamburg yet.
 
 ## What this does NOT do
 

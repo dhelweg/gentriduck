@@ -71,7 +71,7 @@ where city_code = 'HH' and area_level = 'subarea_l2'
 
 <Alert status="info">
   <b>Gebiet names are labels, not official names.</b> Hamburg's statistische Gebiete carry only a
-  numeric code in the source geodata, so each one is listed as its Stadtteil plus an
+  numeric code in the source geodata, so each one is listed as its Stadtteil (where it has one) plus an
   OpenStreetMap neighbourhood or quarter name that lies inside it
   ({label_stats[0]?.n_osm_named ?? '—'} of {label_stats[0]?.n_gebiete ?? '—'} Gebiete), or its code
   where there is none (e.g. "Eimsbüttel · Gebiet 35001"). An OSM name marks a point inside the
