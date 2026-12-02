@@ -312,9 +312,11 @@ We would rather state these plainly than have you discover them by surprise.
   1. **Different observation windows, and a different meaning of "active."** Berlin's official
      Dynamik-Index is built over a **2-year** window; Hamburg's over a **3-year** window. This is
      not just a numeric-scale difference — it changes *what counts as* "4 · Active gentrification" in
-     each city's own source methodology: a Hamburg Gebiet coded "improving" over 3 years captures
-     slower-moving change than a Berlin PLR coded "improving" over 2 years, so the same typology
-     label encodes a different underlying velocity threshold in each city's own classification.
+     each city's own source methodology: a Hamburg Gebiet coded "improving" is one whose social-status
+     indicators improved relative to Hamburg as a whole over 3 years, a Berlin PLR coded "improving"
+     one whose indicators improved relative to Berlin as a whole over 2 years. The two windows are not
+     interchangeable (the same development can be classed differently over 3 years than over 2), so
+     the same typology label rests on a different change measurement in each city's own classification.
   2. **Hamburg's demographic (D4/EWR) composite is thinner, and misses migration-driven signal.**
      Where Berlin's composite uses 5 indicators, Hamburg's uses only 3, substituting
      `unemployment_share` for two indicators Hamburg's ingested source does not carry:
