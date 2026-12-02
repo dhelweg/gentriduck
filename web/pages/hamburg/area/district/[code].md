@@ -184,6 +184,14 @@ from totals as t cross join top cross join advanced as a
   // existing <script> block (Svelte allows only one instance-level <script> per component/page).
   import { base } from '$app/paths';
 
+  // #376 review: room for the longest trajectory label on the horizontal bar chart (see the same
+  // constant on the time-series pages).
+  const trajChartOptions = {
+    xAxis: { minInterval: 1 },
+    yAxis: { axisLabel: { width: 130, overflow: 'break', interval: 0, hideOverlap: false } },
+    grid: { left: 16, containLabel: true }
+  };
+
   // #353: breadcrumb trail + browser-tab title (see web/components/AreaBreadcrumbs.svelte).
   $: districtLabel = district_name?.[0]?.area_name ?? null;
   $: crumbs = [
@@ -214,9 +222,10 @@ from totals as t cross join top cross join advanced as a
         const nTrending = Number(trajMix.n_trending || 0);
         const topShare = trajMix.top_type_share != null ? Number(trajMix.top_type_share) : null;
         const majorityClause = (topShare != null && topShare > 0.5)
-          ? `<b>${trajMix.top_type}</b> is the only trajectory type holding a majority (${Math.round(topShare * 100)}%)`
-          : 'no single trajectory type holds a majority';
-        return `<b>${nTrending}</b> of <b>${nTotal}</b> Gebiete here show a clear <b>improving</b> or <b>declining</b> trajectory over the 2019–2025 window; ${majorityClause} — a distribution across this district's own Gebiete, never a single re-scored value for the district itself.`;
+          ? `<b>${trajMix.top_label}</b> is the only trajectory holding a majority (${Math.round(topShare * 100)}%)`
+          : 'no single trajectory holds a majority';
+        const gebietNoun = nTotal === 1 ? 'Gebiet' : 'Gebiete';
+        return `<b>${nTrending}</b> of <b>${nTotal}</b> ${gebietNoun} here moved to a different status class over the 2019–2025 window; ${majorityClause} — a distribution across this district's own Gebiete, never a single re-scored value for the district itself.`;
       })();
 </script>
 
@@ -269,7 +278,8 @@ digits; #374).
 -- fct_gentrification_trajectory (Hamburg admitted #314), same distribution-not-point-value
 -- discipline as pages/berlin/area/bezirk/[code].md's own stage_mix query, applied to the
 -- newly-admitted trajectory mart instead of gentrification_index's current-stage column.
-select t.trajectory_type, count(*) as n_areas
+-- #376: select the display label too (the bar chart shows it, never the raw key).
+select t.trajectory_type, t.trajectory_label, count(*) as n_areas
 from gentriduck_marts.fct_gentrification_trajectory as t
 join
     gentriduck_marts.mart_area_hierarchy as g2
@@ -288,7 +298,7 @@ order by n_areas desc
 -- majority" distributional takeaway pattern as Berlin's own stage_mix_summary query.
 with
     mix as (
-        select t.trajectory_type, count(*) as n_areas
+        select t.trajectory_type, t.trajectory_label, count(*) as n_areas
         from gentriduck_marts.fct_gentrification_trajectory as t
         join
             gentriduck_marts.mart_area_hierarchy as g2
@@ -306,7 +316,7 @@ with
         group by all
     ),
     totals as (select sum(n_areas) as n_total from mix),
-    top as (select trajectory_type, n_areas from mix order by n_areas desc limit 1),
+    top as (select trajectory_label, n_areas from mix order by n_areas desc limit 1),
     trending as (
         select coalesce(sum(n_areas), 0) as n_trending
         from mix
@@ -314,7 +324,7 @@ with
     )
 select
     t.n_total,
-    top.trajectory_type as top_type,
+    top.trajectory_label as top_label,
     top.n_areas as top_type_n,
     (top.n_areas::double / nullif(t.n_total, 0)) as top_type_share,
     tr.n_trending,
@@ -328,7 +338,9 @@ from totals as t cross join top cross join trending as tr
 <Alert status="warning">No Gebiet trajectory data available for this district within the 2019–2025 window.</Alert>
 {/if}
 
-<BarChart data={trajectory_mix} x=trajectory_type y=n_areas title="Gebiete by trajectory classification, 2019–2025 ({district_name[0] ? district_name[0].area_name : 'this district'})" swapXY=true emptySet="warn" emptyMessage="No Gebiet trajectory data for this district."/>
+<BarChart data={trajectory_mix} x=trajectory_label y=n_areas title="Gebiete by trajectory classification, 2019–2025 ({district_name[0] ? district_name[0].area_name : 'this district'})" swapXY=true chartAreaHeight=260 echartsOptions={trajChartOptions} emptySet="warn" emptyMessage="No Gebiet trajectory data for this district."/>
+
+<TrajectoryLegend />
 
 ## Commercial mix & Offering Advantage
 

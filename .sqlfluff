@@ -58,6 +58,10 @@ typology_stage = "{% macro typology_stage(status_index_col, dynamik_index_col) %
 # (<prefix>stage_number, <prefix>stage_label) with dummy expressions, so call sites
 # parse as a select-list fragment; the real mapping only matters at dbt-execute time.
 typology_stage_display = "{% macro typology_stage_display(stage_col, prefix='') %}cast({{ stage_col }} is null as integer) as {{ prefix }}stage_number, coalesce({{ stage_col }}, 'none') as {{ prefix }}stage_label{% endmacro %}"
+# #376: stub for the project's trajectory_type_label() macro
+# (transform/macros/trajectory_type_display.sql); a dummy scalar CASE expression, so the call
+# site parses; the real key -> label mapping only matters at dbt-execute time.
+trajectory_type_label = "{% macro trajectory_type_label(type_col, n_editions_col) %}case when {{ type_col }} = 'mixed' and {{ n_editions_col }} >= 2 then 'x' end{% endmacro %}"
 # #354/#355 phase A: stubs for the two macros extracted verbatim from
 # int_poi_offering_advantage / int_osm_poi_plr_weighted
 # (transform/macros/offering_advantage_lq.sql, berlin_poi_kernel_weighted_counts.sql)

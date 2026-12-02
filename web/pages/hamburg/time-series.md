@@ -72,7 +72,7 @@ select
     t.status_index_first,
     t.status_index_last,
     t.status_delta,
-    t.trajectory_type
+    t.trajectory_label
 from gentriduck_marts.fct_gentrification_trajectory as t
 left join gentriduck_marts.dim_area_geometry as g
     on g.city_code = 'HH' and g.area_level = 'subarea_l2' and g.area_code = t.area_code
@@ -92,7 +92,7 @@ select * from ${movers} where status_delta < 0 order by status_delta asc, area_n
     <Column id=last_edition title="Latest edition"/>
     <Column id=status_index_last title="Status, latest edition"/>
     <Column id=status_delta title="Change" fmt="+0;-0"/>
-    <Column id=trajectory_type title="Trajectory"/>
+    <Column id=trajectory_label title="Status trajectory"/>
 </DataTable>
 
 ### Status fell the most (toward *more* deprived)
@@ -108,17 +108,18 @@ select * from ${movers} where status_delta > 0 order by status_delta desc, area_
     <Column id=last_edition title="Latest edition"/>
     <Column id=status_index_last title="Status, latest edition"/>
     <Column id=status_delta title="Change" fmt="+0;-0"/>
-    <Column id=trajectory_type title="Trajectory"/>
+    <Column id=trajectory_label title="Status trajectory"/>
 </DataTable>
 
 ## How the Gebiete break down by trajectory
 
-Every Gebiet's path across the 2019–2025 editions is classified into a trajectory type. Here is how
-Hamburg's Gebiete distribute across those types.
+Every Gebiet's path across the 2019–2025 editions is classified into a status trajectory. Here is how
+Hamburg's Gebiete distribute across those trajectories.
 
 ```sql trajectory_mix
 select
-    trajectory_type,
+    -- #376: display label, not the raw key.
+    trajectory_label,
     count(*) as area_count
 from gentriduck_marts.fct_gentrification_trajectory
 where city_code = 'HH' and area_vintage = 'current'
@@ -126,15 +127,29 @@ group by all
 order by area_count desc
 ```
 
+<script>
+  // #376 review: the category axis of the horizontal trajectory chart needs room for the longest
+  // label ("Stayed at low or very low status"), which was cut off at the left edge. Same pattern as
+  // the stage charts: wrap long labels and let the grid contain them.
+  const trajChartOptions = {
+    xAxis: { minInterval: 1 },
+    yAxis: { axisLabel: { width: 130, overflow: 'break', interval: 0, hideOverlap: false } },
+    grid: { left: 16, containLabel: true }
+  };
+</script>
+
 <BarChart
     data={trajectory_mix}
-    x=trajectory_type
+    x=trajectory_label
     y=area_count
     swapXY=true
     title="Hamburg statistische Gebiete by status trajectory (2019 → 2025)"
-    xAxisTitle="Number of Gebiete"
-    yAxisTitle="Trajectory type"
+    yAxisTitle="Number of Gebiete"
+    chartAreaHeight=260
+    echartsOptions={trajChartOptions}
 />
+
+<TrajectoryLegend />
 
 ## Honest caveats
 

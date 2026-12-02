@@ -152,6 +152,8 @@ select
     c.stage_label as stage,
     c.status_trend,
     t.trajectory_type,
+    -- #376: display label, not the raw key.
+    t.trajectory_label,
     t.trajectory_confidence
 from chosen as c
 left join gentriduck_marts.fct_gentrification_trajectory as t
@@ -191,8 +193,8 @@ left join gentriduck_marts.fct_gentrification_trajectory as t
 
 <BigValue data={spotlight} value=stage title="Current stage" emptySet="warn"/>
 <BigValue data={spotlight} value=status_trend title="Status trend" emptySet="warn"/>
-<BigValue data={spotlight} value=trajectory_type title="Overall trajectory (2019–2025)" emptySet="warn"/>
-<BigValue data={spotlight} value=trajectory_confidence title="Confidence" emptySet="warn"/>
+<BigValue data={spotlight} value=trajectory_label title="Status trajectory, 2019–2025" emptySet="warn"/>
+<BigValue data={spotlight} value=trajectory_confidence title="Trajectory confidence" emptySet="warn"/>
 
 <!-- #353: value-guarded link (#255/#323 precedent, see pages/berlin/area-detail.md's comment). -->
 <p>
@@ -206,9 +208,11 @@ Pick a district above to see a snapshot of one of its Gebiete — each one also 
 
 <HamburgTrajectoryNote subject="this Gebiet" />
 
-Trajectory labels are explained on the [methodology page](/methodology) — an "improving" label does
-not by itself mean the change was good for existing residents; rising status can reflect
-displacement as easily as incumbent social mobility.
+<TrajectoryLegend />
+
+A *Status class rose* trajectory does not by itself mean the change was good for existing
+residents; rising status can reflect displacement as easily as incumbent social mobility. More
+on the [methodology page](/methodology#status-trajectory-not-a-stage).
 
 ## Honest caveats
 
