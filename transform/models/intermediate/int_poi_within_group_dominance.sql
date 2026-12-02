@@ -268,7 +268,7 @@ with
     -- convention; domain sign-off docs/epic-c/363-domain-signoff.md §4: the
     -- alphabetical-first label is not neutral in meaning, so a tie means "no
     -- single type leads" and is disclosed on every page that shows top_child,
-    -- tie flag to follow in #379). top_share is unchanged. The share is
+    -- tie flag: n_top_tied / is_top_tied, #379). top_share is unchanged. The share is
     -- compared at 9 decimals so that float noise in the gaussian variant's
     -- fractional stocks (up to ~1e-15, docs/epic-c/363-geo-tolerance-note.md
     -- §7) cannot split an exact tie. For the standard variant this merges no
@@ -277,6 +277,34 @@ with
     -- below 1e-9 only if G exceeds 1e9 POIs. For the gaussian variant
     -- (fractional stocks) that no genuine share difference falls below 1e-9
     -- is a practical assumption, not a guarantee.
+    --
+    -- #379 (domain sign-off D4, docs/epic-c/363-domain-signoff.md): n_top_tied
+    -- counts the children whose share, at the SAME 9-decimal rounding as the
+    -- tie-break, equals the group's maximum, so is_top_tied (n_top_tied > 1)
+    -- marks exactly the cells whose top_child was settled by the alphabetical
+    -- tie-break rather than by a genuinely larger share. top_child itself is
+    -- unchanged (reproducibility, backward compatibility); a consumer renders a
+    -- tied cell as "Tied (no single leading type)" instead of the arbitrary
+    -- alphabetically-first label, which is not neutral in meaning ("Cafe"
+    -- sorts before "Fast Food", the systematically up-market reading).
+    -- Descriptive, city-agnostic bookkeeping only (ADR-0005): no new weight,
+    -- threshold, or spatial method.
+    share_ranked as (
+        select
+            *,
+            round(child_share, 9) as child_share_r9,
+            max(round(child_share, 9)) over (
+                partition by
+                    city_code,
+                    snapshot_year,
+                    area_code,
+                    area_vintage,
+                    weight_variant,
+                    dominance_group
+            ) as max_share_r9
+        from with_shares
+    ),
+
     top_children as (
         select
             city_code,
@@ -286,8 +314,17 @@ with
             weight_variant,
             dominance_group,
             child_label as top_child,
-            child_level as top_child_level
-        from with_shares
+            child_level as top_child_level,
+            count(*) filter (where child_share_r9 = max_share_r9) over (
+                partition by
+                    city_code,
+                    snapshot_year,
+                    area_code,
+                    area_vintage,
+                    weight_variant,
+                    dominance_group
+            ) as n_top_tied
+        from share_ranked
         qualify
             row_number() over (
                 partition by
@@ -297,7 +334,7 @@ with
                     area_vintage,
                     weight_variant,
                     dominance_group
-                order by round(child_share, 9) desc, child_label asc, child_level asc
+                order by child_share_r9 desc, child_label asc, child_level asc
             )
             = 1
     ),
@@ -366,6 +403,9 @@ select
     case when a.n_children > 1 then a.entropy / ln(a.n_children) end as evenness,
     tc.top_child,
     tc.top_child_level,
+    -- #379: number of children tied for the top share (>= 1) and its flag.
+    tc.n_top_tied,
+    tc.n_top_tied > 1 as is_top_tied,
     -- Signed pairing (Condition B.2, mandatory): the top_child's own
     -- offering_tier/offering_weight from the causal-tier seed, joined via
     -- group_child_key at the matching (level, domain, category, type) key.
