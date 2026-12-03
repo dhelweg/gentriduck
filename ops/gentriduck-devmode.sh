@@ -264,7 +264,8 @@ while true; do
     newest="$(ls -t "$PROJDIR"/*.jsonl 2>/dev/null | head -1)"
     nmtime="$( [ -n "$newest" ] && { stat -c %Y "$newest" 2>/dev/null || stat -f %m "$newest" 2>/dev/null; } )"
     case "$nmtime" in '' | *[!0-9]*) nmtime=0 ;; esac
-    if [ -n "$newest" ] && [ $(( $(date +%s) - nmtime )) -le 600 ]         && tail -n 5 "$newest" 2>/dev/null | grep -qaiE "(usage limit|limit reached|hit your limit).{0,80}resets"; then
+    if [ -n "$newest" ] && [ $(( $(date +%s) - nmtime )) -le 600 ] \
+        && tail -n 5 "$newest" 2>/dev/null | grep -qaiE "(usage limit|limit reached|hit your limit).{0,80}resets"; then
         rtxt="$(tail -n 5 "$newest" | grep -aoiE 'resets( at)? [0-9]{1,2}(:[0-9]{2} ?(am|pm)?| ?(am|pm))' | tail -1 | sed -E 's/^resets( at)? //I')"
         target="$( [ -n "$rtxt" ] && { date -d "$rtxt" +%s 2>/dev/null || date -j -f '%l%p' "$rtxt" +%s 2>/dev/null; } )"
         now=$(date +%s)
