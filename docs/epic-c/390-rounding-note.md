@@ -159,7 +159,10 @@ Checked on the pre-change data: values within 1e-6 of a threshold.
 | winsorize clip at +/-3 | `int_poi_status_dynamism` | 0 (nearest 1.0e-5) | n/a |
 | `oa_domain >= 1.15` (area page filter) | `web/pages/berlin/area/[code].md` | 0 (nearest 1.3e-5) | 0 |
 
-No class cut, flag or filter sits within noise of a value, so none can flip. After the fix the
+No threshold in the table above sits within noise of a value (nearest 1.3e-5), so none of
+them can flip. Classes and labels that are not threshold-checked here (`gentrification_index`
+hotspot, index class and typology, `typology_stage`, dominance `top_child` / `is_top_tied`)
+were compared directly against the pre-change snapshot instead: 0 changes (section 7). After the fix the
 flags were compared row by row against the pre-change build: all three `oa_*_min_base_flag` and
 `is_thin_base` are identical (section 7).
 
@@ -265,8 +268,11 @@ DuckDB `round(14.975::double, 2)` = 14.98; `printf('%.2f')` = 14.97; JS `toFixed
 `Intl.NumberFormat` (2 decimals) = "14.98". Formatters disagree on an exact half step, so the
 fix cannot choose the digit; it makes the stored value identical in every build, so whichever
 formatter the page uses prints the same string every time. The pre-change values straddled the
-half step (`...985` < 14.975 < `...003`), which is what flipped the digit. Built-page check: see
-the web-build log named in the hand-off (not verified when this note was written).
+half step (`...985` < 14.975 < `...003`), which is what flipped the digit. Built-page check: not performed for this note. The stored value is now identical in every
+build, so the printed digit is stable whichever formatter the page uses. Whether it reads 14.97
+or 14.98 is a formatter convention on an exact half step, not a data change: a 0.01
+difference on a ratio of about 15 (about +1,397% against the citywide share). It changes no
+sort order, filter or label, so no reader-facing note is added (domain sign-off D3).
 
 ## 9. Residual, deliberately out of scope
 
@@ -287,8 +293,11 @@ Columns derived only from `exact_sum` inputs are bit-stable by construction.
 The z-score columns in `int_ewr_socioeco`, `mart_price_rent_dimension` and
 `int_poi_status_dynamism` still use parallel `avg` / `stddev_pop`. Their stability after
 `round(..., 9)` is statistical: a value near a half-step has about a 1e-5 per-row chance of
-flipping by 1e-9 between builds. One build pair is the evidence. Such a flip cannot change any
-flag, class or rank inversion. Geo-DS accepted this in `390-geo-signoff.md` (F1).
+flipping by 1e-9 between builds. One build pair is the evidence. Such a flip moves a value by 1e-9. That cannot cross any threshold checked in section 4
+(nearest value 1e-5 away) or invert two genuinely distinct values (smallest genuine z-score
+gap 4.8e-8, section 2.1). At most, it could split an exact tie, with a negligible effect on
+average ranks. On the evidenced build pair, flags, classes and ranks are identical
+(sections 6 and 7). Geo-DS accepted this in `390-geo-signoff.md` (F1).
 
 ## Gate
 
