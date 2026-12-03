@@ -153,7 +153,8 @@ several events from one cycle into a single message):
 ## Cost rules (ADR-0027) — the active tier is `GD_TIER` in CLAUDE.md
 - **Never override `model` or `effort` on a spawn.** Agent frontmatter holds the tier profile.
   The one exception is R6: a reviewer or signer asks for Opus with a stated reason, such as a
-  pre-registration, a statistical subtlety or a cross-model check. Log the reason on the ticket.
+  pre-registration, a statistical subtlety, a cross-model check, or public ethics/displacement
+  framing or a new-city theory claim. Log the reason on the ticket.
 - **Parallel cap** per tier: T1 = 1 subagent at a time, T2 = 2 (one build), T3 = 3 (max 2 heavy builds).
 - **Re-checks are fresh spawns (R1), not `SendMessage` continuations.** Give the re-checker only:
   - the previous findings IDs;
@@ -166,8 +167,14 @@ several events from one cycle into a single message):
 - **Combined sign-off (R4).** For one coherent, small methodology change (wording, label,
   divergence note, erratum), spawn **one** session that runs the geo-DS lens and then the domain
   lens. It must write **two** sign-off files, each with its own verdict.
-  - Never use R4 for pre-registrations, new indicators, weight or normalisation changes, or new
-    spatial methods.
+  - Never use R4 for pre-registrations, new indicators, weight or normalisation changes,
+    new spatial methods, changes to rounding, tie or ranking policy that alter published values,
+    changes to the leakage guard (R-C3) or to evaluation metrics/baselines, or new or changed
+    ethics/limitations statements on the public methodology page (G1, D3).
+  - If eligibility is in doubt, either signer may require separate spawns, and the PM must
+    comply (G2).
+  - The combined session writes each lens's findings before reading the other lens's verdict,
+    and each file states that it was produced under R4 (D2).
   - If either lens says `concerns`, or the lenses conflict, fall back to two separate spawns.
 - **One-pass findings (R5):** a FAIL lists every finding with an ID and replacement text; re-checks verify only those IDs.
 - **Builds run detached:**

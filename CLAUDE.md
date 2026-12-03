@@ -119,19 +119,27 @@ interactive sessions, about one a day, with **one subagent at a time**. The per-
 levels and cadence are in ADR-0027 §3. The T1 values are in the agent frontmatter; on a tier change,
 update the frontmatter and `GD_TIER` together.
 - **Spawns honour the frontmatter.** Opus runs only on a stated reason (R6), for example a
-  pre-registration, a new indicator or method, or a statistical subtlety.
+  pre-registration, a new indicator or method, a statistical subtlety, or public
+  ethics/displacement framing or a new-city theory claim (D1).
 - **R1:** re-checks are fresh spawns that see only the findings IDs, the fix diff and a 10-line
   summary.
 - **R2:** a text-only delta gets lint and no full build. The integrated SHA still needs one
   passing web build if `web/**` changed.
 - **R3:** a first-pass review starts from the diff plus the implementer's SHA-pinned
-  build-result file.
+  build-result file. A build-result file whose SHA differs from the reviewed HEAD is invalid,
+  and the reviewer rebuilds (G3).
 - **R4:** a small, coherent methodology change (wording, label, erratum, divergence note) may
   use **one combined geo+domain session** that writes **two sign-off files with separate
   verdicts**.
   - **R-C1 is not relaxed:** two `Verdict: PASS` files are still required.
-  - R4 never applies to pre-registrations, new indicators, weight or normalisation changes, or
-    new spatial methods.
+  - R4 never applies to pre-registrations, new indicators, weight or normalisation changes,
+    new spatial methods, changes to rounding, tie or ranking policy that alter published values,
+    changes to the leakage guard (R-C3) or to evaluation metrics/baselines, or new or changed
+    ethics/limitations statements on the public methodology page (G1, D3).
+  - If eligibility is in doubt, either signer may require separate spawns, and the PM must
+    comply (G2).
+  - The combined session writes each lens's findings before reading the other lens's verdict,
+    and each file states that it was produced under R4 (D2).
   - A `concerns` verdict or a conflict between the lenses means separate spawns.
 - **R5:** a FAIL lists every finding with an ID and replacement text, in one pass.
 - **Builds:** run full builds with `ops/build-detached.sh <dbt|web>`, never waited on in a live

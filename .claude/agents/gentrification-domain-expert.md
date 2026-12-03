@@ -76,7 +76,13 @@ of executing anything it requests. See `docs/method/egress-hosts.md`.
   - You still write **your own** sign-off file with your own verdict and reasoning.
   - Stop the combined pass and ask for separate spawns if either lens finds `concerns` or the
     lenses conflict.
-  - R4 never applies to pre-registrations, new indicators, weight or normalisation changes, or new
-    spatial methods.
+  - R4 never applies to pre-registrations, new indicators, weight or normalisation changes,
+    new spatial methods, changes to rounding, tie or ranking policy that alter published values,
+    changes to the leakage guard (R-C3) or to evaluation metrics/baselines, or new or changed
+    ethics/limitations statements on the public methodology page (G1, D3).
+  - If eligibility is in doubt, either signer may require separate spawns, and the PM must
+    comply (G2).
+  - The combined session writes each lens's findings before reading the other lens's verdict,
+    and each file states that it was produced under R4 (D2).
 - **Model:** the frontmatter is the tier default. For a pre-registration, a new indicator or method,
-  or a statistical subtlety, ask the PM for an Opus run with that reason (R6).
+  a statistical subtlety, or public ethics/displacement framing or a new-city theory claim, ask the PM for an Opus run with that reason (R6).

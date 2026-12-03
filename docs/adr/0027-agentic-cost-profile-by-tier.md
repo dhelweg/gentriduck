@@ -107,11 +107,13 @@ The rules only shrink the *input* to re-checks.
   - `git diff develop...HEAD --stat` plus the diff;
   - the implementer's test and build evidence: the result file from the detached build, with its SHA.
 
-  It reruns builds only when evidence is missing, stale (SHA mismatch), or contradicts the diff. Reviewing someone else's run output for the same SHA is still independent verification; the reviewer can always rebuild if in doubt.
+  It reruns builds only when evidence is missing, stale (SHA mismatch), or contradicts the diff. Reviewing someone else's run output for the same SHA is still independent verification; the reviewer can always rebuild if in doubt. A build-result file whose SHA differs from the reviewed HEAD is invalid, and the reviewer rebuilds (G3).
 - **R4, combined geo+domain pass.** When a ticket's methodology content is one coherent change, the PM spawns **one** sign-off session that runs the geo-DS and domain-expert prompts back to back. For example: a wording or label change, a divergence note, or an erratum. That session produces **two separate sign-off files, each with its own verdict and its own reasoning section**.
-  - R4 is not allowed for pre-registrations, new indicators, weight or normalisation changes, or new spatial methods. Those keep two independent spawns, because independence matters most there.
+  - R4 is not allowed for pre-registrations, new indicators, weight or normalisation changes, new spatial methods, changes to rounding, tie or ranking policy that alter published values, changes to the leakage guard (R-C3) or to evaluation metrics/baselines, or new or changed ethics/limitations statements on the public methodology page. *(Amended by the #370 sign-offs, G1 and D3.)* Those keep two independent spawns, because independence matters most there.
   - If either lens finds `concerns`, or the two lenses conflict, the combined pass stops and the ticket returns to separate spawns.
   - R-C1 still sees two `Verdict: PASS` files.
+  - If eligibility is in doubt, either signer may require separate spawns, and the PM must comply (G2).
+  - The combined session writes each lens's findings before reading the other lens's verdict, and each file states that it was produced under R4 (D2).
   - Because R4 binds the gate, its adoption needs explicit maintainer OK as an R-C1 clarification.
 - **R5, sign-off batching of rounds.** A sign-off FAIL must list **all** wording and textual findings in one pass, with suggested replacement text. Re-checks under R1 verify only those findings. This targets #376-type ping-pong: 3 domain rounds plus 3 geo rounds.
 - **R6, escalation instead of upsizing.** A reviewer may request an Opus re-review only with a stated reason, such as a statistical subtlety or a cross-model check. The PM logs it in the ticket. This prevents silent Opus defaults.
