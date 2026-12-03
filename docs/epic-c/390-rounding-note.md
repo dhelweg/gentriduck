@@ -280,6 +280,16 @@ the web-build log named in the hand-off (not verified when this note was written
 - Not touched: `mart_poi_oa_arealevel`, `mart_poi_oa_hotspots` (standard variant only,
   integer stocks, already identical), `gentrification_index` numerics (#363, #380).
 
+## Scope of the determinism claim
+
+Columns derived only from `exact_sum` inputs are bit-stable by construction.
+
+The z-score columns in `int_ewr_socioeco`, `mart_price_rent_dimension` and
+`int_poi_status_dynamism` still use parallel `avg` / `stddev_pop`. Their stability after
+`round(..., 9)` is statistical: a value near a half-step has about a 1e-5 per-row chance of
+flipping by 1e-9 between builds. One build pair is the evidence. Such a flip cannot change any
+flag, class or rank inversion. Geo-DS accepted this in `390-geo-signoff.md` (F1).
+
 ## Gate
 
 Methodology-bearing (CLAUDE.md R-C1: `int_ewr_socioeco`, `int_berlin_ewr_plr2021`,
