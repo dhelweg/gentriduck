@@ -1893,3 +1893,36 @@ def test_371_rendered_flags_and_imprecise_cells():
         in M._xcell(x)
     )
     assert "too imprecise" not in M._xcell(dict(x, notes="R7"))
+
+
+# -- #366: H1b robustness pass rule (pre-registered, docs/epic-c/366-design-consult.md) ----------
+
+
+def _r(est, lo=None, hi=None):
+    return {"estimate": est, "ci_low": lo, "ci_high": hi}
+
+
+def test_h1b_robustness_pass():
+    v = S.h1b_robustness_verdict(_r(0.27, 0.1, 0.4), _r(0.25, 0.08, 0.4), _r(0.2, 0.0, 0.4))
+    assert v["verdict"] == "PASS"
+    assert v["d"] == pytest.approx(-0.02)
+
+
+@pytest.mark.parametrize(
+    ("full", "without", "bound", "why"),
+    [
+        (_r(0.27, 0.1, 0.4), _r(0.20, 0.05, 0.4), _r(0.2), "|d|"),  # |d| = 0.07 > 0.05
+        (_r(0.27, 0.1, 0.4), _r(0.26, -0.01, 0.4), _r(0.2), "CI"),  # CI no longer excludes 0
+        (_r(0.27, 0.1, 0.4), _r(0.26, 0.1, 0.4), _r(-0.02), "bound"),  # sign flips in a bound
+        (_r(0.27, 0.1, 0.4), _r(-0.01, -0.1, 0.1), _r(0.2), "sign"),
+    ],
+)
+def test_h1b_robustness_fail(full, without, bound, why):
+    v = S.h1b_robustness_verdict(full, without, bound)
+    assert v["verdict"] == "FAIL"
+    assert any(why in r for r in v["reasons"])
+
+
+def test_h1b_robustness_uninformative_and_not_testable():
+    assert S.h1b_robustness_verdict(_r(0.04), _r(0.04), _r(0.04))["verdict"] == "uninformative"
+    assert S.h1b_robustness_verdict(_r(None), _r(0.1), _r(0.1))["verdict"] == "not testable"

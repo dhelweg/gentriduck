@@ -125,7 +125,23 @@ CAFE_KEY = "Gastronomy|Cafe"
 FASTFOOD_KEY = "Gastronomy|Fast Food"
 SPORT_KEY = "Sports and Recreation|Sport"
 TABLE_TENNIS_TYPE = "Table Tennis"
+# Taxonomy-type-name guard only (thesis_matched_panel.py asserts no Fast Food *type* label carries
+# one of these). The cuisine-TAG definition of the removed food format has one source of truth:
+# transform/seeds/seed_fast_food_cuisine_map.csv (#366), consumed via int_osm_fast_food_subtype.
 KEBAB_TOKENS = ("kebab", "döner", "doner", "dürüm")
+# #366 H1b robustness row (R3): constants fixed BEFORE any run, in the same commit lineage as the
+# mapping seed (docs/epic-c/366-design-consult.md, "Pre-registration (geo-DS)" and domain D3/D4).
+H1B_ROW_LABEL = "Fast Food without döner/kebab-type outlets (robustness, R3)"
+H1B_MAPPING_SHA = "2932d7a8c"  # commit that introduced the seed; the seed must not change after
+H1B_D_TOL = 0.05  # |rho_without - rho_full| tolerance (about 20% of the thesis rho 0.27)
+H1B_MIN_ABS_RHO = 0.05  # |rho_full| below this -> "uninformative", never PASS
+H1B_COVERAGE_MIN = 0.60  # cuisine-tag coverage of fast-food POIs, per city x snapshot
+H1B_MIN_FF_PER_AREA = 5  # D4b: areas with fewer fast-food POIs are too noisy for coverage
+H1B_SEED = REPO / "transform" / "seeds" / "seed_fast_food_cuisine_map.csv"
+# Analysis-side city config (ADR-0005: city specifics live in config): the POI-to-area table of
+# the panel's geometry and the city_code stg_osm_poi carries (Berlin keeps its legacy value).
+OSM_POI_AREA_TABLE = {"BER": "int_osm_poi_plr", "HH": "int_osm_poi_hamburg"}
+OSM_STG_CITY_CODE = {"BER": "berlin", "HH": "HH"}
 # §5.2 R1: thesis PLR OA Spearman rho for H1a/H1b/H1c (Tabellen 6-12 to 6-14).
 THESIS_FIDELITY_RHO = {"H1a": -0.02, "H1b": 0.27, "H1c": 0.10}
 THESIS_AUC_NOTE = {"H1": "AUC 0.87 (BZR, SimpleLogistic)", "H2": "AUC 0.77 (BZR, RandomForest)"}
@@ -636,6 +652,43 @@ def rho_test(
     }
 
 
+def _sgn(v) -> int:
+    return 0 if v is None or not np.isfinite(v) else int(np.sign(v))
+
+
+def _ci_excludes_zero(res: dict) -> bool:
+    lo, hi = res.get("ci_low"), res.get("ci_high")
+    return lo is not None and hi is not None and (lo > 0 or hi < 0)
+
+
+def h1b_robustness_verdict(full: dict, without: dict, bound_all: dict) -> dict:
+    """#366 pre-registered pass rule (docs/epic-c/366-design-consult.md, Pre-registration 2).
+
+    full / without / bound_all are rho_test results: rho_full, rho with the doner_kebab outlets
+    removed (untagged kept; this is also the 'no untagged outlet is this format' bound), and the
+    bound that treats every untagged outlet as this format. d = rho_without - rho_full.
+    PASS needs: sign unchanged in the primary row and in both bounds; |d| <= H1B_D_TOL; and the
+    primary CI still excludes 0 if rho_full's CI does. |rho_full| < H1B_MIN_ABS_RHO is
+    'uninformative', never PASS. The bounds' own d is reported by the caller, not gated.
+    """
+    rf, rw, rb = full.get("estimate"), without.get("estimate"), bound_all.get("estimate")
+    if rf is None or rw is None or not np.isfinite(rf) or not np.isfinite(rw):
+        return {"verdict": "not testable", "d": None, "reasons": ["no estimate"]}
+    d = float(rw - rf)
+    if abs(rf) < H1B_MIN_ABS_RHO:
+        return {"verdict": "uninformative", "d": d, "reasons": [f"|rho_full| < {H1B_MIN_ABS_RHO}"]}
+    reasons: list[str] = []
+    if _sgn(rw) != _sgn(rf):
+        reasons.append("sign changes in the primary row")
+    if rb is None or not np.isfinite(rb) or _sgn(rb) != _sgn(rf):
+        reasons.append("sign changes (or is undefined) in the all-untagged bound")
+    if abs(d) > H1B_D_TOL + 1e-12:
+        reasons.append(f"|d| > {H1B_D_TOL}")
+    if _ci_excludes_zero(full) and not _ci_excludes_zero(without):
+        reasons.append("the primary CI no longer excludes 0")
+    return {"verdict": "FAIL" if reasons else "PASS", "d": d, "reasons": reasons}
+
+
 def auc_test(
     x: np.ndarray, y: np.ndarray, groups: np.ndarray, n_boot: int, n_splits: int = N_SPLITS
 ) -> dict:
@@ -785,6 +838,7 @@ class PanelData:
     d4: pd.DataFrame  # area_code, year, ewr_composite
     clusters: pd.DataFrame  # area_code, cluster
     source_attrs: dict
+    con: object = None  # read-only DuckDB connection (H1b robustness row, #366)
     bzr_status: pd.DataFrame | None = None
     # Unweighted city means of meaning-named indicators per edition (findings context, C3).
     edition_means: dict = field(default_factory=dict)
@@ -854,6 +908,58 @@ def _load_types(con, city: str, vintage: str, years: list[int]) -> pd.DataFrame:
         ORDER BY area_code, snapshot_year, poi_domain_h, poi_category_h, poi_type_h
         """,
         [city, vintage, SPORT_DOMAIN],
+    ).df()
+
+
+def _mapping_sha_check() -> str:
+    """The cuisine map must still be the pre-registered file (#366): log its last commit."""
+    try:
+        last = subprocess.run(  # noqa: S603 -- fixed git argv, no user input
+            ["git", "log", "-1", "--format=%h", "--", str(H1B_SEED.relative_to(REPO))],  # noqa: S607
+            cwd=REPO,
+            capture_output=True,
+            text=True,
+            check=True,
+        ).stdout.strip()
+    except (OSError, subprocess.CalledProcessError):
+        return "unknown"
+    assert last.startswith(H1B_MAPPING_SHA) or H1B_MAPPING_SHA.startswith(last), (  # noqa: S101 -- R-C3
+        f"seed_fast_food_cuisine_map changed after the pre-registered mapping commit "
+        f"{H1B_MAPPING_SHA} (last commit {last}); the mapping may not change after a run"
+    )
+    return last
+
+
+def _load_ff_counts(con, panel: Panel, years: list[int]) -> pd.DataFrame:
+    """Per area x snapshot Gastronomy / Fast Food counts split by sub-type (#366).
+
+    Internal frame for the H1b robustness row and the D4b diagnostic only; it is never written
+    out (domain D5a: no area-level output of doner_kebab counts or shares). POIs come from the
+    panel's own POI-to-area table, so the area unit and vintage are the panel's.
+    """
+    ylist = ", ".join(str(int(y)) for y in years)
+    tbl = OSM_POI_AREA_TABLE[panel.city]
+    return con.execute(
+        f"""
+        SELECT p.area_code, p.snapshot_year,
+               COUNT(*) FILTER (WHERE p.poi_domain_h = 'Gastronomy') AS dom_n,
+               COUNT(*) FILTER (WHERE p.poi_category_h = 'Fast Food'
+                                 AND p.poi_domain_h = 'Gastronomy') AS ff_n,
+               COUNT(*) FILTER (WHERE s.fast_food_subtype = 'doner_kebab') AS n_doner,
+               COUNT(*) FILTER (WHERE s.fast_food_subtype = 'untagged') AS n_untagged,
+               COUNT(*) FILTER (WHERE s.has_cuisine_tag) AS n_tagged,
+               COUNT(*) FILTER (WHERE s.has_qualifier_only_token) AS n_qual_only,
+               COUNT(*) FILTER (WHERE p.poi_type_h = 'Other Fast Food'
+                                 AND s.osm_id IS NULL) AS n_unmatched
+        FROM main.{tbl} AS p
+        LEFT JOIN main.int_osm_fast_food_subtype AS s
+          ON s.city_code = p.city_code AND s.snapshot_year = p.snapshot_year
+         AND s.osm_id = p.osm_id AND p.poi_type_h = 'Other Fast Food'
+        WHERE p.area_vintage = ? AND p.snapshot_year IN ({ylist}) AND p.area_code IS NOT NULL
+        GROUP BY p.area_code, p.snapshot_year
+        ORDER BY p.snapshot_year, p.area_code
+        """,
+        [panel.vintage],
     ).df()
 
 
@@ -1772,7 +1878,7 @@ class SuiteRun:
             res = rho_test(
                 x, status.to_numpy(float), [], fr["cluster"].to_numpy(object), self.n_boot
             )
-            self.add(
+            prim_row = self.add(
                 hyp,
                 "primary",
                 f"Spearman({label}, status), min-base flag dropped",
@@ -1785,6 +1891,8 @@ class SuiteRun:
                 win,
                 notes=[cov_note, *([HH_CONSTRUCT_NOTE] if p.city == "HH" else [])],
             )
+            if hyp == "H1b":
+                h1b_prim, h1b_keep = prim_row, keep
             # N7: one population-weighted row (thesis "einwohnergewichtet", §5.2 = A1.1 (iii)),
             # full frame, no base rule.
             stock = (
@@ -1873,28 +1981,215 @@ class SuiteRun:
             win,
             "Sport category without table tennis (organised/commercial facilities, closer to Powell et al.; D3b)",
         )
-        kebab = sorted(
-            {
-                t
-                for t in d.types.loc[
-                    (d.types["snapshot_year"] == p.h1_snapshot)
-                    & (d.types["poi_category_h"] == "Fast Food"),
-                    "poi_type_h",
-                ].dropna()
-                if any(k in str(t).lower() for k in KEBAB_TOKENS)
+        self._h1b_robustness(fr, h1b_keep, h1b_prim, out_name, win)
+
+    # -- #366: H1b without döner/kebab-type outlets ---------------------------------------------
+
+    @staticmethod
+    def _lq_x(c: pd.DataFrame, areas: pd.Series, drop: str | None) -> np.ndarray:
+        """Fast Food LQ per area (thesis OA formula) with `drop` outlets removed from numerator
+        and parent; ADR-0017 min-base rule (parent >= 10) on the reduced parent."""
+        c = c.set_index("area_code")
+        ff, dom = c["ff_n"].astype(float), c["dom_n"].astype(float)
+        dr = c[drop].astype(float) if drop else pd.Series(0.0, index=c.index)
+        num, den = ff - dr, dom - dr
+        with np.errstate(divide="ignore", invalid="ignore"):
+            oa = np.where(den > 0, (num / den) / (num.sum() / den.sum()), 0.0)
+        oa = pd.Series(oa, index=c.index).where(den >= 10)
+        return oa.reindex(areas).to_numpy(float)
+
+    def _h1b_robustness(self, fr, keep, prim_row, out_name, win):
+        """H1b with the doner_kebab sub-type removed (pre-registered in
+        docs/epic-c/366-design-consult.md; domain D3 wording). rho_full is the panel's own H1b
+        primary rho; the row is rho with doner_kebab outlets removed (untagged kept), evaluated at
+        the panel's h1_snapshot, with the all-untagged bound, a stability table over the other
+        primary snapshots (coverage >= 60%), and the D4b spatial-missingness diagnostic."""
+        p, d = self.p, self.d
+        pname = "oa_fastfood_no_kebab"
+        meta: dict = {"label": H1B_ROW_LABEL, "snapshot": p.h1_snapshot, "stability": []}
+        self.meta["h1b_robustness"] = meta
+        mapping_sha = _mapping_sha_check()
+        meta["mapping_sha"] = mapping_sha
+        cov = d.con.execute(
+            """
+            SELECT snapshot_year, n_fast_food, n_tagged, n_doner_kebab, n_multi_value,
+                   cuisine_tag_coverage
+            FROM main.int_osm_fast_food_cuisine_coverage WHERE city_code = ?
+            ORDER BY snapshot_year
+            """,
+            [OSM_STG_CITY_CODE[p.city]],
+        ).df()
+        cov = cov.set_index("snapshot_year")
+        meta["coverage_by_snapshot"] = {
+            int(y): {
+                "n_fast_food": int(r.n_fast_food),
+                "n_tagged": int(r.n_tagged),
+                "n_doner_kebab": int(r.n_doner_kebab),
+                "coverage": float(r.cuisine_tag_coverage),
             }
+            for y, r in cov.iterrows()
+        }
+        h1 = p.h1_snapshot
+        c_h1 = meta["coverage_by_snapshot"].get(int(h1))
+        if c_h1 is None or c_h1["coverage"] < H1B_COVERAGE_MIN:
+            shown = "no data" if c_h1 is None else f"{100 * c_h1['coverage']:.1f}%"
+            meta["verdict"] = "not testable"
+            self.add(
+                "H1b",
+                "sensitivity",
+                H1B_ROW_LABEL,
+                pname,
+                out_name,
+                "",
+                "spearman",
+                {"n": 0, "n_clusters": 0},
+                "positive",
+                win,
+                notes=[
+                    f"not testable: cuisine-tag coverage at the H1 snapshot {h1} is {shown}, "
+                    f"below the pre-registered {int(100 * H1B_COVERAGE_MIN)}% threshold"
+                ],
+            )
+            return
+        primary_years = sorted(
+            int(y) for y in cov.index if cov.loc[y, "cuisine_tag_coverage"] >= H1B_COVERAGE_MIN
         )
-        self._modified_category_row(
-            fr,
+        counts = _load_ff_counts(d.con, p, sorted(set(primary_years) | {int(h1)}))
+        have = sorted(int(y) for y in counts["snapshot_year"].unique())
+        meta["primary_snapshots"] = [y for y in primary_years if y in have]
+        areas = fr["area_code"]
+        status = fr["status"].to_numpy(float)
+        clus = fr["cluster"].to_numpy(object)
+        meta["unmatched_fast_food"] = int(
+            counts.loc[counts["snapshot_year"] == h1, "n_unmatched"].sum()
+        )
+
+        def rho(x):
+            return rho_test(x, status, [], clus, self.n_boot)
+
+        def at(y):
+            return counts[counts["snapshot_year"] == y]
+
+        c1 = at(h1)
+        x_full = self._lq_x(c1, areas, None)
+        panel_oa = oa_wide(d, h1).get("oa_cat:Gastronomy|Fast Food")
+        if panel_oa is not None:
+            pv = panel_oa.reindex(areas).to_numpy(float)
+            both = np.isfinite(x_full) & np.isfinite(pv)
+            assert np.allclose(x_full[both], pv[both], rtol=1e-9, atol=1e-9), (  # noqa: S101 -- R-C3
+                "recomputed Fast Food LQ differs from int_poi_oa_native_panel"
+            )
+        self.guard([pname], [], out_name)
+        res_full = {
+            k: prim_row[k] for k in ("estimate", "ci_low", "ci_high", "p_boot", "n", "n_clusters")
+        }
+        res_nk = rho(self._lq_x(c1, areas, "n_doner"))  # untagged kept = the "none" bound
+        res_hi = rho(
+            self._lq_x(at(h1).assign(n_both=lambda t: t.n_doner + t.n_untagged), areas, "n_both")
+        )
+        vd = h1b_robustness_verdict(res_full, res_nk, res_hi)
+        d_hi = (
+            None if res_hi["estimate"] is None else float(res_hi["estimate"] - res_full["estimate"])
+        )
+        meta.update(
+            rho_full=res_full["estimate"],
+            rho_without=res_nk["estimate"],
+            d=vd["d"],
+            ci_full=[res_full["ci_low"], res_full["ci_high"]],
+            ci_without=[res_nk["ci_low"], res_nk["ci_high"]],
+            bound_none_rho=res_nk["estimate"],
+            bound_all_rho=res_hi["estimate"],
+            bound_all_ci=[res_hi["ci_low"], res_hi["ci_high"]],
+            bound_all_d=d_hi,
+            n_full=res_full["n"],
+            n_without=res_nk["n"],
+            verdict=vd["verdict"],
+            reasons=vd["reasons"],
+            coverage=c_h1,
+        )
+        # D1a: internal diagnostic, analysis LOG ONLY (never in tables, CSVs, metadata or exports).
+        c_q = at(h1).assign(n_q=lambda t: t.n_doner + t.n_qual_only)
+        res_diag = rho(self._lq_x(c_q, areas, "n_q"))
+        vd_diag = h1b_robustness_verdict(res_full, res_diag, res_hi)
+        print(
+            f"  [log-only] diag_cuisine_tag_ambiguity_upper @ {h1}: rho={_fmt(res_diag['estimate'])} "
+            f"d={_fmt(vd_diag['d'])} -> {vd_diag['verdict']}",
+            flush=True,
+        )
+        if vd["verdict"] == "PASS" and vd_diag["verdict"] != "PASS":
+            print(
+                "  [log-only] ESCALATE: the primary row passes but diag_cuisine_tag_ambiguity_upper "
+                "does not; maintainer decision required before any publication (domain D1a)",
+                flush=True,
+            )
+        # stability table over the primary snapshots (full recomputed vs without vs all-untagged)
+        for y in meta["primary_snapshots"]:
+            cy = at(y)
+            xf = self._lq_x(cy, areas, None)
+            r_f = rho(xf)
+            r_n = rho(self._lq_x(cy, areas, "n_doner"))
+            r_h = rho(
+                self._lq_x(cy.assign(n_both=lambda t: t.n_doner + t.n_untagged), areas, "n_both")
+            )
+            vy = h1b_robustness_verdict(r_f, r_n, r_h)
+            cy_cov = meta["coverage_by_snapshot"][y]
+            meta["stability"].append(
+                {
+                    "snapshot": y,
+                    "coverage": cy_cov["coverage"],
+                    "n_tagged": cy_cov["n_tagged"],
+                    "n_doner_kebab": cy_cov["n_doner_kebab"],
+                    "rho_full": r_f["estimate"],
+                    "rho_without": r_n["estimate"],
+                    "d": vy["d"],
+                    "rho_all_untagged": r_h["estimate"],
+                    "verdict": vy["verdict"],
+                    "n": r_f["n"],
+                }
+            )
+        # D4b: PLR-level cuisine-tag coverage vs status (report only, aggregate output only)
+        sp = []
+        for y in meta["primary_snapshots"]:
+            cy = at(y).set_index("area_code")
+            cy = cy[cy["ff_n"] >= H1B_MIN_FF_PER_AREA]
+            covx = (cy["n_tagged"] / cy["ff_n"]).reindex(areas).to_numpy(float)
+            covx = np.where(np.asarray(keep, dtype=bool), covx, np.nan)
+            r = rho(covx)
+            sp.append(
+                {
+                    "snapshot": y,
+                    "rho": r["estimate"],
+                    "ci_low": r["ci_low"],
+                    "ci_high": r["ci_high"],
+                    "n_areas": r["n"],
+                }
+            )
+        meta["spatial_missingness"] = sp
+        ch = f"{100 * c_h1['coverage']:.1f}%"
+        notes = [
+            f"R3 robustness, pre-registered mapping commit {mapping_sha}: rho_full {_fmt(res_full['estimate'])}, "
+            f"rho without this format {_fmt(res_nk['estimate'])}, d {_fmt(vd['d'])} (tolerance {H1B_D_TOL}); "
+            f"bound, all untagged outlets treated as this format: rho {_fmt(res_hi['estimate'])} "
+            f"(d {_fmt(d_hi)}); bound, no untagged outlet is this format: rho {_fmt(res_nk['estimate'])} "
+            "(identical to the row by construction). "
+            f"Result: {vd['verdict']}"
+            + (f" ({'; '.join(vd['reasons'])})" if vd["reasons"] else ""),
+            f"cuisine-tag coverage at {h1}: {ch} ({c_h1['n_tagged']} of {c_h1['n_fast_food']} fast-food "
+            f"outlets tagged; {c_h1['n_doner_kebab']} of this format); snapshots below "
+            f"{int(100 * H1B_COVERAGE_MIN)}% are descriptive only",
+        ]
+        self.add(
             "H1b",
-            "Gastronomy",
-            "Fast Food",
-            tuple(kebab),
-            "oa_fastfood_no_kebab",
-            "positive",
+            "sensitivity",
+            H1B_ROW_LABEL,
+            pname,
             out_name,
+            "",
+            "spearman",
+            res_nk,
+            "positive",
             win,
-            "Fast Food without döner/kebab types (anti-stigmatisation check, R3)",
+            notes=notes,
         )
 
     def _modified_category_row(
@@ -3261,6 +3556,105 @@ def _shock_text(meta_th: dict) -> str:
     return head + "\n" + line + sep + tail
 
 
+_H1B_D3_HEAD = (
+    "H1b robustness check: fast food without döner/kebab-type outlets. We remove one food format, "
+    "spit-roast meat (döner, dürüm, kebab, shawarma, gyros), identified from the OpenStreetMap "
+    "`cuisine` tag, and re-estimate H1b. Cuisine is a food-type label on the outlet; it says "
+    "nothing about who runs or visits it. Cuisine tagging grew from about 37% of fast-food "
+    "outlets in 2010 to about 79% in 2026 and is not random, so the primary reading uses only "
+    "snapshots with at least 60% coverage, and two bounds treat untagged outlets as all or none "
+    "of this format. "
+)
+_H1B_D3_TAIL = (
+    " This is a descriptive robustness check, not evidence of displacement or of any cause."
+)
+
+
+def _h1b_d3_text(metas: Sequence[dict]) -> str:
+    """Domain D3 wording (docs/epic-c/366-design-consult.md), with the [does / does not] slot
+    filled from the pre-registered verdict(s) of the panel(s) named."""
+    vs = [m.get("verdict") for m in metas if m]
+    if vs and all(v == "PASS" for v in vs):
+        mid = "The H1b result does not change when this format is removed."
+    elif any(v == "FAIL" for v in vs):
+        mid = "The H1b result does change when this format is removed (H1b is sensitive to removing one food format)."
+    else:
+        shown = ", ".join(sorted({str(v) for v in vs})) or "not run"
+        mid = f"The check gives no verdict on whether the H1b result changes when this format is removed ({shown})."
+    return _H1B_D3_HEAD + mid + _H1B_D3_TAIL
+
+
+def _h1b_robustness_md(metas: dict[str, dict]) -> list[str]:
+    """Findings block: per panel the pre-registered row, stability table and D4b diagnostic.
+    Aggregate city x snapshot numbers only (domain D5a)."""
+    out: list[str] = []
+    a = out.append
+    a("### H1b robustness check: fast food without döner/kebab-type outlets (R3)")
+    a("")
+    a(_h1b_d3_text(list(metas.values())))
+    a("")
+    for pk, m in metas.items():
+        if not m:
+            continue
+        a(f"**{pk}**, evaluated at the H1 snapshot {m.get('snapshot')}.")
+        a("")
+        if m.get("verdict") == "not testable" and "rho_full" not in m:
+            a(
+                "Not testable: cuisine-tag coverage at the H1 snapshot is below the pre-registered 60%."
+            )
+            a("")
+            continue
+        a(
+            "| rho_full | rho without | d | rho, all untagged = format | d (bound, not gated) | verdict |"
+        )
+        a("|---|---|---|---|---|---|")
+        a(
+            f"| {_f(m['rho_full'])} | {_f(m['rho_without'])} | {_f(m['d'])} | {_f(m['bound_all_rho'])} "
+            f"| {_f(m['bound_all_d'])} | {m['verdict']} |"
+        )
+        a("")
+        a(
+            f"Rule (fixed before the run, mapping commit {m.get('mapping_sha')}): PASS needs the sign "
+            f"unchanged in the primary row and both bounds, |d| <= {H1B_D_TOL}, and the primary CI "
+            f"still excluding 0 if rho_full's does; |rho_full| < {H1B_MIN_ABS_RHO} is uninformative. "
+            "The bound with no untagged outlet in this format equals the primary row by construction. "
+            + (f"Reasons: {'; '.join(m['reasons'])}. " if m.get("reasons") else "")
+            + "A FAIL reads: H1b is sensitive to removing one food format."
+        )
+        a("")
+        a("Stability over the primary snapshots (cuisine-tag coverage at least 60%):")
+        a("")
+        a(
+            "| Snapshot | Coverage | n tagged | n of this format | rho_full | rho without | d | rho, all untagged | verdict |"
+        )
+        a("|---|---|---|---|---|---|---|---|---|")
+        for r in m.get("stability", []):
+            a(
+                f"| {r['snapshot']} | {100 * r['coverage']:.1f}% | {r['n_tagged']} | {r['n_doner_kebab']} "
+                f"| {_f(r['rho_full'])} | {_f(r['rho_without'])} | {_f(r['d'])} | {_f(r['rho_all_untagged'])} "
+                f"| {r['verdict']} |"
+            )
+        a("")
+        a(
+            "Snapshots below 60% coverage are descriptive only and are not interpreted; the area "
+            "geometry of this panel limits the table to snapshots with outlet-level areas."
+        )
+        a("")
+        a(
+            "Spatial missingness (report only, no gate): Spearman rho between area-level cuisine-tag "
+            f"coverage and status, areas with at least {H1B_MIN_FF_PER_AREA} fast-food outlets, same area subset as H1b."
+        )
+        a("")
+        a("| Snapshot | rho | CI low | CI high | n areas |")
+        a("|---|---|---|---|---|")
+        for r in m.get("spatial_missingness", []):
+            a(
+                f"| {r['snapshot']} | {_f(r['rho'])} | {_f(r['ci_low'])} | {_f(r['ci_high'])} | {r['n_areas']} |"
+            )
+        a("")
+    return out
+
+
 def _deviations(meta_mod: dict, meta_th: dict) -> list[str]:
     devs = [
         "**Min-base rule (ADR-0017) as a thesis deviation (N8).** The thesis computed its OA "
@@ -3306,9 +3700,7 @@ def _deviations(meta_mod: dict, meta_th: dict) -> list[str]:
         "non-table-tennis sport/recreation POIs, so the row has fewer than 20 clusters and is "
         "NO DATA in both panels (§5.3). The rule was fixed before the row was computed and is not "
         "relaxed after seeing its n.",
-        "**H1b without döner/kebab (R3): not testable.** The taxonomy carries only one Fast Food "
-        "type ('Other Fast Food') at the H1 snapshots, so no kebab type can be removed; the row is "
-        'reported as NO DATA with that reason (§5.2: "if the taxonomy carries it").',
+        _h1b_d3_text([meta_mod.get("h1b_robustness", {}), meta_th.get("h1b_robustness", {})]),
         "**H2 incremental with a wholly negative delta-AUC CI: ratified (Amendment 2, geo-DS + "
         "domain, 2026-11-01).** §5.6 maps H2 to 'stronger than thesis' only when the delta-AUC "
         "CI excludes 0, and to 'explained by current status level' when it includes 0; it did "
@@ -3707,6 +4099,10 @@ def write_berlin_findings(path: Path, records: list[dict], meta: dict) -> None:
         f"H1a–c, N7). At α = 0.05 about {0.05 * n_expl:.1f} would be expected significant by chance alone."
     )
     a("")
+    for ln in _h1b_robustness_md(
+        {"modern": mm.get("h1b_robustness", {}), "thesis-era": mt.get("h1b_robustness", {})}
+    ):
+        a(ln)
     a("## 9. Comparability (binding text)")
     a("")
     a(COMPARABILITY_TEXT)
@@ -4464,15 +4860,9 @@ def write_hamburg_findings(path: Path, records: list[dict], meta: dict) -> None:
         "PLR (Pearson −0.14), and the OA rows were null (PLR OA ρ = −0.02). Papachristos et al. (2011) "
         "concerns the *growth* of coffee shops; the café-growth cross-lag is an exploratory row (R4)."
     )
-    kebab = [
-        r for r in hh if r["panel"] == "full" and "Fast Food without" in r["operationalisation"]
-    ]
     a(
         "- **H1b.** A deprivation hypothesis (Pearce et al. 2007, New Zealand), phrased at area level. "
-        "The anti-stigmatisation check without döner/kebab types (R3): "
-        + (f"{_row_brief(kebab[0])}." if kebab else "not run.")
-        + " The H1b wording therefore stays at the fast-food share of the gastronomy mix, with no "
-        "ethnic or migrant-economy language."
+        + _h1b_d3_text([mf.get("h1b_robustness", {})])
     )
     sport = mf.get("sport_types_h1") or []
     sport_txt = ", ".join(f"{k.split('|')[1]} {v:,}" for k, v in sport[:4])
@@ -4816,6 +5206,13 @@ def write_hamburg_findings(path: Path, records: list[dict], meta: dict) -> None:
         f"{0.05 * n_expl:.1f} would be expected significant by chance alone."
     )
     a("")
+    for ln in _h1b_robustness_md(
+        {
+            "full": meta.get("HH/full", {}).get("h1b_robustness", {}),
+            "modern": meta.get("HH/modern", {}).get("h1b_robustness", {}),
+        }
+    ):
+        a(ln)
     a("## 13. What the suite must not claim (binding text, §9)")
     a("")
     must_not = MUST_NOT_TEXT
@@ -4897,6 +5294,7 @@ def run_panel(
     con, panel: Panel, n_boot: int, sha: str, metadata_path: Path | None
 ) -> tuple[list[dict], dict]:
     pdata = load_berlin(con, panel) if panel.city == "BER" else load_hamburg(con, panel)
+    pdata.con = con
     if metadata_path is not None:
         write_feature_lists_before_fit(metadata_path, pdata)
     run = SuiteRun(pdata, n_boot, sha)
