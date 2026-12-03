@@ -6220,3 +6220,80 @@ models:
                   - linear_interpolation_2020_2024
       - name: is_blank_row
         description: TRUE for an uninhabited PLR-year (residents_total = 0); equals the publisher's whole-row-blank flag in the native years.
+
+  - name: int_osm_fast_food_subtype
+    description: >
+      #366. Cuisine-derived fast_food_subtype for each OSM POI with poi_type 'Other Fast Food',
+      one row per (city_code, snapshot_year, osm_id). Mapping in seed_fast_food_cuisine_map
+      (R-C2: OSM wiki Key:cuisine + docs/epic-c/366-design-consult.md). Consumed only by the H1b
+      robustness row; the shared taxonomy and every published mart are untouched. Sub-types other
+      than doner_kebab are internal (domain D5b); no area-level output (D5a).
+    meta:
+      dbt_meta_owner: data-engineer
+    data_tests:
+
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns:
+              - city_code
+              - snapshot_year
+              - osm_id
+    columns:
+      - name: city_code
+        data_tests:
+
+          - not_null
+      - name: snapshot_year
+        data_tests:
+
+          - not_null
+      - name: osm_id
+        data_tests:
+
+          - not_null
+      - name: has_cuisine_tag
+        description: TRUE when the raw cuisine tag is non-empty.
+        data_tests:
+
+          - not_null
+      - name: fast_food_subtype
+        description: doner_kebab | burger | pizza | asian | fries_sausage | other_tagged | untagged.
+        data_tests:
+
+          - not_null
+          - accepted_values:
+              arguments:
+                values:
+                  - doner_kebab
+                  - burger
+                  - pizza
+                  - asian
+                  - fries_sausage
+                  - other_tagged
+                  - untagged
+
+  - name: int_osm_fast_food_cuisine_coverage
+    description: >
+      #366. Per city x snapshot cuisine-tag coverage of Other Fast Food POIs (tagged / all) with
+      city x snapshot totals only (D5a). meets_primary_coverage_threshold is the pre-registered
+      60% rule.
+    meta:
+      dbt_meta_owner: data-engineer
+    data_tests:
+
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns:
+              - city_code
+              - snapshot_year
+    columns:
+      - name: cuisine_tag_coverage
+        description: n_tagged / n_fast_food, in [0, 1].
+        data_tests:
+
+          - not_null
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 0
+                max_value: 1
+                inclusive: true
