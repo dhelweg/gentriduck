@@ -57,3 +57,4 @@ docs/whitepaper/_book/
 
 # --- Claude Code agent worktrees (local, created by the harness; never published) ---
 .claude/worktrees/
+data/build-results/

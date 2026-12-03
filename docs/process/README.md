@@ -12,6 +12,6 @@ Reference documentation for Gentriduck's multi-agent development process.
 - The **live backlog** is the GitHub Project board (issues + `docs/PROJECT_PLAN.md`).
 - **Architecture decisions** live in `docs/adr/` — each decision the operating model relies on is cross-referenced from the relevant sections below.
 - **Methodology sign-offs** (geo-DS + domain expert verdicts) live in `docs/epic-*/` and `docs/methodology/`.
-- **Session handoffs** live in `docs/handoff/` (the most recent is the starting point for each session).
+- **Session handoffs** are git commits, not files (ADR-0027). Start each session with `git log origin/develop --grep='^handoff:' -1`.
 
 These files are living documentation. Append new milestones and lessons at the end of each document rather than rewriting earlier sections; it keeps the history of what happened visible.

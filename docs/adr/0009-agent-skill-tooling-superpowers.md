@@ -58,3 +58,16 @@ existing setup.
 - Implementation: installed Superpowers v7 (harness-level plugin); enabled `brainstorming`,
   `systematic-debugging`, `verification-before-completion`, `writing-skills`; documented in
   CLAUDE.md §Superpowers. Tracked in **R-C5 (#84)** (closed 2026-06-19).
+
+## Amendment 2026-12-02 (ADR-0027, #370)
+
+**What changes.**
+- `brainstorming` and `writing-skills` become **opt-in per ticket**. They are never auto-loaded in
+  implementer or reviewer runs.
+- `systematic-debugging` and `verification-before-completion` stay as they are, on demand.
+
+**Why.** The #370 baseline found 94% of tokens were cache reads, so resident context dominates cost.
+Every loaded skill is re-read on every call.
+
+**Scope.** The pinned version (v7) and the rest of this decision are unchanged. The maintainer
+approved the amendment with ADR-0027 option (a).

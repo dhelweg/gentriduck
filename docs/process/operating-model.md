@@ -179,7 +179,7 @@ Agents exchange structured outputs, not prose:
 
 - **Reviewer verdict:** `{ "verdict": "approve" | "changes", "findings": [{"severity","where","issue","fix"}], "ran": [...] }`
 - **Scientist sign-off:** `{ "verdict": "pass" | "concerns", "rationale": "...", "risks": [...], "recommendations": [...] }`
-- **Session state:** `docs/handoff/state.json` — build status, open PRs, completed work, blocked items. The PM reads this at the start of each session.
+- **Session state:** git and the board (ADR-0027). Integration merge commits carry the ticket summary. Open state goes in an empty `handoff: <date> <line>` commit on `develop`, which the PM reads with `git log origin/develop --grep='^handoff:' -1`. There are no status files; `docs/handoff/` was retired on 2026-12-02.
 
 ## Capacity and human-in-the-loop policy
 
@@ -196,7 +196,7 @@ Human approval is required for:
 
 ## Continuous dev mode
 
-The default operating mode is `ops/gentriduck-devmode.sh`: a long-lived interactive PM session
+On tiers t2–t4 (ADR-0027 `GD_TIER`), the operating mode is `ops/gentriduck-devmode.sh`. On t1 (Pro), devmode is off and work runs in interactive sessions. Devmode is a long-lived interactive PM session
 with Claude Code Remote Control enabled. The maintainer supervises from the Claude mobile app.
 
 The loop:
@@ -207,8 +207,8 @@ The loop:
 5. Refresh the weekly `develop → main` PR when due.
 
 **Self-healing:** a watchdog monitors the session transcript mtime every 60 seconds. If the
-session is alive but idle past the threshold (default 900 s), the watchdog kills and restarts it.
-Restarts use escalating backoff. State lives in the board and `docs/handoff/state.json`, not in
+session is alive but idle past the threshold (default: scan interval + 30 min, ADR-0027), the watchdog kills and restarts it.
+Restarts use escalating backoff. State lives in the board and in git (`handoff:` commits, ADR-0027), not in
 the session, so a restart costs nothing except the in-flight response.
 
 **Permission model:** on a supervised personal machine (macOS, Windows/WSL2), `bypassPermissions`
@@ -252,8 +252,9 @@ To replicate this model on a different project:
    (3 is reasonable) and escalate rather than loop.
 6. **Use structured handoffs.** JSON verdicts and sign-offs are parseable and auditable. Prose
    is not.
-7. **Add a session-state file** (`state.json` or equivalent). The agent cannot remember across
-   sessions; the board + state file are the shared memory.
+7. **Keep session state somewhere shared.** The agent cannot remember across sessions. This
+   started as `state.json`; since ADR-0027 the shared memory is the board plus `handoff:` commits
+   on `develop`, with no state file.
 8. **Make the quality gate independent of the agent.** Pre-commit hooks, `dbt build`, and
    `assert_not_empty` tests run without the agent's cooperation. The agent cannot reason its way
    past them.
