@@ -31,8 +31,13 @@ nohup bash -c '
     bash -c "$1" > "$2" 2>&1
     code=$?
     secs=$(( $(date +%s) - start ))
-    tailjson="$(tail -n 80 "$2" | python3 -c "import json,sys; print(json.dumps(sys.stdin.read()))" 2>/dev/null \
-        || tail -n 80 "$2" | uv run python -c "import json,sys; print(json.dumps(sys.stdin.read()))")"
+    # Decode the tail bytes as UTF-8 with replacement. This avoids cp1252 mojibake on Windows and a
+    # UnicodeDecodeError on invalid bytes, and an empty result still gives valid JSON.
+    # (No single quotes here: this whole block is inside a single-quoted bash -c string.)
+    py="import json,sys; print(json.dumps(sys.stdin.buffer.read().decode(\"utf-8\",\"replace\")))"
+    tailjson="$(tail -n 80 "$2" | python3 -X utf8 -c "$py" 2>/dev/null \
+        || tail -n 80 "$2" | uv run python -X utf8 -c "$py" 2>/dev/null)"
+    [ -n "$tailjson" ] || tailjson="\"\""
     printf "{\"sha\": \"%s\", \"kind\": \"%s\", \"dirty\": %s, \"exit_code\": %d, \"seconds\": %d, \"finished\": \"%s\", \"log_tail\": %s}\n" \
         "$3" "$4" "$5" "$code" "$secs" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$tailjson" > "$6.tmp" && mv "$6.tmp" "$6"
 ' _ "$cmd" "$log" "$sha" "$kind" "$dirty" "$res" >/dev/null 2>&1 &

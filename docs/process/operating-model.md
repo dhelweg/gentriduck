@@ -207,7 +207,7 @@ The loop:
 5. Refresh the weekly `develop → main` PR when due.
 
 **Self-healing:** a watchdog monitors the session transcript mtime every 60 seconds. If the
-session is alive but idle past the threshold (default 900 s), the watchdog kills and restarts it.
+session is alive but idle past the threshold (default: scan interval + 30 min, ADR-0027), the watchdog kills and restarts it.
 Restarts use escalating backoff. State lives in the board and in git (`handoff:` commits, ADR-0027), not in
 the session, so a restart costs nothing except the in-flight response.
 
@@ -252,8 +252,9 @@ To replicate this model on a different project:
    (3 is reasonable) and escalate rather than loop.
 6. **Use structured handoffs.** JSON verdicts and sign-offs are parseable and auditable. Prose
    is not.
-7. **Add a session-state file** (`state.json` or equivalent). The agent cannot remember across
-   sessions; the board + state file are the shared memory.
+7. **Keep session state somewhere shared.** The agent cannot remember across sessions. This
+   started as `state.json`; since ADR-0027 the shared memory is the board plus `handoff:` commits
+   on `develop`, with no state file.
 8. **Make the quality gate independent of the agent.** Pre-commit hooks, `dbt build`, and
    `assert_not_empty` tests run without the agent's cooperation. The agent cannot reason its way
    past them.

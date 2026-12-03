@@ -32,9 +32,6 @@ DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
 LOG="${GENTRIDUCK_DEVMODE_LOG:-$HOME/.claude/gentriduck-devmode.log}"
 
 # --- Pinned config (override via env; do NOT silently inherit ~/.claude/settings.json) ---
-# The PM loop is mostly orchestration, so it runs Sonnet at medium effort by default; heavy
-# reasoning is delegated to Opus subagents at the methodology gate. Raise these deliberately
-# only if you accept the cost of a non-stop loop (e.g. MODEL=opus, EFFORT=high).
 # Subscription tier profile (ADR-0027 §3). One variable selects model, effort, scan cadence, quiet
 # hours and the in-flight cap. The default is the maintainer's current plan, stated in CLAUDE.md.
 #   t1 = Pro: devmode OFF (interactive sessions only)   t2 = Max 5x: 2h scans, quiet nights, 1 ticket
@@ -49,6 +46,9 @@ case "$GD_TIER" in
     t4) TIER_LOOP="60m"; TIER_QUIET="19-07"; TIER_INFLIGHT=1 ;;
     *)  echo "devmode: unknown GD_TIER='$GD_TIER' (expected t1|t2|t3|t4)" >&2; exit 1 ;;
 esac
+# The PM loop is mostly orchestration, so it runs Sonnet at medium effort by default; heavy
+# reasoning is delegated to Opus subagents at the methodology gate. Raise these deliberately
+# only if you accept the cost of a non-stop loop (e.g. MODEL=opus, EFFORT=high).
 MODEL="${GENTRIDUCK_DEVMODE_MODEL:-sonnet}"        # alias (sonnet|opus|fable) or a full model id
 EFFORT="${GENTRIDUCK_DEVMODE_EFFORT:-medium}"      # one of: low | medium | high | xhigh | max
 SESSION_NAME="${GENTRIDUCK_DEVMODE_RC_NAME:-gentriduck-dev}"
@@ -256,13 +256,21 @@ while true; do
     # ADR-0027 C6: after a usage-limit hit, sleep until the reset time the session printed
     # (e.g. "resets 3pm" / "resets at 15:00"). Restarting earlier only burns a restart and hits
     # the limit again (303 restarts in #324). Unparseable -> one fixed hour, never a restart storm.
+    # Only the transcript's last 5 lines count, and only if it was written within 10 min of this
+    # exit, so neither a stale banner nor a session that merely READ this text triggers a sleep.
+    # The time must carry am/pm or :mm, because a bare hour is ambiguous for `date -d`. The BSD
+    # fallback parses only "3pm"-style times; "15:00" or "3:30pm" on macOS fall back to 1 hour.
+    # The sleep is capped at 6 h.
     newest="$(ls -t "$PROJDIR"/*.jsonl 2>/dev/null | head -1)"
-    if [ -n "$newest" ] && tail -n 50 "$newest" 2>/dev/null | grep -qaiE 'usage limit|limit reached|limit will reset|resets [0-9]'; then
-        rtxt="$(tail -n 50 "$newest" | grep -aoiE 'resets( at)? [0-9]{1,2}(:[0-9]{2})? ?(am|pm)?' | tail -1 | sed -E 's/^resets( at)? //I')"
+    nmtime="$( [ -n "$newest" ] && { stat -c %Y "$newest" 2>/dev/null || stat -f %m "$newest" 2>/dev/null; } )"
+    case "$nmtime" in '' | *[!0-9]*) nmtime=0 ;; esac
+    if [ -n "$newest" ] && [ $(( $(date +%s) - nmtime )) -le 600 ]         && tail -n 5 "$newest" 2>/dev/null | grep -qaiE "(usage limit|limit reached|hit your limit).{0,80}resets"; then
+        rtxt="$(tail -n 5 "$newest" | grep -aoiE 'resets( at)? [0-9]{1,2}(:[0-9]{2} ?(am|pm)?| ?(am|pm))' | tail -1 | sed -E 's/^resets( at)? //I')"
         target="$( [ -n "$rtxt" ] && { date -d "$rtxt" +%s 2>/dev/null || date -j -f '%l%p' "$rtxt" +%s 2>/dev/null; } )"
         now=$(date +%s)
         case "$target" in '' | *[!0-9]*) backoff=3600 ;;
-            *) [ "$target" -le "$now" ] && target=$(( target + 86400 )); backoff=$(( target - now + 120 )) ;; esac
+            *) [ "$target" -le "$now" ] && target=$(( target + 86400 )); backoff=$(( target - now + 120 ))
+               [ "$backoff" -gt 21600 ] && backoff=3600 ;; esac
         reason="usage-limit (reset '${rtxt:-unknown}')"; fails=0
     fi
     echo "--- devmode $reason (code $code) after ${ran}s; restart #$fails in ${backoff}s $(date) ---" >> "$LOG"
