@@ -229,15 +229,14 @@ with
     with_group_totals as (
         select
             *,
-            sum(child_stock) over (
-                partition by
-                    city_code,
-                    snapshot_year,
-                    area_code,
-                    area_vintage,
-                    weight_variant,
-                    dominance_group
-            ) as group_stock_local,
+            -- #390: exact (order-independent) sum, macros/exact_sum.sql.
+            {{
+                exact_sum(
+                    "child_stock",
+                    over="partition by city_code, snapshot_year, area_code, area_vintage, weight_variant, dominance_group",
+                )
+            }}
+            as group_stock_local,
             count(*) over (
                 partition by
                     city_code,
@@ -353,13 +352,40 @@ with
             -- test_oa_dominance_group_public_safe_constant.sql); any() is
             -- syntactic-sugar-free min() over a boolean.
             min(is_public_safe) as is_public_safe,
-            max(group_stock_local) as group_stock_local,
+            -- #390 build determinism (docs/epic-c/390-rounding-note.md; pattern of #363
+            -- section 7, docs/epic-c/363-geo-tolerance-note.md, and #380,
+            -- docs/epic-c/380-rounding-note.md): the sums are exact
+            -- (macros/exact_sum.sql),
+            -- so a rebuild gives bit-identical values (the unrounded sums moved by up
+            -- to
+            -- 5.7e-14), and the outputs are round(..., 9). The rounding merges
+            -- mathematically equal values into exact ties (the same 9-decimal
+            -- granularity
+            -- as the top_child tie-break below) and pins group_stock_local against the
+            -- is_thin_base threshold. group_stock_local <= 266, shares in [0, 1].
+            round(max(group_stock_local), 9) as group_stock_local,
             max(n_children) as n_children,
-            sum(child_share * child_share) as hhi,
-            max(child_share) as top_share,
-            - sum(
-                case when child_share > 0 then child_share * ln(child_share) else 0 end
-            ) as entropy
+            round({{ exact_sum("child_share * child_share") }}, 9) as hhi,
+            round(max(child_share), 9) as top_share,
+            round(
+                -
+                {{
+                    exact_sum(
+                        "case when child_share > 0 then child_share * ln(child_share) else 0 end"
+                    )
+                }},
+                9
+            )
+            + 0.0 as entropy,
+            -- unrounded twin of entropy, so evenness is not formed from a rounded
+            -- numerator
+            -
+            {{
+                exact_sum(
+                    "case when child_share > 0 then child_share * ln(child_share) else 0 end"
+                )
+            }}
+            as entropy_exact
         from with_shares
         group by
             city_code,
@@ -401,7 +427,12 @@ select
     -- Pielou evenness: NULL (not zero/error) when n_children <= 1 -- ln(1)=0
     -- makes the ratio undefined, and "evenness" has no meaning for a
     -- single-child cell (header note above).
-    case when a.n_children > 1 then a.entropy / ln(a.n_children) end as evenness,
+    -- #390: formed from the unrounded (but exact-summed, hence bit-stable) entropy,
+    -- then
+    -- rounded, so rounding is applied once.
+    round(
+        case when a.n_children > 1 then a.entropy_exact / ln(a.n_children) end, 9
+    ) as evenness,
     tc.top_child,
     tc.top_child_level,
     -- #379: number of children tied for the top share (>= 1) and its flag.

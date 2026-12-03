@@ -158,16 +158,20 @@ select
     -- (gaps < 1e-12, observed 2026-12-02); the smallest genuine within-year
     -- gap is 1.7e-6, so no genuine pair is merged
     -- (docs/epic-c/380-rounding-note.md).
+    -- #390 signed zero: `+ 0.0` turns the -0.0 that round() returns for a tiny negative
+    -- value into +0.0 (same fix as int_poi_status_dynamism_improved).
     round(
         (amenity_weighted_count - avg(amenity_weighted_count) over w_year)
         / nullif(stddev(amenity_weighted_count) over w_year, 0),
         9
-    ) as status_score_improved,
+    )
+    + 0.0 as status_score_improved,
     round(
         (amenity_share_yoy_change - avg(amenity_share_yoy_change) over w_year)
         / nullif(stddev(amenity_share_yoy_change) over w_year, 0),
         9
-    ) as dynamism_score_improved,
+    )
+    + 0.0 as dynamism_score_improved,
     (vacancy_weighted_count - avg(vacancy_weighted_count) over w_year) / nullif(
         stddev(vacancy_weighted_count) over w_year, 0
     ) as disinvestment_score_improved

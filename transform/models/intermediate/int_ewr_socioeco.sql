@@ -224,5 +224,22 @@ with
         from with_z
     )
 
-select *
+-- #390 build determinism (docs/epic-c/390-rounding-note.md; pattern of #363 section 7,
+-- docs/epic-c/363-geo-tolerance-note.md, and #380, docs/epic-c/380-rounding-note.md):
+-- the z-scores and composites are round(..., 9) (z-scale, so an absolute 1e-9). The
+-- composites are formed from the UNROUNDED z-scores and rounded once, so the rounding
+-- shifts a value by <= 5e-10. Rebuilding with no code change moved them by up to
+-- 1.5e-14 (parallel avg()/stddev() summation order in the window aggregates), which
+-- split mathematically equal values into near-ties and could flip a displayed digit.
+-- Smallest genuine gaps and noise-tie counts: note section 1.
+select
+    * replace (
+        round(z_foreigners_share, 9) as z_foreigners_share,
+        round(z_age_under18_share, 9) as z_age_under18_share,
+        round(z_migration_background_share, 9) as z_migration_background_share,
+        round(z_mean_age_years, 9) as z_mean_age_years,
+        round(z_residence_duration_5y_share, 9) as z_residence_duration_5y_share,
+        round(ewr_composite, 9) as ewr_composite,
+        round(ewr_composite_partial, 9) as ewr_composite_partial
+    )
 from with_composite
