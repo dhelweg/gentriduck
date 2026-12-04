@@ -113,3 +113,9 @@ Requested after review finding F2 (2026-12-04). This clarifies "same units" in Â
 2. The unmatched d (rho_full on the full n against rho_noKebab on its own n) is reported alongside, with both n values, and is not gated. The loss in n (260 to 241 modern, 100 to 96 HH) is shown as a disclosure.
 3. The bounds use the same matched set S, so the sign check is not driven by differences in area composition. S is defined from the primary row's validity only, before the bound variants are computed.
 4. The tolerance (|d| <= 0.05), the CI condition (c) and the "uninformative" rule (|rho_full| < 0.05) are all evaluated on S. If S drops below 80% of the full n, the row is reported as "not comparable" rather than PASS.
+
+## Maintainer decision on the D1a escalation (2026-12-04)
+
+After fix round 1 the pre-registered H1b robustness row passes for BER modern 2025 (matched-set d = -0.041). The internal D1a diagnostic (`diag_cuisine_tag_ambiguity_upper`) fails (d = -0.092) and logged ESCALATE, as domain D1a requires.
+
+The maintainer decided: **PASS plus a neutral note.** The pre-registered result stands as PASS, and the evaluation rule is not changed after the fact. The public results get one neutral sentence: under a broader cuisine-label definition, the modern Berlin result is sensitive. The domain expert writes that sentence. It must not name origin-type labels, and it must otherwise keep D1a, D3, D5a and D5d. The diagnostic's own values stay internal (log and sign-off files).
