@@ -214,6 +214,9 @@ class Panel:
     shock_notes: dict = field(default_factory=dict)
     # §4.3 Hamburg phase-shift chains (sensitivities, outside every family).
     phase_chains: tuple[tuple[tuple[int, int], ...], ...] = ()
+    # Public name used in the H1b sensitivity note (#366 maintainer decision); falls back to
+    # "<panel> <city>" when empty.
+    display_name: str = ""
 
 
 W1_NOTE = (
@@ -324,6 +327,7 @@ PANELS: dict[tuple[str, str], Panel] = {
     ("BER", "modern"): Panel(
         city="BER",
         panel="modern",
+        display_name="modern Berlin",
         label="2019-2025 (MSS 2021/2023/2025, LOR 2021)",
         vintage="lor_2021",
         grain="plr_2021",
@@ -339,6 +343,7 @@ PANELS: dict[tuple[str, str], Panel] = {
     ("BER", "thesis-era"): Panel(
         city="BER",
         panel="thesis-era",
+        display_name="thesis-era Berlin",
         label="re-analysis of the thesis era with current methods (MSS 2015/2017/2019, LOR pre-2021)",
         vintage="lor_pre2021",
         grain="plr_pre2021",
@@ -353,6 +358,7 @@ PANELS: dict[tuple[str, str], Panel] = {
     ("HH", "full"): Panel(
         city="HH",
         panel="full",
+        display_name="full-chain Hamburg",
         label="Hamburg full chain (Sozialmonitoring 2016/2019/2022/2025)",
         vintage="current",
         grain="hh_gebiet",
@@ -368,6 +374,7 @@ PANELS: dict[tuple[str, str], Panel] = {
     ("HH", "modern"): Panel(
         city="HH",
         panel="modern",
+        display_name="modern Hamburg",
         label="Hamburg pivot 2022 (era-split comparison)",
         vintage="current",
         grain="hh_gebiet",
@@ -2208,6 +2215,17 @@ class SuiteRun:
             f"d={_fmt(vd_diag['d'])} -> {vd_diag['verdict']}",
             flush=True,
         )
+        note_prose, note_short = h1b_broad_note(
+            vd["verdict"],
+            vd_diag["verdict"],
+            vd_diag["d"],
+            vd["d"],
+            p.display_name or f"{p.panel} {p.city}",
+            h1,
+            p.city,
+        )
+        if note_prose:
+            meta["sensitivity_note"] = note_prose
         if vd["verdict"] == "PASS" and vd_diag["verdict"] != "PASS":
             print(
                 "  [log-only] ESCALATE: the primary row passes but diag_cuisine_tag_ambiguity_upper "
@@ -2266,6 +2284,7 @@ class SuiteRun:
             f"cuisine-tag coverage at {h1}: {ch} ({c_h1['n_tagged']} of {c_h1['n_fast_food']} fast-food "
             f"outlets tagged; {c_h1['n_doner_kebab']} of this format); snapshots below "
             f"{int(100 * H1B_COVERAGE_MIN)}% are descriptive only",
+            *([note_short] if note_short else []),
         ]
         self.add(
             "H1b",
@@ -3659,6 +3678,33 @@ _H1B_D3_TAIL = (
 )
 
 
+def _fmt_d3(x: float) -> str:
+    """3-decimal signed value with a true minus sign (published prose)."""
+    return f"{x:.3f}".replace("-", "−")
+
+
+def h1b_broad_note(
+    primary_verdict, diag_verdict, d_diag, d_primary, name: str, year, city: str
+) -> tuple[str, str]:
+    """(prose, short) sensitivity note for the H1b robustness row; ("", "") unless the primary
+    row PASSes while the broader-definition diagnostic does not (maintainer decision on the
+    #366 domain escalation: PASS plus a neutral note). Wording supplied by the domain expert."""
+    if primary_verdict != "PASS" or diag_verdict == "PASS" or d_diag is None or d_primary is None:
+        return "", ""
+    prose = (
+        f"For {name} ({year}), the result is sensitive to how broadly the format is defined: "
+        "when outlets whose cuisine label does not name a food format are also removed, the "
+        f"change exceeds the pre-registered tolerance (d = {_fmt_d3(d_diag)}, against "
+        f"{_fmt_d3(d_primary)} for the pre-registered set). The pre-registered result stands; "
+        "this note describes a limit of the check, not a finding about any kind of outlet."
+    )
+    short = (
+        f"{city} {year}: sensitive under a broader cuisine-label definition "
+        f"(d={d_diag:.3f} vs {d_primary:.3f}); pre-registered PASS stands."
+    )
+    return prose, short
+
+
 def _h1b_d3_text(metas: Sequence[dict]) -> str:
     """Domain D3 wording (docs/epic-c/366-design-consult.md), with the [does / does not] slot
     filled from the pre-registered verdict(s) of the panel(s) named."""
@@ -3670,7 +3716,8 @@ def _h1b_d3_text(metas: Sequence[dict]) -> str:
     else:
         shown = ", ".join(sorted({str(v) for v in vs})) or "not run"
         mid = f"The check gives no verdict on whether the H1b result changes when this format is removed ({shown})."
-    return _H1B_D3_HEAD + mid + _H1B_D3_TAIL
+    extra = " ".join(m["sensitivity_note"] for m in metas if m and m.get("sensitivity_note"))
+    return _H1B_D3_HEAD + mid + (" " + extra if extra else "") + _H1B_D3_TAIL
 
 
 def _h1b_robustness_md(metas: dict[str, dict]) -> list[str]:

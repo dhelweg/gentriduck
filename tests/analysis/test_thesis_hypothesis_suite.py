@@ -1951,3 +1951,20 @@ def test_h1b_row_without_connection_is_not_testable_note():
     run._h1b_robustness(None, None, None, "status", "w")
     assert run.meta["h1b_robustness"]["verdict"] == "not testable"
     assert "no warehouse connection" in run.rows[-1]["notes"][0]
+
+
+def test_h1b_broad_definition_note_only_when_primary_passes_and_diag_fails():
+    prose, short = S.h1b_broad_note("PASS", "FAIL", -0.0921, -0.0412, "modern Berlin", 2025, "BER")
+    assert "For modern Berlin (2025), the result is sensitive" in prose
+    assert "(d = \u22120.092, against \u22120.041 for the pre-registered set)" in prose
+    assert short == (
+        "BER 2025: sensitive under a broader cuisine-label definition (d=-0.092 vs -0.041); "
+        "pre-registered PASS stands."
+    )
+    for text in (prose, short):
+        assert "D1a" not in text and "diag_cuisine" not in text
+    assert S.h1b_broad_note("PASS", "PASS", -0.03, -0.04, "x", 2025, "HH") == ("", "")
+    assert S.h1b_broad_note("FAIL", "FAIL", -0.1, -0.1, "x", 2025, "HH") == ("", "")
+    meta = {"verdict": "PASS", "sensitivity_note": prose}
+    assert prose in S._h1b_d3_text([meta])
+    assert "sensitive to how broadly" not in S._h1b_d3_text([{"verdict": "PASS"}])
