@@ -194,6 +194,8 @@ COMPANION_COLS = ["E_A"]
 # Maintainer: when a new year is published, add the direct CSV download URL here,
 # or rely on the CKAN API fallback.
 VINTAGE_URLS: dict[int, str] = {
+    # STATUS (2026-12-04, #346): every URL below is dead (soft-404); the vendored CSVs
+    # (ADR-0023) are the actual source for all years. See the evidence below.
     # Direct CSV download URLs from statistik-berlin-brandenburg.de (CC BY 3.0 DE).
     # Source: daten.berlin.de CKAN API + manual verification.
     # DEAD as of 2026-10-26: every /opendata/*.csv URL below now returns the site's HTML

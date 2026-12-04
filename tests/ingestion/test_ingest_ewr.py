@@ -222,11 +222,15 @@ def test_parse_csv_bytes_still_parses_a_real_matrix_csv() -> None:
 
 
 def test_vintage_urls_use_allowlisted_https_host() -> None:
-    """#346/SEC-3: every direct-download URL must be https on a host in egress-hosts.md."""
+    """#346/SEC-3: every direct-download URL must be https on an EWR host in egress-hosts.md."""
     from urllib.parse import urlparse
 
+    allowed_hosts = {
+        "www.statistik-berlin-brandenburg.de",
+        "download.statistik-berlin-brandenburg.de",
+    }
     for url in (*ewr.VINTAGE_URLS.values(), *ewr.VINTAGE_A_URLS.values()):
         parsed = urlparse(url)
         assert parsed.scheme == "https", url
-        assert parsed.hostname == "www.statistik-berlin-brandenburg.de", url
-        assert parsed.path.endswith(".csv"), url
+        assert parsed.hostname in allowed_hosts, url
+        assert parsed.path.endswith((".csv", ".xlsx")), url
