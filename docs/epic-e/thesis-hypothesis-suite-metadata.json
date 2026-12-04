@@ -518,6 +518,7 @@
       "rho_full_unmatched": 0.444289,
       "rho_without": 0.380777,
       "rho_without_unmatched": 0.380777,
+      "sensitivity_note": "For modern Berlin (2025), the result is sensitive to how broadly the format is defined: when outlets whose cuisine label does not name a food format are also removed, the change exceeds the pre-registered tolerance (d = −0.092, against −0.041 for the pre-registered set). The pre-registered result stands; this note describes a limit of the check, not a finding about any kind of outlet.",
       "snapshot": 2025,
       "spatial_missingness": [
         {
