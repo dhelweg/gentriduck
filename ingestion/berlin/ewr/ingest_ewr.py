@@ -206,6 +206,13 @@ VINTAGE_URLS: dict[int, str] = {
     # registry (datenregister.berlin.de) still lists only these URLs and the relaunched site
     # (Scrivito JS app, assets on download.statistik-berlin-brandenburg.de under hashed,
     # non-guessable paths) exposes no crawlable link. No replacement URL found; NOT guessed.
+    # Follow-up 2026-12-04 (#346, maintainer-approved discovery via the site's public page
+    # preloadDumps): NO CSV Matrix is published on the relaunched site. Only one xlsx,
+    # "EWR-Basisdaten-LOR-2025" (31.12.2025, 542 PLR, LOR 2021), at a hashed path
+    # https://download.statistik-berlin-brandenburg.de/bf66425e1ac7f62c/47d7e9861e53/EWR-Basisdaten-LOR-2025-.xlsx
+    # (page /meine-region/lebensweltlich-orientierte-raeume-berlin). Different schema
+    # (RAUMID; u15/15u45/45u65/65+; no fine age bins), so NOT a drop-in for this parser;
+    # E_E/E_EM/E_EW match the vendored EWR_L21_202512E_Matrix.csv for all 542 PLR.
     2008: "https://www.statistik-berlin-brandenburg.de/opendata/EWR200812E_Matrix.csv",
     2009: "https://www.statistik-berlin-brandenburg.de/opendata/EWR200912E_Matrix.csv",
     2010: "https://www.statistik-berlin-brandenburg.de/opendata/EWR201012E_Matrix.csv",
