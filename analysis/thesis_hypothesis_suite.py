@@ -4703,6 +4703,17 @@ def _hh_deviations(records: list[dict], meta: dict) -> list[str]:
             "fixed before any fit (§5.2, §5.3, A1.1); it is not relaxed after seeing the row "
             "(geo sign-off 354 item 12)."
         )
+    devs.append(
+        "**Top-10 coefficient list, tie at the cut (metadata only).** The H1 coefficients in the "
+        "metadata JSON are ranked by (-abs(mean coefficient), name) on unrounded values and "
+        "rounded to four decimals afterwards. The 10th slot of the Hamburg list is a near-tie: "
+        "Mobility|Public Transport (+0.0406) in the file committed before #366 and Mobility|Individual "
+        "(-0.0406) in the regenerated file have the same rounded magnitude, so which of the two "
+        "sits at the cut depends on digits beyond the fourth decimal. It is a sort-key effect at a "
+        "tie, not a changed value: no estimate, CI or verdict in the results CSV changed (the "
+        "only changed rows are the four H1b robustness rows), and regenerating twice with "
+        "this code gives the same list."
+    )
     return devs
 
 
