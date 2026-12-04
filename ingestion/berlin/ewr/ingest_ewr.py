@@ -202,6 +202,10 @@ VINTAGE_URLS: dict[int, str] = {
     # these years are served by the vendored copies (ADR-0023). Kept so the live tier
     # resumes automatically if the URLs come back; a NEW year needs its current URL found
     # by hand (the relaunched site is a JS app with no crawlable download links).
+    # Re-verified 2026-12-04 (#346): still dead on https/http/no-www variants; the CKAN
+    # registry (datenregister.berlin.de) still lists only these URLs and the relaunched site
+    # (Scrivito JS app, assets on download.statistik-berlin-brandenburg.de under hashed,
+    # non-guessable paths) exposes no crawlable link. No replacement URL found; NOT guessed.
     2008: "https://www.statistik-berlin-brandenburg.de/opendata/EWR200812E_Matrix.csv",
     2009: "https://www.statistik-berlin-brandenburg.de/opendata/EWR200912E_Matrix.csv",
     2010: "https://www.statistik-berlin-brandenburg.de/opendata/EWR201012E_Matrix.csv",
