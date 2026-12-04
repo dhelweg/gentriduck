@@ -2,7 +2,7 @@
 
 > **Generated** by `analysis/thesis_hypothesis_suite.py --city HH` — do not hand-edit. Re-run the script to regenerate (§7.2).
 
-- **Run:** `run_sha` 7edde22bbcf0; seed 42; B = 1999 cluster-bootstrap draws; α = 0.05.
+- **Run:** `run_sha` 18da75d58dbd+dirty; seed 42; B = 1999 cluster-bootstrap draws; α = 0.05.
 - **Binding design:** `docs/methodology/354-355-hypothesis-suite-preregistration.md` (rev. 2 + Amendments 1 and 2; Hamburg: §4, §5, §7.2, §10.3), the domain review (`docs/methodology/354-355-preregistration-domain-review.md`, D8 Hamburg additions) and the #354 sign-offs (`docs/epic-e/354-geo-signoff.md`, `354-domain-signoff.md`).
 - **Data:** Sozialmonitoring status and Dynamik **classes** from `int_hamburg_sozialmonitoring_index` (WFS `de.hh.up:sozialmonitoring`, `statusindex` / `dynamikindex`; status 1 = hoch … 4 = sehr niedrig, Dynamik 1 = positiv / 2 = stabil / 3 = negativ, so a higher code means more, or growing, disadvantage); OA from `int_poi_oa_native_panel` (`HH`, `current`, `standard`, zero-filled, min-base flag); commercial C5 shares from `int_poi_c5_share_native`; D4 (sensitivity only) from `int_ewr_socioeco_hamburg.ewr_composite`, which excludes `unemployment_share` (#329).
 - **Grain / cluster:** statistisches Gebiet (scored Gebiete, > 300 residents); clusters = Stadtteil (99), §4.2. Effective N is reported as clusters.
@@ -104,7 +104,7 @@ Status in every H1a–c sentence below is the **Hamburg Sozialmonitoring Statusi
 - **H1c coverage (N5).** Among Gebiete with at least ten POIs of any domain (the parent base needed to measure the mix): n retained 808 of 857. Retained: share in status classes 3-4 17%; dropped: share in status classes 3-4 24% (classes 3–4 = more disadvantaged). The result describes these Gebiete, not the whole city.
 
 - **H1a (R2).** In the thesis, the only significant café row was population-weighted stock at PLR (Pearson −0.14), and the OA rows were null (PLR OA ρ = −0.02). Papachristos et al. (2011) concerns the *growth* of coffee shops; the café-growth cross-lag is an exploratory row (R4).
-- **H1b.** A deprivation hypothesis (Pearce et al. 2007, New Zealand), phrased at area level. H1b robustness check: fast food without döner/kebab-type outlets. We remove one food format, spit-roast meat (döner, dürüm, kebab, shawarma, gyros), identified from the OpenStreetMap `cuisine` tag, and re-estimate H1b. Cuisine is a food-type label on the outlet; it says nothing about who runs or visits it. Cuisine tagging grew from about 37% of fast-food outlets in 2010 to about 79% in 2026 and is not random, so the primary reading uses only snapshots with at least 60% coverage, and two bounds treat untagged outlets as all or none of this format. The H1b result does change when this format is removed (H1b is sensitive to removing one food format). This is a descriptive robustness check, not evidence of displacement or of any cause.
+- **H1b.** A deprivation hypothesis (Pearce et al. 2007, New Zealand), phrased at area level. H1b robustness check: fast food without döner/kebab-type outlets. We remove one food format, spit-roast meat (döner, dürüm, kebab, shawarma, gyros), identified from the OpenStreetMap `cuisine` tag, and re-estimate H1b. Cuisine is a food-type label on the outlet; it says nothing about who runs or visits it. Cuisine tagging grew from about 33% of fast-food outlets in 2010 to about 74% in 2026 and is not random, so the primary reading uses only snapshots with at least 60% coverage, and two bounds treat untagged outlets as all or none of this format. The H1b result changes by more than the pre-registered tolerance when this format is removed (H1b is sensitive to removing one food format). This is a descriptive robustness check, not evidence of displacement or of any cause. Without this format the Hamburg association stays positive (rho 0.304 [0.119, 0.469], against 0.380 on the same 96 areas) but is smaller by more than the pre-registered tolerance. The Hamburg status class is the seven-indicator Sozialmonitoring composite (§2), so this check cannot say which part of that composite the change relates to. The result says nothing about who runs, works at or visits these outlets, or about the people who live in these areas.
 - **H1c.** The thesis's binding H1c text (§1.3) is in `docs/epic-e/E1b-berlin-hypothesis-suite-findings.md`; the 0 verdict refers to Berlin. In Hamburg's OSM 2025, "Sports and Recreation" is again mostly public provision (Playground 582, Table Tennis 306, Fitness Center 147, Sports Center 67). Playgrounds and outdoor tables are planned public provision, dense in family-heavy estates: a plausible reason for an association with lower status, not a tested one. The node-only limitation (#337) probably hits this category hardest. The organised-sport row without table tennis (D3b): NO DATA (fewer than 20 clusters (n = 4 Gebiete in 4 Stadtteile); §5.3 gives NO DATA).
 - **H1 (both panels).** AUC 0.559 [0.502, 0.630] is significant before but not after BH, so §5.6 labels it 'not reproduced at the corrected threshold (nominally significant)'. Its size is 'negligible' (AUC < 0.60): even a significant result of this size would map to 'weaker than thesis'. The label is the pre-registered one; this sentence only gives its size.
 - **H1 public wording (Hamburg full chain 2013–2025 (primary)).** Commercial-only H1 row: NO DATA (no feature passes the A1.1 >= 20% unflagged rule) → public text may say only "the mix of transport, public facilities and tourist facilities" (§9; no shop or service category in the feature list).
@@ -361,7 +361,9 @@ None of these can change a headline verdict. They are uncorrected and use the un
 
 ### H1b robustness check: fast food without döner/kebab-type outlets (R3)
 
-H1b robustness check: fast food without döner/kebab-type outlets. We remove one food format, spit-roast meat (döner, dürüm, kebab, shawarma, gyros), identified from the OpenStreetMap `cuisine` tag, and re-estimate H1b. Cuisine is a food-type label on the outlet; it says nothing about who runs or visits it. Cuisine tagging grew from about 37% of fast-food outlets in 2010 to about 79% in 2026 and is not random, so the primary reading uses only snapshots with at least 60% coverage, and two bounds treat untagged outlets as all or none of this format. The H1b result does change when this format is removed (H1b is sensitive to removing one food format). This is a descriptive robustness check, not evidence of displacement or of any cause.
+H1b robustness check: fast food without döner/kebab-type outlets. We remove one food format, spit-roast meat (döner, dürüm, kebab, shawarma, gyros), identified from the OpenStreetMap `cuisine` tag, and re-estimate H1b. Cuisine is a food-type label on the outlet; it says nothing about who runs or visits it. Cuisine tagging grew from about 33% of fast-food outlets in 2010 to about 74% in 2026 and is not random, so the primary reading uses only snapshots with at least 60% coverage, and two bounds treat untagged outlets as all or none of this format. The H1b result changes by more than the pre-registered tolerance when this format is removed (H1b is sensitive to removing one food format). This is a descriptive robustness check, not evidence of displacement or of any cause.
+
+Without this format the Hamburg association stays positive (rho 0.304 [0.119, 0.469], against 0.380 on the same 96 areas) but is smaller by more than the pre-registered tolerance. The Hamburg status class is the seven-indicator Sozialmonitoring composite (§2), so this check cannot say which part of that composite the change relates to. The result says nothing about who runs, works at or visits these outlets, or about the people who live in these areas.
 
 **full**, evaluated at the H1 snapshot 2025.
 
@@ -392,7 +394,7 @@ Stability over the primary snapshots (cuisine-tag coverage at least 60%):
 
 The 60% rule is applied literally: the lowest primary snapshot is 2015 (60.9%), so it counts as primary although it is close to the threshold; snapshots below 60% are descriptive only and are not interpreted.
 
-The table lists only snapshots for which the panel's own area boundaries are available for each outlet. A panel on the 2021 Berlin boundaries therefore starts in 2021: earlier outlet positions were assigned to the older boundaries, and re-allocating them would need area weights rather than outlet counts.
+The table lists only snapshots for which the panel's own area boundaries are available for each outlet. Earlier outlet positions were assigned to different boundaries, and re-allocating them would need area weights rather than outlet counts.
 
 Spatial missingness (report only, no gate): Spearman rho between area-level cuisine-tag coverage and status, areas with at least 5 fast-food outlets, same area subset as H1b.
 
@@ -410,6 +412,8 @@ Spatial missingness (report only, no gate): Spearman rho between area-level cuis
 | 2024 | 0.174 | -0.192 | 0.531 | 27 |
 | 2025 | 0.235 | -0.074 | 0.561 | 29 |
 | 2026 | 0.215 | -0.119 | 0.571 | 31 |
+
+From 2021 to 2026, cuisine-tag coverage is higher in Gebiete with a more disadvantaged status class (rho +0.14 to +0.23, 27 to 31 areas; every reported CI includes 0, and some snapshots have too few clusters for a CI). Differences in tagging between areas may therefore contribute to the FAIL; the check cannot separate them from differences in where outlets of this format actually are. The Hamburg rows rest on few areas (50 to 99 matched), so they are imprecise. None of this says anything about who runs, works at or visits these outlets.
 
 **modern**, evaluated at the H1 snapshot 2025.
 
@@ -440,7 +444,7 @@ Stability over the primary snapshots (cuisine-tag coverage at least 60%):
 
 The 60% rule is applied literally: the lowest primary snapshot is 2015 (60.9%), so it counts as primary although it is close to the threshold; snapshots below 60% are descriptive only and are not interpreted.
 
-The table lists only snapshots for which the panel's own area boundaries are available for each outlet. A panel on the 2021 Berlin boundaries therefore starts in 2021: earlier outlet positions were assigned to the older boundaries, and re-allocating them would need area weights rather than outlet counts.
+The table lists only snapshots for which the panel's own area boundaries are available for each outlet. Earlier outlet positions were assigned to different boundaries, and re-allocating them would need area weights rather than outlet counts.
 
 Spatial missingness (report only, no gate): Spearman rho between area-level cuisine-tag coverage and status, areas with at least 5 fast-food outlets, same area subset as H1b.
 
@@ -458,6 +462,8 @@ Spatial missingness (report only, no gate): Spearman rho between area-level cuis
 | 2024 | 0.174 | -0.192 | 0.531 | 27 |
 | 2025 | 0.235 | -0.074 | 0.561 | 29 |
 | 2026 | 0.215 | -0.119 | 0.571 | 31 |
+
+From 2021 to 2026, cuisine-tag coverage is higher in Gebiete with a more disadvantaged status class (rho +0.14 to +0.23, 27 to 31 areas; every reported CI includes 0, and some snapshots have too few clusters for a CI). Differences in tagging between areas may therefore contribute to the FAIL; the check cannot separate them from differences in where outlets of this format actually are. The Hamburg rows rest on few areas (50 to 99 matched), so they are imprecise. None of this says anything about who runs, works at or visits these outlets.
 
 ## 13. What the suite must not claim (binding text, §9)
 

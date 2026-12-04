@@ -1953,18 +1953,56 @@ def test_h1b_row_without_connection_is_not_testable_note():
     assert "no warehouse connection" in run.rows[-1]["notes"][0]
 
 
+_NOTE_META = {
+    "d": -0.0412,
+    "d_unmatched": -0.0641,
+    "bound_all_d": -0.0803,
+    "n_full": 260,
+    "n_without": 241,
+    "stability": [{"snapshot": 2021, "verdict": "PASS"}, {"snapshot": 2026, "verdict": "PASS"}],
+}
+
+
 def test_h1b_broad_definition_note_only_when_primary_passes_and_diag_fails():
-    prose, short = S.h1b_broad_note("PASS", "FAIL", -0.0921, -0.0412, "modern Berlin", 2025, "BER")
-    assert "For modern Berlin (2025), the result is sensitive" in prose
-    assert "(d = \u22120.092, against \u22120.041 for the pre-registered set)" in prose
+    prose, short = S.h1b_broad_note("PASS", "FAIL", _NOTE_META, "modern Berlin", 2025, "BER")
+    assert prose.startswith("For modern Berlin (2025), this PASS is close to the tolerance: ")
+    assert "d is −0.041 against a tolerance of 0.05" in prose
+    assert "(260 and 241) it is −0.064" in prose and "gives −0.080" in prose
+    assert "Every modern Berlin snapshot from 2021 to 2026 passes" in prose
     assert short == (
-        "BER 2025: sensitive under a broader cuisine-label definition (d=-0.092 vs -0.041); "
-        "pre-registered PASS stands."
+        "BER 2025: close to the tolerance; sensitive under a broader cuisine-label definition "
+        "that the pre-registration rejected; pre-registered PASS stands."
     )
-    for text in (prose, short):
-        assert "D1a" not in text and "diag_cuisine" not in text
-    assert S.h1b_broad_note("PASS", "PASS", -0.03, -0.04, "x", 2025, "HH") == ("", "")
-    assert S.h1b_broad_note("FAIL", "FAIL", -0.1, -0.1, "x", 2025, "HH") == ("", "")
+    for text in (prose, short):  # D1a: no diagnostic value, no internal names
+        assert "D1a" not in text and "diag_cuisine" not in text and "0.092" not in text
+    assert S.h1b_broad_note("PASS", "PASS", _NOTE_META, "x", 2025, "HH") == ("", "")
+    assert S.h1b_broad_note("FAIL", "FAIL", _NOTE_META, "x", 2025, "HH") == ("", "")
     meta = {"verdict": "PASS", "sensitivity_note": prose}
     assert prose in S._h1b_d3_text([meta])
     assert "sensitive to how broadly" not in S._h1b_d3_text([{"verdict": "PASS"}])
+
+
+def test_h1b_d3_text_tolerance_slots_and_per_city_coverage():
+    cb = {"2009": {"coverage": 0.1}, "2010": {"coverage": 0.327}, "2026": {"coverage": 0.739}}
+    ok = S._h1b_d3_text([{"verdict": "PASS", "coverage_by_snapshot": cb}])
+    assert "does not change beyond the pre-registered tolerance" in ok
+    assert "from about 33% of fast-food outlets in 2010 to about 74% in 2026" in ok
+    assert "37%" not in ok and "79%" not in ok
+    bad = S._h1b_d3_text([{"verdict": "FAIL", "coverage_by_snapshot": cb}])
+    assert "changes by more than the pre-registered tolerance" in bad
+
+
+def test_h1b_fail_text_names_construct_only_for_cities_with_wording():
+    m = {
+        "verdict": "FAIL",
+        "rho_full": 0.380,
+        "rho_without": 0.304,
+        "ci_without": [0.119, 0.469],
+        "n_matched": 96,
+    }
+    t = S._h1b_fail_text([m], "HH")
+    assert "rho 0.304 [0.119, 0.469], against 0.380 on the same 96 areas" in t
+    assert "seven-indicator Sozialmonitoring composite" in t
+    assert "says nothing about who runs, works at or visits" in t
+    assert S._h1b_fail_text([m], "BER") == ""
+    assert S._h1b_fail_text([{**m, "verdict": "PASS"}], "HH") == ""

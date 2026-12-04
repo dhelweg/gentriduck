@@ -518,7 +518,7 @@
       "rho_full_unmatched": 0.444289,
       "rho_without": 0.380777,
       "rho_without_unmatched": 0.380777,
-      "sensitivity_note": "For modern Berlin (2025), the result is sensitive to how broadly the format is defined: when outlets whose cuisine label does not name a food format are also removed, the change exceeds the pre-registered tolerance (d = −0.092, against −0.041 for the pre-registered set). The pre-registered result stands; this note describes a limit of the check, not a finding about any kind of outlet.",
+      "sensitivity_note": "For modern Berlin (2025), this PASS is close to the tolerance: on the matched set d is −0.041 against a tolerance of 0.05; on each row's own areas (260 and 241) it is −0.064, and the bound that treats every untagged outlet as this format gives −0.080 (bounds are not gated). Every modern Berlin snapshot from 2021 to 2026 passes on the matched set. The result is also sensitive to how broadly the format is defined: under a broader definition that also removes some outlets on the basis of a cuisine label rather than a food format, the change exceeds the pre-registered tolerance. The pre-registration rejected that broader definition before the run, because a cuisine label is not a food format, so the pre-registered result stands. This note describes a limit of the check, not a finding about any kind of outlet.",
       "snapshot": 2025,
       "spatial_missingness": [
         {

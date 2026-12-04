@@ -2206,7 +2206,8 @@ class SuiteRun:
             reasons=vd["reasons"],
             coverage=c_h1,
         )
-        # D1a: internal diagnostic, analysis LOG ONLY (never in tables, CSVs, metadata or exports).
+        # D1a: diagnostic VALUES are analysis-log only; only the neutral note (no values) is
+        # published (maintainer decision 2026-12-04).
         vd_diag = h1b_robustness_verdict(
             ev["full_s"], ev["diag"], ev["bound_s"], n_full=res_full_prim["n"]
         )
@@ -2215,17 +2216,6 @@ class SuiteRun:
             f"d={_fmt(vd_diag['d'])} -> {vd_diag['verdict']}",
             flush=True,
         )
-        note_prose, note_short = h1b_broad_note(
-            vd["verdict"],
-            vd_diag["verdict"],
-            vd_diag["d"],
-            vd["d"],
-            p.display_name or f"{p.panel} {p.city}",
-            h1,
-            p.city,
-        )
-        if note_prose:
-            meta["sensitivity_note"] = note_prose
         if vd["verdict"] == "PASS" and vd_diag["verdict"] != "PASS":
             print(
                 "  [log-only] ESCALATE: the primary row passes but diag_cuisine_tag_ambiguity_upper "
@@ -2252,6 +2242,16 @@ class SuiteRun:
                     "n_full": e["full_u"]["n"],
                 }
             )
+        note_prose, note_short = h1b_broad_note(
+            vd["verdict"],
+            vd_diag["verdict"],
+            meta,
+            p.display_name or f"{p.panel} {p.city}",
+            h1,
+            p.city,
+        )
+        if note_prose:
+            meta["sensitivity_note"] = note_prose
         # D4b: PLR-level cuisine-tag coverage vs status (report only, aggregate output only)
         sp = []
         for y in meta["primary_snapshots"]:
@@ -3668,14 +3668,26 @@ _H1B_D3_HEAD = (
     "H1b robustness check: fast food without döner/kebab-type outlets. We remove one food format, "
     "spit-roast meat (döner, dürüm, kebab, shawarma, gyros), identified from the OpenStreetMap "
     "`cuisine` tag, and re-estimate H1b. Cuisine is a food-type label on the outlet; it says "
-    "nothing about who runs or visits it. Cuisine tagging grew from about 37% of fast-food "
-    "outlets in 2010 to about 79% in 2026 and is not random, so the primary reading uses only "
+    "nothing about who runs or visits it. "
+)
+_H1B_D3_COVERAGE = (
+    "{grew} and is not random, so the primary reading uses only "
     "snapshots with at least 60% coverage, and two bounds treat untagged outlets as all or none "
     "of this format. "
 )
 _H1B_D3_TAIL = (
     " This is a descriptive robustness check, not evidence of displacement or of any cause."
 )
+# City wording for the FAIL / spatial-missingness disclosures (domain F4); cities without an
+# entry get no such paragraph. Hamburg: R8 (#355) construct statement.
+H1B_RECENT_FROM = 2021  # first snapshot of the recent reading window (modern panels start here)
+_H1B_CITY_TEXT = {
+    "HH": {
+        "name": "Hamburg",
+        "unit": "Gebiete",
+        "status": "the seven-indicator Sozialmonitoring composite (§2)",
+    },
+}
 
 
 def _fmt_d3(x: float) -> str:
@@ -3683,44 +3695,144 @@ def _fmt_d3(x: float) -> str:
     return f"{x:.3f}".replace("-", "−")
 
 
-def h1b_broad_note(
-    primary_verdict, diag_verdict, d_diag, d_primary, name: str, year, city: str
-) -> tuple[str, str]:
+def _h1b_coverage_phrase(metas: Sequence[dict]) -> str:
+    """'Cuisine tagging grew from about X% of fast-food outlets in Y to about Z% in W', filled
+    per city from coverage_by_snapshot (first snapshot from 2010 on, last snapshot)."""
+    for m in metas:
+        cb = {int(k): v for k, v in ((m or {}).get("coverage_by_snapshot") or {}).items()}
+        yrs = sorted(y for y in cb if y >= 2010)
+        if yrs:
+            y0, y1 = yrs[0], yrs[-1]
+            return (
+                f"Cuisine tagging grew from about {round(100 * cb[y0]['coverage'])}% of fast-food "
+                f"outlets in {y0} to about {round(100 * cb[y1]['coverage'])}% in {y1}"
+            )
+    return "Cuisine tagging grew over time"
+
+
+def h1b_broad_note(primary_verdict, diag_verdict, meta: dict, name: str, year, city: str):
     """(prose, short) sensitivity note for the H1b robustness row; ("", "") unless the primary
     row PASSes while the broader-definition diagnostic does not (maintainer decision on the
-    #366 domain escalation: PASS plus a neutral note). Wording supplied by the domain expert."""
-    if primary_verdict != "PASS" or diag_verdict == "PASS" or d_diag is None or d_primary is None:
+    #366 domain escalation: PASS plus a neutral note). Domain F1 wording; NO diagnostic value
+    is published (D1a): only the pre-registered numbers, taken from the metadata."""
+    if primary_verdict != "PASS" or diag_verdict == "PASS":
         return "", ""
+    need = ("d", "d_unmatched", "bound_all_d", "n_full", "n_without")
+    if any(meta.get(k) is None for k in need):
+        return "", ""
+    stab = meta.get("stability") or []
+    all_pass = bool(stab) and all(r.get("verdict") == "PASS" for r in stab)
+    span = (
+        f" Every {name} snapshot from {stab[0]['snapshot']} to {stab[-1]['snapshot']} passes on "
+        "the matched set."
+        if all_pass
+        else ""
+    )
     prose = (
-        f"For {name} ({year}), the result is sensitive to how broadly the format is defined: "
-        "when outlets whose cuisine label does not name a food format are also removed, the "
-        f"change exceeds the pre-registered tolerance (d = {_fmt_d3(d_diag)}, against "
-        f"{_fmt_d3(d_primary)} for the pre-registered set). The pre-registered result stands; "
-        "this note describes a limit of the check, not a finding about any kind of outlet."
+        f"For {name} ({year}), this PASS is close to the tolerance: on the matched set d is "
+        f"{_fmt_d3(meta['d'])} against a tolerance of {H1B_D_TOL:g}; on each row's own areas "
+        f"({meta['n_full']} and {meta['n_without']}) it is {_fmt_d3(meta['d_unmatched'])}, and "
+        "the bound that treats every untagged outlet as this format gives "
+        f"{_fmt_d3(meta['bound_all_d'])} (bounds are not gated)."
+        f"{span} The result is also sensitive to how broadly the format is defined: under a "
+        "broader definition that also removes some outlets on the basis of a cuisine label "
+        "rather than a food format, the change exceeds the pre-registered tolerance. The "
+        "pre-registration rejected that broader definition before the run, because a cuisine "
+        "label is not a food format, so the pre-registered result stands. This note describes "
+        "a limit of the check, not a finding about any kind of outlet."
     )
     short = (
-        f"{city} {year}: sensitive under a broader cuisine-label definition "
-        f"(d={d_diag:.3f} vs {d_primary:.3f}); pre-registered PASS stands."
+        f"{city} {year}: close to the tolerance; sensitive under a broader cuisine-label "
+        "definition that the pre-registration rejected; pre-registered PASS stands."
     )
     return prose, short
 
 
 def _h1b_d3_text(metas: Sequence[dict]) -> str:
     """Domain D3 wording (docs/epic-c/366-design-consult.md), with the [does / does not] slot
-    filled from the pre-registered verdict(s) of the panel(s) named."""
+    filled from the pre-registered verdict(s) of the panel(s) named; tolerance-based phrasing
+    (domain F2) and per-city tagging-coverage figures (domain F3)."""
     vs = [m.get("verdict") for m in metas if m]
     if vs and all(v == "PASS" for v in vs):
-        mid = "The H1b result does not change when this format is removed."
+        mid = "The H1b result does not change beyond the pre-registered tolerance when this format is removed."
     elif any(v == "FAIL" for v in vs):
-        mid = "The H1b result does change when this format is removed (H1b is sensitive to removing one food format)."
+        mid = (
+            "The H1b result changes by more than the pre-registered tolerance when this format "
+            "is removed (H1b is sensitive to removing one food format)."
+        )
     else:
         shown = ", ".join(sorted({str(v) for v in vs})) or "not run"
         mid = f"The check gives no verdict on whether the H1b result changes when this format is removed ({shown})."
     extra = " ".join(m["sensitivity_note"] for m in metas if m and m.get("sensitivity_note"))
-    return _H1B_D3_HEAD + mid + (" " + extra if extra else "") + _H1B_D3_TAIL
+    head = _H1B_D3_HEAD + _H1B_D3_COVERAGE.format(grew=_h1b_coverage_phrase(list(metas)))
+    return head + mid + (" " + extra if extra else "") + _H1B_D3_TAIL
 
 
-def _h1b_robustness_md(metas: dict[str, dict]) -> list[str]:
+def _h1b_fail_text(metas: Sequence[dict], city: str | None) -> str:
+    """Domain F4 (D4c + R8): construct statement and non-attribution guard for a FAILing row.
+    Empty unless the city has wording and a panel FAILs with a positive association."""
+    ct = _H1B_CITY_TEXT.get(city or "")
+    if not ct:
+        return ""
+    seen: list[str] = []
+    for m in metas:
+        if not m or m.get("verdict") != "FAIL":
+            continue
+        rf, rw, ci = m.get("rho_full"), m.get("rho_without"), m.get("ci_without")
+        if rf is None or rw is None or not ci or rf <= 0 or rw <= 0:
+            continue
+        t = (
+            f"Without this format the {ct['name']} association stays positive (rho {rw:.3f} "
+            f"[{ci[0]:.3f}, {ci[1]:.3f}], against {rf:.3f} on the same {m['n_matched']} areas) "
+            "but is smaller by more than the pre-registered tolerance. The "
+            f"{ct['name']} status class is {ct['status']}, so this check cannot say which part "
+            "of that composite the change relates to. The result says nothing about who runs, "
+            "works at or visits these outlets, or about the people who live in these areas."
+        )
+        if t not in seen:
+            seen.append(t)
+    return " ".join(seen)
+
+
+def _h1b_spatial_text(m: dict, city: str | None) -> str:
+    """Domain F4 (as amended): D4b disclosure under the spatial-missingness table. Only for a
+    FAILing panel of a city with wording, when the recent coverage-status association is
+    positive in every snapshot of the window."""
+    ct = _H1B_CITY_TEXT.get(city or "")
+    if not ct or m.get("verdict") != "FAIL":
+        return ""
+    rows = [
+        r
+        for r in m.get("spatial_missingness", [])
+        if r["snapshot"] >= H1B_RECENT_FROM and r["rho"] is not None
+    ]
+    if not rows or any(r["rho"] <= 0 for r in rows):
+        return ""
+    cis = [(r["ci_low"], r["ci_high"]) for r in rows if r["ci_low"] is not None]
+    ci0 = all(lo <= 0 <= hi for lo, hi in cis)
+    missing = len(cis) < len(rows)
+    ns = [r["n"] for r in m.get("stability", []) if r.get("n")]
+    na = [r["n_areas"] for r in rows]
+    return (
+        f"From {rows[0]['snapshot']} to {rows[-1]['snapshot']}, cuisine-tag coverage is higher in "
+        f"{ct['unit']} with a more disadvantaged status class (rho "
+        f"+{min(r['rho'] for r in rows):.2f} to +{max(r['rho'] for r in rows):.2f}, {min(na)} to "
+        f"{max(na)} areas; "
+        + ("every reported CI includes 0" if ci0 else "some reported CIs exclude 0")
+        + (", and some snapshots have too few clusters for a CI" if missing else "")
+        + "). Differences in tagging between areas may therefore contribute to the FAIL; the check "
+        "cannot separate them from differences in where outlets of this format actually are. "
+        + (
+            f"The {ct['name']} rows rest on few areas ({min(ns)} to {max(ns)} matched), so they "
+            "are imprecise. "
+            if ns
+            else ""
+        )
+        + "None of this says anything about who runs, works at or visits these outlets."
+    )
+
+
+def _h1b_robustness_md(metas: dict[str, dict], city: str | None = None) -> list[str]:
     """Findings block: per panel the pre-registered row, stability table and D4b diagnostic.
     Aggregate city x snapshot numbers only (domain D5a)."""
     out: list[str] = []
@@ -3729,6 +3841,10 @@ def _h1b_robustness_md(metas: dict[str, dict]) -> list[str]:
     a("")
     a(_h1b_d3_text(list(metas.values())))
     a("")
+    fail_txt = _h1b_fail_text(list(metas.values()), city)
+    if fail_txt:
+        a(fail_txt)
+        a("")
     for pk, m in metas.items():
         if not m:
             continue
@@ -3798,9 +3914,15 @@ def _h1b_robustness_md(metas: dict[str, dict]) -> list[str]:
             a("")
         a(
             "The table lists only snapshots for which the panel's own area boundaries are available "
-            "for each outlet. A panel on the 2021 Berlin boundaries therefore starts in 2021: earlier "
-            "outlet positions were assigned to the older boundaries, and re-allocating them would "
-            "need area weights rather than outlet counts."
+            "for each outlet. "
+            + (
+                "A panel on the 2021 Berlin boundaries therefore starts in 2021: earlier "
+                "outlet positions were assigned to the older boundaries, and re-allocating them "
+                "would need area weights rather than outlet counts."
+                if city in (None, "BER")
+                else "Earlier outlet positions were assigned to different boundaries, and "
+                "re-allocating them would need area weights rather than outlet counts."
+            )
         )
         a("")
         a(
@@ -3815,6 +3937,10 @@ def _h1b_robustness_md(metas: dict[str, dict]) -> list[str]:
                 f"| {r['snapshot']} | {_f(r['rho'])} | {_f(r['ci_low'])} | {_f(r['ci_high'])} | {r['n_areas']} |"
             )
         a("")
+        sp_txt = _h1b_spatial_text(m, city)
+        if sp_txt:
+            a(sp_txt)
+            a("")
     return out
 
 
@@ -4263,7 +4389,8 @@ def write_berlin_findings(path: Path, records: list[dict], meta: dict) -> None:
     )
     a("")
     for ln in _h1b_robustness_md(
-        {"modern": mm.get("h1b_robustness", {}), "thesis-era": mt.get("h1b_robustness", {})}
+        {"modern": mm.get("h1b_robustness", {}), "thesis-era": mt.get("h1b_robustness", {})},
+        "BER",
     ):
         a(ln)
     a("## 9. Comparability (binding text)")
@@ -5034,9 +5161,12 @@ def write_hamburg_findings(path: Path, records: list[dict], meta: dict) -> None:
         "PLR (Pearson −0.14), and the OA rows were null (PLR OA ρ = −0.02). Papachristos et al. (2011) "
         "concerns the *growth* of coffee shops; the café-growth cross-lag is an exploratory row (R4)."
     )
+    h1b_m = [mf.get("h1b_robustness", {})]
+    h1b_fail = _h1b_fail_text(h1b_m, "HH")
     a(
         "- **H1b.** A deprivation hypothesis (Pearce et al. 2007, New Zealand), phrased at area level. "
-        + _h1b_d3_text([mf.get("h1b_robustness", {})])
+        + _h1b_d3_text(h1b_m)
+        + (" " + h1b_fail if h1b_fail else "")
     )
     sport = mf.get("sport_types_h1") or []
     sport_txt = ", ".join(f"{k.split('|')[1]} {v:,}" for k, v in sport[:4])
@@ -5384,7 +5514,8 @@ def write_hamburg_findings(path: Path, records: list[dict], meta: dict) -> None:
         {
             "full": meta.get("HH/full", {}).get("h1b_robustness", {}),
             "modern": meta.get("HH/modern", {}).get("h1b_robustness", {}),
-        }
+        },
+        "HH",
     ):
         a(ln)
     a("## 13. What the suite must not claim (binding text, §9)")
