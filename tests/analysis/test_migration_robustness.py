@@ -38,7 +38,7 @@ def test_hh_window_overlap() -> None:
 
 
 def test_merge_modes_flags_sensitive_and_near_zero() -> None:
-    cols = dict(src="E1", hyp="H3a", n=100, window="", disp="d")
+    cols = dict(src="E1", hyp="H3a", n=100, window="", disp="d", role="r")
     obs = pd.DataFrame(
         [
             {"row": "r1", **cols, "est": -0.10, "lo": -0.20, "hi": -0.01, "label": "SUPPORTED"},
@@ -101,3 +101,87 @@ def test_append_migrated_rows_filters_hamburg_to_known_areas(tmp_path) -> None:
     rows.to_parquet(pq, index=False)
     added = mr.append_migrated_rows(db, pq)
     assert added == {"int_osm_poi_plr": 1, "int_osm_poi_hamburg": 1}
+
+
+def _sandbox(tmp_path, monkeypatch):
+    """Point the module's paths at a tiny fake warehouse in tmp_path; return (src_db, rows)."""
+    src = tmp_path / "src" / "gentriduck.duckdb"
+    src.parent.mkdir()
+    con = duckdb.connect(str(src))
+    schema = (
+        "city_code varchar, snapshot_year integer, osm_id varchar, poi_domain_h varchar, "
+        "poi_category_h varchar, poi_type_h varchar, lon double, lat double, "
+        "harmonization_provenance varchar, source_attribution varchar, cuisine varchar, "
+        "area_code varchar, area_vintage varchar"
+    )
+    for t in ("int_osm_poi_plr", "int_osm_poi_hamburg"):
+        con.execute(f"create table main.{t} ({schema})")
+    con.close()
+    rows = tmp_path / "rows.parquet"
+    pd.DataFrame(
+        {
+            c: pd.Series(dtype=t)
+            for c, t in [
+                ("city_code", "object"),
+                ("snapshot_year", "int32"),
+                ("osm_id", "object"),
+                ("poi_domain_h", "object"),
+                ("poi_category_h", "object"),
+                ("poi_type_h", "object"),
+                ("lon", "float64"),
+                ("lat", "float64"),
+                ("harmonization_provenance", "object"),
+                ("source_attribution", "object"),
+                ("cuisine", "object"),
+                ("area_code", "object"),
+                ("area_vintage", "object"),
+            ]
+        }
+    ).to_parquet(rows, index=False)
+    work = tmp_path / "work"
+    monkeypatch.setattr(mr, "SRC_DB", src)
+    monkeypatch.setattr(mr, "ROWS_PARQUET", rows)
+    monkeypatch.setattr(mr, "WORK", work)
+    monkeypatch.setattr(mr, "CORRECTED_DB", work / "corrected" / "gentriduck.duckdb")
+    monkeypatch.setattr(mr, "BUILDING_DIR", work / "corrected.building")
+    monkeypatch.setattr(mr, "BUILDING_DB", work / "corrected.building" / "gentriduck.duckdb")
+    return src
+
+
+def test_failed_dbt_leaves_no_corrected_db_and_source_untouched(tmp_path, monkeypatch) -> None:
+    src = _sandbox(tmp_path, monkeypatch)
+    before = (src.stat().st_mtime_ns, src.stat().st_size)
+
+    class _Done:
+        returncode = 3
+
+    monkeypatch.setattr(mr.subprocess, "run", lambda *a, **k: _Done())
+    assert mr.build_warehouse(force=True) == 3
+    assert not mr.CORRECTED_DB.exists()
+    assert not mr.BUILDING_DIR.exists()
+    assert (src.stat().st_mtime_ns, src.stat().st_size) == before
+
+
+def test_successful_build_renames_into_place(tmp_path, monkeypatch) -> None:
+    _sandbox(tmp_path, monkeypatch)
+
+    class _Done:
+        returncode = 0
+
+    monkeypatch.setattr(mr.subprocess, "run", lambda *a, **k: _Done())
+    assert mr.build_warehouse(force=True) == 0
+    assert mr.CORRECTED_DB.exists() and not mr.BUILDING_DIR.exists()
+
+
+def test_corrected_run_refuses_a_partial_build(tmp_path, monkeypatch) -> None:
+    _sandbox(tmp_path, monkeypatch)
+    mr.CORRECTED_DB.parent.mkdir(parents=True)
+    mr.CORRECTED_DB.write_bytes(b"x")
+    mr.BUILDING_DIR.mkdir(parents=True)
+    assert mr.run_all("corrected", None, ["b_oa"]) == 1
+
+
+def test_dbt_is_invoked_through_the_running_interpreter() -> None:
+    cmd = mr.dbt_command(mr.WORK / "profiles")
+    assert cmd[:3] == [mr.sys.executable, "-m", "dbt.cli.main"]
+    assert '"project_root"' in cmd[cmd.index("--vars") + 1]

@@ -45,6 +45,10 @@ WORK = REPO / "data" / "analysis" / "migration"
 # The dbt models qualify tables with the catalog name = file stem ("gentriduck"), so the copy keeps
 # that file name in its own folder.
 CORRECTED_DB = WORK / "corrected" / "gentriduck.duckdb"
+# #401 review F3: the copy is built here (same file stem, so the catalog name is unchanged) and
+# moved to CORRECTED_DB only after dbt succeeds; a leftover directory marks a failed/partial build.
+BUILDING_DIR = WORK / "corrected.building"
+BUILDING_DB = BUILDING_DIR / "gentriduck.duckdb"
 ARTEFACT_DIR = REPO / "data" / "raw" / "osm" / "migration"
 ROWS_PARQUET = ARTEFACT_DIR / "migrated_poi_rows.parquet"
 
@@ -85,33 +89,22 @@ def append_migrated_rows(db: Path, rows_parquet: Path) -> dict[str, int]:
         con.close()
 
 
-def build_warehouse(force: bool = False) -> int:
-    CORRECTED_DB.parent.mkdir(parents=True, exist_ok=True)
-    if not ROWS_PARQUET.exists():
-        print(f"missing {ROWS_PARQUET}; run measure_node_way_migration.py artefact first")
-        return 1
-    if CORRECTED_DB.exists() and not force:
-        print(f"{CORRECTED_DB} exists (use --force to rebuild)")
-        return 0
-    shutil.copyfile(SRC_DB, CORRECTED_DB)
-    added = append_migrated_rows(CORRECTED_DB, ROWS_PARQUET)
-    print("appended migrated rows:", added)
-    profiles = WORK / "profiles"
-    profiles.mkdir(exist_ok=True)
-    (profiles / "profiles.yml").write_text(
-        "gentriduck:\n  target: dev\n  outputs:\n    dev:\n      type: duckdb\n"
-        f'      path: "{CORRECTED_DB.as_posix()}"\n      threads: 4\n      extensions:\n        - spatial\n',
-        encoding="utf-8",
-    )
-    cmd = [
-        "dbt",
+def dbt_command(profiles: Path) -> list[str]:
+    """dbt run for the downstream closure of the two POI row tables, via the running interpreter
+    (never a bare `dbt` from PATH). `--vars` is a JSON object so the repo path needs no quoting."""
+    import json
+
+    return [
+        sys.executable,
+        "-m",
+        "dbt.cli.main",
         "run",
         "--project-dir",
         "transform",
         "--profiles-dir",
         str(profiles),
         "--vars",
-        f"{{project_root: '{REPO.as_posix()}'}}",
+        json.dumps({"project_root": REPO.as_posix()}),
         "--select",
         "int_osm_poi_plr+",
         "int_osm_poi_hamburg+",
@@ -119,8 +112,44 @@ def build_warehouse(force: bool = False) -> int:
         "int_osm_poi_plr",
         "int_osm_poi_hamburg",
     ]
-    print("running:", " ".join(cmd))
-    return subprocess.run(cmd, cwd=REPO, check=False).returncode  # noqa: S603
+
+
+def build_warehouse(force: bool = False) -> int:
+    if not ROWS_PARQUET.exists():
+        print(f"missing {ROWS_PARQUET}; run measure_node_way_migration.py artefact first")
+        return 1
+    if CORRECTED_DB.exists() and not force and not BUILDING_DIR.exists():
+        print(f"{CORRECTED_DB} exists (use --force to rebuild)")
+        return 0
+    shutil.rmtree(BUILDING_DIR, ignore_errors=True)
+    BUILDING_DIR.mkdir(parents=True)
+    try:
+        shutil.copyfile(SRC_DB, BUILDING_DB)
+        added = append_migrated_rows(BUILDING_DB, ROWS_PARQUET)
+        print("appended migrated rows:", added)
+        profiles = WORK / "profiles"
+        profiles.mkdir(exist_ok=True)
+        (profiles / "profiles.yml").write_text(
+            "gentriduck:\n  target: dev\n  outputs:\n    dev:\n      type: duckdb\n"
+            f'      path: "{BUILDING_DB.as_posix()}"\n      threads: 4\n      extensions:\n        - spatial\n',
+            encoding="utf-8",
+        )
+        cmd = dbt_command(profiles)
+        print("running:", " ".join(cmd))
+        rc = subprocess.run(cmd, cwd=REPO, check=False).returncode  # noqa: S603
+    except BaseException:
+        shutil.rmtree(BUILDING_DIR, ignore_errors=True)
+        raise
+    if rc != 0:
+        shutil.rmtree(BUILDING_DIR, ignore_errors=True)
+        CORRECTED_DB.unlink(missing_ok=True)
+        print(f"dbt failed (exit {rc}); partial copy removed")
+        return rc
+    CORRECTED_DB.parent.mkdir(parents=True, exist_ok=True)
+    CORRECTED_DB.unlink(missing_ok=True)
+    BUILDING_DB.replace(CORRECTED_DB)
+    shutil.rmtree(BUILDING_DIR, ignore_errors=True)
+    return 0
 
 
 # ---------------------------------------------------------------------------
@@ -334,6 +363,11 @@ def run_all(mode: str, n_boot: int | None, only: list[str] | None) -> int:
     import json
 
     db = SRC_DB if mode == "observed" else CORRECTED_DB
+    if mode == "corrected" and BUILDING_DIR.exists():
+        print(
+            f"{BUILDING_DIR} exists: a corrected-warehouse build is partial or failed; rebuild it"
+        )
+        return 1
     if not db.exists():
         print(f"missing {db}")
         return 1
@@ -413,6 +447,10 @@ def _load_rows(mode: str) -> tuple[pd.DataFrame, pd.DataFrame]:
         a = a.rename(columns={"stat_val": "est", "ci_low": "lo", "ci_high": "hi"})
         a["src"] = a["section"]
         a["window"] = ""
+        a["role"] = [
+            "E5 doc: no row designation" if x.startswith("E5") else "E1 doc: primary predictor"
+            for x in a["section"]
+        ]
         a["disp"] = a["section"] + " / " + a["test"] + " / " + a["desc"].str.slice(0, 130)
     parts = []
     for kind, f in (("suite", "suite_results.csv"), ("matched", "matched_results.csv")):
@@ -462,12 +500,13 @@ def merge_modes(obs: pd.DataFrame, cor: pd.DataFrame) -> pd.DataFrame:
     """Outer-join observed and corrected rows on the row key; adds the sensitivity flags."""
     if obs.empty:
         return obs
-    cols = ["row", "disp", "src", "hyp", "window", "n", "est", "lo", "hi", "label"]
+    cols = ["row", "disp", "src", "hyp", "window", "role", "n", "est", "lo", "hi", "label"]
     m = obs[cols].merge(cor[cols], on="row", how="outer", suffixes=("_o", "_c"))
     m["src"] = m["src_o"].fillna(m["src_c"])
     m["hyp"] = m["hyp_o"].fillna(m["hyp_c"])
     m["window"] = m["window_o"].fillna(m["window_c"])
     m["disp"] = m["disp_o"].fillna(m["disp_c"])
+    m["role"] = m["role_o"].fillna(m["role_c"])
     m["sensitive"] = [label_changed(a, b) for a, b in zip(m["label_o"], m["label_c"], strict=True)]
     m["near0_o"] = [ci_near_zero(a, b) for a, b in zip(m["lo_o"], m["hi_o"], strict=True)]
     m["near0_c"] = [ci_near_zero(a, b) for a, b in zip(m["lo_c"], m["hi_c"], strict=True)]
@@ -476,9 +515,9 @@ def merge_modes(obs: pd.DataFrame, cor: pd.DataFrame) -> pd.DataFrame:
 
 def _table(m: pd.DataFrame) -> list[str]:
     lines = [
-        "| Row | n obs | est obs [CI] | label obs | n corr | est corr [CI] | label corr "
+        "| Row | role | n obs | est obs [CI] | label obs | n corr | est corr [CI] | label corr "
         "| delta est | migration-sensitive | CI end within 0.02 of 0 (obs / corr) |",
-        "|---|---|---|---|---|---|---|---|---|---|",
+        "|---|---|---|---|---|---|---|---|---|---|---|",
     ]
     for r in m.itertuples():
         d = (
@@ -490,7 +529,7 @@ def _table(m: pd.DataFrame) -> list[str]:
             else ""
         )
         lines.append(
-            f"| {str(r.disp).replace('|', '/')} | {_f(r.n_o, 0)} | {_f(r.est_o)} {_ci(r.lo_o, r.hi_o)} | {r.label_o if r.label_o == r.label_o else ''} "
+            f"| {str(r.disp).replace('|', '/')} | {r.role} | {_f(r.n_o, 0)} | {_f(r.est_o)} {_ci(r.lo_o, r.hi_o)} | {r.label_o if r.label_o == r.label_o else ''} "
             f"| {_f(r.n_c, 0)} | {_f(r.est_c)} {_ci(r.lo_c, r.hi_c)} | {r.label_c if r.label_c == r.label_c else ''} "
             f"| {d} | {'**migration-sensitive**' if r.sensitive else 'no'} "
             f"| {'yes' if r.near0_o else 'no'} / {'yes' if r.near0_c else 'no'} |"
@@ -574,6 +613,8 @@ def write_doc(path: Path) -> None:
         "is not reported as a finding (section 8.7). Label = the script's own verdict label "
         "(E1: verdict plus the borderline suffix; E5 and the suite: verdict; offering relevance: the 2x2 cell; "
         "OA validation: see section 5).",
+        "- Labels are the scripts' statistical verdict strings (hypothesis-direction test), not "
+        "descriptions of any area or population.",
         "- Both columns come from the same code, seed and bootstrap settings in the same run environment, "
         "so the only difference between them is the POI counts.",
         "",
@@ -585,6 +626,7 @@ def write_doc(path: Path) -> None:
     sens = allm[allm["sensitive"]]
     L += ["### Migration-sensitive rows (label differs)", ""]
     L += (_table(sens) if len(sens) else ["None."]) + [""]
+    L += _h3_statement(allm, is_h3)
     L += [
         "## 2. Hamburg 2021-2023 windows (checked first, section 8.7)",
         "",
@@ -644,12 +686,87 @@ def write_doc(path: Path) -> None:
         "as the POI models drop them.",
         "- The `amenity-active` / `amenity-quiet` split of section 1.6 is not implemented, so it is not "
         "rerun (section 8.7 'when it is implemented').",
+        "- C5 coverage-correction denominators (the city totals behind the POI share) and the OA "
+        "kernels are recomputed from the appended rows; migrated rows receive the same weights as "
+        "observed rows. Checked: `int_osm_poi_plr_weighted` reads `int_osm_poi_plr` through "
+        "`berlin_poi_kernel_weighted_counts`, which keys on `(snapshot_year, osm_id)` and has no filter on "
+        "`harmonization_provenance`; the synthetic ids are unique per node.",
+        "- The appended rows bypass `seed_poi_tag_drift`, the fast-food subtype join and any other "
+        "model-level filter that sits upstream of `int_osm_poi_plr` / `int_osm_poi_hamburg` "
+        "(`stg_osm_poi`, `int_osm_poi_harmonized`).",
         "- Fast-food subtype rows of the suite (H1b robustness) use `int_osm_fast_food_subtype`, which has "
         "no entry for migrated rows; their sub-type split is unchanged and the migrated rows are counted "
         "as untagged by that model's join.",
         "",
+        "## 7. Open questions (for the geo and domain sign-off)",
+        "",
+        *[f"{n}. {q}" for n, q in enumerate(OPEN_QUESTIONS, 1)],
+        "",
     ]
     path.write_text("\n".join(L) + "\n", encoding="utf-8")
+
+
+OPEN_QUESTIONS = [
+    "`b_oa_validation.py` defines no verdict label. I used `rho > 0` and `p < 0.05` versus "
+    '"other" as the label for the migration-sensitive test. Under that rule no b_oa row changes. '
+    "Does the gate want a different label there?",
+    'The label for E1 rows includes the "(borderline)" suffix, so a supported to supported '
+    "(borderline) flip counts as migration-sensitive. Suite, E5 and matched rows use their plain "
+    "`verdict`.",
+    "Some label flips happen because n changes: the corrected data adds areas, and small-n rows move "
+    "between NO DATA and a verdict. Should a flip that comes only from the min-n rule count as "
+    '"migration-sensitive" in the same way?',
+    "Migrated rows carry the scan's domain/category/type labels. The `seed_poi_tag_drift` remap "
+    "(224 of 1.39M Berlin rows) is not applied to them.",
+    "Hamburg: removals outside every Gebiet polygon are dropped. The corrected-warehouse step also "
+    "drops rows in Gebiete outside the city, because the warehouse's `is_outside_city` logic is not "
+    "in the parquet-only stage. That removed 375 of 39,595 Hamburg rows.",
+    "Suite fast-food subtype rows (D4b, the H1b robustness split) read `int_osm_fast_food_subtype`, "
+    "which has no entry for migrated rows. Their subtype split is therefore unchanged.",
+    "The section 1.6 `amenity-active`/`amenity-quiet` split is not rerun because it is not "
+    'implemented (section 8.7 "when it is implemented").',
+    'Reading of section 8.7: "every published domain-level D3 row" is taken to include the suite, '
+    "matched panel, OA validation and offering relevance, so all were run. Should the gate want a "
+    "narrower set?",
+    'The web bullet change ("We rerun" plus the #401 link) is not done; it is R4-eligible and '
+    "happens after the gate.",
+]
+
+
+def _h3_statement(allm: pd.DataFrame, is_h3: pd.Series) -> list[str]:
+    """Primary / non-primary classification of the H3a/H3b rows and the statements the review asked
+    for. Sources of the designation: suite and matched rows carry a `role` column
+    (primary/secondary/sensitivity/exploratory); E1 rows are designated primary-predictor rows by
+    the E1 findings doc (raw-count rows in its summary paragraph, `(OA)` rows in its OA-A.4 paragraph);
+    E5 rows have no row-level designation (the E5 doc and index-definition 8.7/2.4 name none)."""
+    h = allm[is_h3]
+    flipped = h[h["sensitive"]]
+    prim = flipped[flipped["role"].isin(["primary", "E1 doc: primary predictor"])]
+    names = "; ".join(f"{r.disp}".replace("|", "/") for r in prim.itertuples()) or "none"
+    out = [
+        "### H3a/H3b rows: primary or not",
+        "",
+        "Classification source: suite and matched rows use their `role` column; E1 rows are primary-predictor "
+        "rows per the E1 findings doc (`docs/epic-e/E1-regression-findings.md`, summary paragraph for raw counts "
+        "and the OA-A.4 paragraph for `(OA)` rows); E5 rows have no row-level designation in "
+        "`docs/epic-h/E5-hamburg-lead-lag-findings.md` or in index-definition 8.7 / 2.4.",
+        "",
+        f"Of the H3a/H3b rows, {len(flipped)} flipped; primary rows: {names}.",
+        "",
+    ]
+    for r in flipped.itertuples():
+        near = bool(r.near0_o or r.near0_c)
+        out.append(
+            f"- {str(r.disp).replace('|', '/')} [{r.role}]: migration-sensitive ({r.label_o} to {r.label_c}); "
+            f"CI observed {_ci(r.lo_o, r.hi_o)}, corrected {_ci(r.lo_c, r.hi_c)}; "
+            + (
+                'a CI end lies within 0.02 of zero, so it may not be promoted from "borderline" (section 8.7).'
+                if near
+                else "no CI end lies within 0.02 of zero."
+            )
+        )
+    out.append("")
+    return out
 
 
 def _oa_sections() -> list[str]:
@@ -666,7 +783,7 @@ def _oa_sections() -> list[str]:
             "### 5.1 OA direct validation (`b_oa_validation.py`): Spearman rho of recomputed OA vs the thesis OA",
             "",
             "The script defines no verdict label. The label column is the implementer's operationalisation "
-            "(`rho > 0` and `p < 0.05`, otherwise `other`); see the handback for the gate.",
+            "(`rho > 0` and `p < 0.05`, otherwise `other`); the label is the implementer's operationalisation, see Q1 in section 7.",
             "",
             "| weight variant | period | level | leaf | n obs | rho obs | p obs | label obs | n corr | rho corr | p corr | label corr | delta rho | migration-sensitive |",
             "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|",
