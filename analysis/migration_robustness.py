@@ -626,6 +626,9 @@ def write_doc(path: Path) -> None:
         "OA validation: see section 5).",
         "- Labels are the scripts' statistical verdict strings (hypothesis-direction test), not "
         "descriptions of any area or population.",
+        # Domain sign-off D5 (docs/epic-c/401-domain-signoff.md): disambiguate "migration".
+        "- 'Migration' in this document means an OpenStreetMap place moving from a point to an outline. "
+        "It has nothing to do with residents' migration background or with residents moving.",
         "- Both columns come from the same code, seed and bootstrap settings in the same run environment, "
         "so the only difference between them is the POI counts.",
         "",

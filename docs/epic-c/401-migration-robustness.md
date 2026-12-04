@@ -9,6 +9,7 @@ Pre-registration: `docs/methodology/index-definition.md` section 8.7 (binding co
 - The corrected count assumes the redrawn way persists, so it is an **upper bound** on the correction (section 8.7). It is a robustness check, not a correction.
 - A row whose verdict label differs between the two runs is marked **migration-sensitive** and is not reported as a finding (section 8.7). Label = the script's own verdict label (E1: verdict plus the borderline suffix; E5 and the suite: verdict; offering relevance: the 2x2 cell; OA validation: see section 5).
 - Labels are the scripts' statistical verdict strings (hypothesis-direction test), not descriptions of any area or population.
+- 'Migration' in this document means an OpenStreetMap place moving from a point to an outline. It has nothing to do with residents' migration background or with residents moving.
 - Both columns come from the same code, seed and bootstrap settings in the same run environment, so the only difference between them is the POI counts.
 
 Rows compared: 786 hypothesis-test rows (E1/E5 78, suite and matched panel 708); label differs: 27 (23 verdict changes, and 4 changes between NO DATA and a verdict caused by the minimum-n rule, all H1c "Sport without table tennis" sensitivity rows). Separately: offering relevance, 231 nodes, 4 change cell (section 5.2); OA validation, 64 rows, no verdict label (section 5.1). No suite or matched-panel row with role `primary` changes label (52 of 52).
