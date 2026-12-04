@@ -2,7 +2,7 @@
 
 > **Generated** by `analysis/thesis_hypothesis_suite.py --city HH` — do not hand-edit. Re-run the script to regenerate (§7.2).
 
-- **Run:** `run_sha` c36ede6c20d8; seed 42; B = 1999 cluster-bootstrap draws; α = 0.05.
+- **Run:** `run_sha` 7078ac68b592; seed 42; B = 1999 cluster-bootstrap draws; α = 0.05.
 - **Binding design:** `docs/methodology/354-355-hypothesis-suite-preregistration.md` (rev. 2 + Amendments 1 and 2; Hamburg: §4, §5, §7.2, §10.3), the domain review (`docs/methodology/354-355-preregistration-domain-review.md`, D8 Hamburg additions) and the #354 sign-offs (`docs/epic-e/354-geo-signoff.md`, `354-domain-signoff.md`).
 - **Data:** Sozialmonitoring status and Dynamik **classes** from `int_hamburg_sozialmonitoring_index` (WFS `de.hh.up:sozialmonitoring`, `statusindex` / `dynamikindex`; status 1 = hoch … 4 = sehr niedrig, Dynamik 1 = positiv / 2 = stabil / 3 = negativ, so a higher code means more, or growing, disadvantage); OA from `int_poi_oa_native_panel` (`HH`, `current`, `standard`, zero-filled, min-base flag); commercial C5 shares from `int_poi_c5_share_native`; D4 (sensitivity only) from `int_ewr_socioeco_hamburg.ewr_composite`, which excludes `unemployment_share` (#329).
 - **Grain / cluster:** statistisches Gebiet (scored Gebiete, > 300 residents); clusters = Stadtteil (99), §4.2. Effective N is reported as clusters.
@@ -280,7 +280,7 @@ None of these can change a headline verdict. They are uncorrected and use the un
 | full | H1b | sensitivity | Spearman(Gastronomy|Fast Food POIs per 1,000 residents, status), full frame, no base rule (population-weighted stock, N7) | 0.109 [0.030, 0.195] | 857 | SUPPORTED | population-weighted stock row (thesis 'einwohnergewichtet', §5.2) = A1.1 (iii) per-1k row; counted once (N7) |
 | full | H1c | sensitivity | Spearman(Sports and Recreation POIs per 1,000 residents, status), full frame, no base rule (population-weighted stock, N7) | 0.106 [0.028, 0.183] | 857 | CONTRADICTED | population-weighted stock row (thesis 'einwohnergewichtet', §5.2) = A1.1 (iii) per-1k row; counted once (N7) |
 | full | H1c | sensitivity | Spearman(Sport category without table tennis (organised/commercial facilities, closer to Powell et al.; D3b), status); types removed from numerator and parent: Table Tennis | – (not reported: NO DATA) | 4 | NO DATA |  |
-| full | H1b | sensitivity | Fast Food without döner/kebab-type outlets (robustness, R3) | 0.304 [0.119, 0.469] | 96 | SUPPORTED | R3 robustness, pre-registered mapping commit 2932d7a8c: rho_full 0.416235, rho without this format 0.303859, d -0.112376 (tolerance 0.05); bound, all untagged outlets treated as this format: rho 0.296903 (d -0.119331); bound, no untagged outlet is this format: rho 0.303859 (identical to the row by construction). Result: FAIL (/d/ > 0.05); cuisine-tag coverage at 2025: 73.7% (752 of 1021 fast-food outlets tagged; 190 of this format); snapshots below 60% are descriptive only |
+| full | H1b | sensitivity | Fast Food without döner/kebab-type outlets (robustness, R3) | 0.304 [0.119, 0.469] | 96 | SUPPORTED | R3 robustness, pre-registered mapping commit 2932d7a8c, gated on the matched area set (n 96 of 100): rho_full 0.379756, rho without this format 0.303859, d -0.075897 (tolerance 0.05); unmatched d -0.112376 (n 100 vs 96, not gated); bound, all untagged outlets treated as this format: rho 0.296903 (d -0.082853); bound, no untagged outlet is this format: rho 0.303859 (identical to the row by construction). Result: FAIL (abs(d) > 0.05); cuisine-tag coverage at 2025: 73.7% (752 of 1021 fast-food outlets tagged; 190 of this format); snapshots below 60% are descriptive only |
 | full | H2 | secondary | domain-level OA at window start => binary Dynamik | 0.537 [0.498, 0.576] | 3409 | NOT SIGNIFICANT | Hamburg-specific refugee channel: D1 (3-year change in the share of children with a migration background) and, from the 2019 edition, S3 (incl. AsylbLG recipients) move directly with refugee arrivals once registered as residents (2015-16; from Ukraine from March 2022), not only through SGB II after recognition; closing or moving accommodation moves them the other way; local, near accommodation sites (domain sign-off 355 C3); includes recognised 2015-16 refugees entering SGB II, mainly 2016-2018 (local, near large accommodation sites; domain sign-off 354 C3); includes the 2020-21 pandemic: Dynamik can correlate with the local mix through the labour market (job losses in hospitality/culture) rather than through a change in who lives there (§4.3, counterpart of §3.4); includes the 1 June 2022 Rechtskreiswechsel (Ukrainian refugees into SGB II; BA-Statistik 2022); includes the 1 Jan 2023 Bürgergeld and Wohngeld-Plus reforms and continuing refugee entry into SGB II (§4.3, D7); a null here reads 'not detected at domain resolution'; n_pos=230 |
 | full | H2 | sensitivity | category OA + one base indicator per domain (A1.1 (i)) | 0.487 [0.441, 0.533] | 3409 | NOT SIGNIFICANT | Hamburg-specific refugee channel: D1 (3-year change in the share of children with a migration background) and, from the 2019 edition, S3 (incl. AsylbLG recipients) move directly with refugee arrivals once registered as residents (2015-16; from Ukraine from March 2022), not only through SGB II after recognition; closing or moving accommodation moves them the other way; local, near accommodation sites (domain sign-off 355 C3); includes recognised 2015-16 refugees entering SGB II, mainly 2016-2018 (local, near large accommodation sites; domain sign-off 354 C3); includes the 2020-21 pandemic: Dynamik can correlate with the local mix through the labour market (job losses in hospitality/culture) rather than through a change in who lives there (§4.3, counterpart of §3.4); includes the 1 June 2022 Rechtskreiswechsel (Ukrainian refugees into SGB II; BA-Statistik 2022); includes the 1 Jan 2023 Bürgergeld and Wohngeld-Plus reforms and continuing refugee entry into SGB II (§4.3, D7); n_pos=230 |
 | full | H2 | sensitivity | category OA, complete-case in the four commercial domains (A1.1 (ii)) | – (not reported: NO DATA) | 5 | NO DATA | Hamburg-specific refugee channel: D1 (3-year change in the share of children with a migration background) and, from the 2019 edition, S3 (incl. AsylbLG recipients) move directly with refugee arrivals once registered as residents (2015-16; from Ukraine from March 2022), not only through SGB II after recognition; closing or moving accommodation moves them the other way; local, near accommodation sites (domain sign-off 355 C3); includes recognised 2015-16 refugees entering SGB II, mainly 2016-2018 (local, near large accommodation sites; domain sign-off 354 C3); includes the 2020-21 pandemic: Dynamik can correlate with the local mix through the labour market (job losses in hospitality/culture) rather than through a change in who lives there (§4.3, counterpart of §3.4); includes the 1 June 2022 Rechtskreiswechsel (Ukrainian refugees into SGB II; BA-Statistik 2022); includes the 1 Jan 2023 Bürgergeld and Wohngeld-Plus reforms and continuing refugee entry into SGB II (§4.3, D7); n_pos=1; low power (CI NA or wider than 0.25, §4.4) |
@@ -329,7 +329,7 @@ None of these can change a headline verdict. They are uncorrected and use the un
 | modern | H1b | sensitivity | Spearman(Gastronomy|Fast Food POIs per 1,000 residents, status), full frame, no base rule (population-weighted stock, N7) | 0.109 [0.030, 0.195] | 857 | SUPPORTED | population-weighted stock row (thesis 'einwohnergewichtet', §5.2) = A1.1 (iii) per-1k row; counted once (N7) |
 | modern | H1c | sensitivity | Spearman(Sports and Recreation POIs per 1,000 residents, status), full frame, no base rule (population-weighted stock, N7) | 0.106 [0.028, 0.183] | 857 | CONTRADICTED | population-weighted stock row (thesis 'einwohnergewichtet', §5.2) = A1.1 (iii) per-1k row; counted once (N7) |
 | modern | H1c | sensitivity | Spearman(Sport category without table tennis (organised/commercial facilities, closer to Powell et al.; D3b), status); types removed from numerator and parent: Table Tennis | – (not reported: NO DATA) | 4 | NO DATA |  |
-| modern | H1b | sensitivity | Fast Food without döner/kebab-type outlets (robustness, R3) | 0.304 [0.119, 0.469] | 96 | SUPPORTED | R3 robustness, pre-registered mapping commit 2932d7a8c: rho_full 0.416235, rho without this format 0.303859, d -0.112376 (tolerance 0.05); bound, all untagged outlets treated as this format: rho 0.296903 (d -0.119331); bound, no untagged outlet is this format: rho 0.303859 (identical to the row by construction). Result: FAIL (/d/ > 0.05); cuisine-tag coverage at 2025: 73.7% (752 of 1021 fast-food outlets tagged; 190 of this format); snapshots below 60% are descriptive only |
+| modern | H1b | sensitivity | Fast Food without döner/kebab-type outlets (robustness, R3) | 0.304 [0.119, 0.469] | 96 | SUPPORTED | R3 robustness, pre-registered mapping commit 2932d7a8c, gated on the matched area set (n 96 of 100): rho_full 0.379756, rho without this format 0.303859, d -0.075897 (tolerance 0.05); unmatched d -0.112376 (n 100 vs 96, not gated); bound, all untagged outlets treated as this format: rho 0.296903 (d -0.082853); bound, no untagged outlet is this format: rho 0.303859 (identical to the row by construction). Result: FAIL (abs(d) > 0.05); cuisine-tag coverage at 2025: 73.7% (752 of 1021 fast-food outlets tagged; 190 of this format); snapshots below 60% are descriptive only |
 | modern | H2 | secondary | domain-level OA at window start => binary Dynamik | 0.496 [0.446, 0.546] | 1710 | NOT SIGNIFICANT | includes the 2020-21 pandemic: Dynamik can correlate with the local mix through the labour market (job losses in hospitality/culture) rather than through a change in who lives there (§4.3, counterpart of §3.4); Hamburg-specific refugee channel: D1 (3-year change in the share of children with a migration background) and, from the 2019 edition, S3 (incl. AsylbLG recipients) move directly with refugee arrivals once registered as residents (2015-16; from Ukraine from March 2022), not only through SGB II after recognition; closing or moving accommodation moves them the other way; local, near accommodation sites (domain sign-off 355 C3); includes the 1 June 2022 Rechtskreiswechsel (Ukrainian refugees into SGB II; BA-Statistik 2022); includes the 1 Jan 2023 Bürgergeld and Wohngeld-Plus reforms and continuing refugee entry into SGB II (§4.3, D7); a null here reads 'not detected at domain resolution'; n_pos=103 |
 | modern | H2 | sensitivity | category OA + one base indicator per domain (A1.1 (i)) | 0.563 [0.502, 0.625] | 1710 | SUPPORTED | includes the 2020-21 pandemic: Dynamik can correlate with the local mix through the labour market (job losses in hospitality/culture) rather than through a change in who lives there (§4.3, counterpart of §3.4); Hamburg-specific refugee channel: D1 (3-year change in the share of children with a migration background) and, from the 2019 edition, S3 (incl. AsylbLG recipients) move directly with refugee arrivals once registered as residents (2015-16; from Ukraine from March 2022), not only through SGB II after recognition; closing or moving accommodation moves them the other way; local, near accommodation sites (domain sign-off 355 C3); includes the 1 June 2022 Rechtskreiswechsel (Ukrainian refugees into SGB II; BA-Statistik 2022); includes the 1 Jan 2023 Bürgergeld and Wohngeld-Plus reforms and continuing refugee entry into SGB II (§4.3, D7); n_pos=103 |
 | modern | H2 | sensitivity | category OA, complete-case in the four commercial domains (A1.1 (ii)) | – (not reported: NO DATA) | 4 | NO DATA | includes the 2020-21 pandemic: Dynamik can correlate with the local mix through the labour market (job losses in hospitality/culture) rather than through a change in who lives there (§4.3, counterpart of §3.4); Hamburg-specific refugee channel: D1 (3-year change in the share of children with a migration background) and, from the 2019 edition, S3 (incl. AsylbLG recipients) move directly with refugee arrivals once registered as residents (2015-16; from Ukraine from March 2022), not only through SGB II after recognition; closing or moving accommodation moves them the other way; local, near accommodation sites (domain sign-off 355 C3); includes the 1 June 2022 Rechtskreiswechsel (Ukrainian refugees into SGB II; BA-Statistik 2022); includes the 1 Jan 2023 Bürgergeld and Wohngeld-Plus reforms and continuing refugee entry into SGB II (§4.3, D7); n_pos=1; low power (CI NA or wider than 0.25, §4.4) |
@@ -365,30 +365,34 @@ H1b robustness check: fast food without döner/kebab-type outlets. We remove one
 
 **full**, evaluated at the H1 snapshot 2025.
 
-| rho_full | rho without | d | rho, all untagged = format | d (bound, not gated) | verdict |
-|---|---|---|---|---|---|
-| 0.416 | 0.304 | -0.112 | 0.297 | -0.119 | FAIL |
+Gated on the matched area set: the 96 areas valid in both rows (full n 100, without-format n 96; the without-format row loses areas whose reduced Gastronomy base falls below 10 outlets).
 
-Rule (fixed before the run, mapping commit 2932d7a8c): PASS needs the sign unchanged in the primary row and both bounds, |d| <= 0.05, and the primary CI still excluding 0 if rho_full's does; |rho_full| < 0.05 is uninformative. The bound with no untagged outlet in this format equals the primary row by construction. Reasons: |d| > 0.05. A FAIL reads: H1b is sensitive to removing one food format.
+| rho_full (matched) | rho without (matched) | d (gated) | d (unmatched, not gated) | rho, all untagged = format | d (bound, not gated) | verdict |
+|---|---|---|---|---|---|---|
+| 0.380 | 0.304 | -0.076 | -0.112 | 0.297 | -0.083 | FAIL |
+
+Rule (fixed before the run, mapping commit 2932d7a8c; matched-set clarification fixed before the re-run): PASS needs the sign unchanged in the primary row and both bounds, abs(d) <= 0.05, and the primary CI still excluding 0 if rho_full's does, all on the matched set; abs(rho_full) < 0.05 is uninformative; a matched set below 80% of the full n is not comparable. The bound with no untagged outlet in this format equals the primary row by construction. Reasons: abs(d) > 0.05. A FAIL reads: H1b is sensitive to removing one food format.
 
 Stability over the primary snapshots (cuisine-tag coverage at least 60%):
 
-| Snapshot | Coverage | n tagged | n of this format | rho_full | rho without | d | rho, all untagged | verdict |
-|---|---|---|---|---|---|---|---|---|
-| 2015 | 60.9% | 354 | 63 | 0.360 | 0.364 | 0.004 | 0.208 | PASS |
-| 2016 | 63.7% | 437 | 84 | 0.364 | 0.369 | 0.005 | 0.330 | PASS |
-| 2017 | 62.5% | 493 | 90 | 0.356 | 0.375 | 0.019 | 0.438 | PASS |
-| 2018 | 63.2% | 523 | 97 | 0.341 | 0.301 | -0.040 | 0.297 | PASS |
-| 2019 | 63.7% | 559 | 109 | 0.344 | 0.274 | -0.070 | 0.290 | FAIL |
-| 2020 | 69.5% | 621 | 148 | 0.381 | 0.307 | -0.074 | 0.297 | FAIL |
-| 2021 | 70.9% | 664 | 160 | 0.400 | 0.262 | -0.139 | 0.244 | FAIL |
-| 2022 | 73.9% | 673 | 170 | 0.440 | 0.279 | -0.160 | 0.268 | FAIL |
-| 2023 | 75.1% | 695 | 175 | 0.458 | 0.313 | -0.145 | 0.305 | FAIL |
-| 2024 | 74.3% | 723 | 178 | 0.482 | 0.354 | -0.128 | 0.374 | FAIL |
-| 2025 | 73.7% | 752 | 190 | 0.416 | 0.304 | -0.112 | 0.297 | FAIL |
-| 2026 | 73.9% | 807 | 206 | 0.406 | 0.329 | -0.078 | 0.278 | FAIL |
+| Snapshot | Coverage | n tagged | n of this format | n matched | rho_full | rho without | d (gated) | d (unmatched) | rho, all untagged | verdict |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 2015 | 60.9% | 354 | 63 | 50 | 0.361 | 0.364 | 0.004 | 0.004 | 0.208 | PASS |
+| 2016 | 63.7% | 437 | 84 | 57 | 0.367 | 0.369 | 0.002 | 0.005 | 0.330 | PASS |
+| 2017 | 62.5% | 493 | 90 | 64 | 0.377 | 0.375 | -0.001 | 0.019 | 0.438 | PASS |
+| 2018 | 63.2% | 523 | 97 | 70 | 0.345 | 0.301 | -0.044 | -0.040 | 0.297 | PASS |
+| 2019 | 63.7% | 559 | 109 | 79 | 0.328 | 0.274 | -0.054 | -0.070 | 0.290 | FAIL |
+| 2020 | 69.5% | 621 | 148 | 81 | 0.383 | 0.307 | -0.076 | -0.074 | 0.297 | FAIL |
+| 2021 | 70.9% | 664 | 160 | 75 | 0.372 | 0.262 | -0.110 | -0.139 | 0.244 | FAIL |
+| 2022 | 73.9% | 673 | 170 | 82 | 0.424 | 0.279 | -0.145 | -0.160 | 0.268 | FAIL |
+| 2023 | 75.1% | 695 | 175 | 79 | 0.441 | 0.313 | -0.127 | -0.145 | 0.305 | FAIL |
+| 2024 | 74.3% | 723 | 178 | 87 | 0.455 | 0.354 | -0.101 | -0.128 | 0.374 | FAIL |
+| 2025 | 73.7% | 752 | 190 | 96 | 0.380 | 0.304 | -0.076 | -0.112 | 0.297 | FAIL |
+| 2026 | 73.9% | 807 | 206 | 99 | 0.382 | 0.329 | -0.053 | -0.078 | 0.278 | FAIL |
 
-Snapshots below 60% coverage are descriptive only and are not interpreted; the area geometry of this panel limits the table to snapshots with outlet-level areas.
+The 60% rule is applied literally: the lowest primary snapshot is 2015 (60.9%), so it counts as primary although it is close to the threshold; snapshots below 60% are descriptive only and are not interpreted.
+
+The table lists only snapshots for which the panel's own area boundaries are available for each outlet. A panel on the 2021 Berlin boundaries therefore starts in 2021: earlier outlet positions were assigned to the older boundaries, and re-allocating them would need area weights rather than outlet counts.
 
 Spatial missingness (report only, no gate): Spearman rho between area-level cuisine-tag coverage and status, areas with at least 5 fast-food outlets, same area subset as H1b.
 
@@ -409,30 +413,34 @@ Spatial missingness (report only, no gate): Spearman rho between area-level cuis
 
 **modern**, evaluated at the H1 snapshot 2025.
 
-| rho_full | rho without | d | rho, all untagged = format | d (bound, not gated) | verdict |
-|---|---|---|---|---|---|
-| 0.416 | 0.304 | -0.112 | 0.297 | -0.119 | FAIL |
+Gated on the matched area set: the 96 areas valid in both rows (full n 100, without-format n 96; the without-format row loses areas whose reduced Gastronomy base falls below 10 outlets).
 
-Rule (fixed before the run, mapping commit 2932d7a8c): PASS needs the sign unchanged in the primary row and both bounds, |d| <= 0.05, and the primary CI still excluding 0 if rho_full's does; |rho_full| < 0.05 is uninformative. The bound with no untagged outlet in this format equals the primary row by construction. Reasons: |d| > 0.05. A FAIL reads: H1b is sensitive to removing one food format.
+| rho_full (matched) | rho without (matched) | d (gated) | d (unmatched, not gated) | rho, all untagged = format | d (bound, not gated) | verdict |
+|---|---|---|---|---|---|---|
+| 0.380 | 0.304 | -0.076 | -0.112 | 0.297 | -0.083 | FAIL |
+
+Rule (fixed before the run, mapping commit 2932d7a8c; matched-set clarification fixed before the re-run): PASS needs the sign unchanged in the primary row and both bounds, abs(d) <= 0.05, and the primary CI still excluding 0 if rho_full's does, all on the matched set; abs(rho_full) < 0.05 is uninformative; a matched set below 80% of the full n is not comparable. The bound with no untagged outlet in this format equals the primary row by construction. Reasons: abs(d) > 0.05. A FAIL reads: H1b is sensitive to removing one food format.
 
 Stability over the primary snapshots (cuisine-tag coverage at least 60%):
 
-| Snapshot | Coverage | n tagged | n of this format | rho_full | rho without | d | rho, all untagged | verdict |
-|---|---|---|---|---|---|---|---|---|
-| 2015 | 60.9% | 354 | 63 | 0.360 | 0.364 | 0.004 | 0.208 | PASS |
-| 2016 | 63.7% | 437 | 84 | 0.364 | 0.369 | 0.005 | 0.330 | PASS |
-| 2017 | 62.5% | 493 | 90 | 0.356 | 0.375 | 0.019 | 0.438 | PASS |
-| 2018 | 63.2% | 523 | 97 | 0.341 | 0.301 | -0.040 | 0.297 | PASS |
-| 2019 | 63.7% | 559 | 109 | 0.344 | 0.274 | -0.070 | 0.290 | FAIL |
-| 2020 | 69.5% | 621 | 148 | 0.381 | 0.307 | -0.074 | 0.297 | FAIL |
-| 2021 | 70.9% | 664 | 160 | 0.400 | 0.262 | -0.139 | 0.244 | FAIL |
-| 2022 | 73.9% | 673 | 170 | 0.440 | 0.279 | -0.160 | 0.268 | FAIL |
-| 2023 | 75.1% | 695 | 175 | 0.458 | 0.313 | -0.145 | 0.305 | FAIL |
-| 2024 | 74.3% | 723 | 178 | 0.482 | 0.354 | -0.128 | 0.374 | FAIL |
-| 2025 | 73.7% | 752 | 190 | 0.416 | 0.304 | -0.112 | 0.297 | FAIL |
-| 2026 | 73.9% | 807 | 206 | 0.406 | 0.329 | -0.078 | 0.278 | FAIL |
+| Snapshot | Coverage | n tagged | n of this format | n matched | rho_full | rho without | d (gated) | d (unmatched) | rho, all untagged | verdict |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 2015 | 60.9% | 354 | 63 | 50 | 0.361 | 0.364 | 0.004 | 0.004 | 0.208 | PASS |
+| 2016 | 63.7% | 437 | 84 | 57 | 0.367 | 0.369 | 0.002 | 0.005 | 0.330 | PASS |
+| 2017 | 62.5% | 493 | 90 | 64 | 0.377 | 0.375 | -0.001 | 0.019 | 0.438 | PASS |
+| 2018 | 63.2% | 523 | 97 | 70 | 0.345 | 0.301 | -0.044 | -0.040 | 0.297 | PASS |
+| 2019 | 63.7% | 559 | 109 | 79 | 0.328 | 0.274 | -0.054 | -0.070 | 0.290 | FAIL |
+| 2020 | 69.5% | 621 | 148 | 81 | 0.383 | 0.307 | -0.076 | -0.074 | 0.297 | FAIL |
+| 2021 | 70.9% | 664 | 160 | 75 | 0.372 | 0.262 | -0.110 | -0.139 | 0.244 | FAIL |
+| 2022 | 73.9% | 673 | 170 | 82 | 0.424 | 0.279 | -0.145 | -0.160 | 0.268 | FAIL |
+| 2023 | 75.1% | 695 | 175 | 79 | 0.441 | 0.313 | -0.127 | -0.145 | 0.305 | FAIL |
+| 2024 | 74.3% | 723 | 178 | 87 | 0.455 | 0.354 | -0.101 | -0.128 | 0.374 | FAIL |
+| 2025 | 73.7% | 752 | 190 | 96 | 0.380 | 0.304 | -0.076 | -0.112 | 0.297 | FAIL |
+| 2026 | 73.9% | 807 | 206 | 99 | 0.382 | 0.329 | -0.053 | -0.078 | 0.278 | FAIL |
 
-Snapshots below 60% coverage are descriptive only and are not interpreted; the area geometry of this panel limits the table to snapshots with outlet-level areas.
+The 60% rule is applied literally: the lowest primary snapshot is 2015 (60.9%), so it counts as primary although it is close to the threshold; snapshots below 60% are descriptive only and are not interpreted.
+
+The table lists only snapshots for which the panel's own area boundaries are available for each outlet. A panel on the 2021 Berlin boundaries therefore starts in 2021: earlier outlet positions were assigned to the older boundaries, and re-allocating them would need area weights rather than outlet counts.
 
 Spatial missingness (report only, no gate): Spearman rho between area-level cuisine-tag coverage and status, areas with at least 5 fast-food outlets, same area subset as H1b.
 
