@@ -1911,7 +1911,7 @@ def test_h1b_robustness_pass():
 @pytest.mark.parametrize(
     ("full", "without", "bound", "why"),
     [
-        (_r(0.27, 0.1, 0.4), _r(0.20, 0.05, 0.4), _r(0.2), "|d|"),  # |d| = 0.07 > 0.05
+        (_r(0.27, 0.1, 0.4), _r(0.20, 0.05, 0.4), _r(0.2), "abs(d)"),  # |d| = 0.07 > 0.05
         (_r(0.27, 0.1, 0.4), _r(0.26, -0.01, 0.4), _r(0.2), "CI"),  # CI no longer excludes 0
         (_r(0.27, 0.1, 0.4), _r(0.26, 0.1, 0.4), _r(-0.02), "bound"),  # sign flips in a bound
         (_r(0.27, 0.1, 0.4), _r(-0.01, -0.1, 0.1), _r(0.2), "sign"),
@@ -1926,3 +1926,28 @@ def test_h1b_robustness_fail(full, without, bound, why):
 def test_h1b_robustness_uninformative_and_not_testable():
     assert S.h1b_robustness_verdict(_r(0.04), _r(0.04), _r(0.04))["verdict"] == "uninformative"
     assert S.h1b_robustness_verdict(_r(None), _r(0.1), _r(0.1))["verdict"] == "not testable"
+
+
+def test_h1b_robustness_not_comparable_when_matched_set_small():
+    full = {**_r(0.27, 0.1, 0.4), "n": 70}
+    v = S.h1b_robustness_verdict(full, _r(0.26, 0.1, 0.4), _r(0.2), n_full=100)
+    assert v["verdict"] == "not comparable"
+    ok = S.h1b_robustness_verdict({**full, "n": 80}, _r(0.26, 0.1, 0.4), _r(0.2), n_full=100)
+    assert ok["verdict"] == "PASS"
+
+
+def test_h1b_row_without_connection_is_not_testable_note():
+    """F1 guard: a panel without a warehouse connection emits an explicit not-testable row."""
+
+    class _P:
+        city, panel, h1_snapshot = "BER", "modern", 2025
+        grain = cluster_unit = ""
+
+    class _D:
+        con = None
+
+    run = S.SuiteRun.__new__(S.SuiteRun)
+    run.p, run.d, run.rows, run.meta, run.n_boot, run.run_sha = _P, _D, [], {}, 9, "x"
+    run._h1b_robustness(None, None, None, "status", "w")
+    assert run.meta["h1b_robustness"]["verdict"] == "not testable"
+    assert "no warehouse connection" in run.rows[-1]["notes"][0]

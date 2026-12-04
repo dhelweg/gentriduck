@@ -136,6 +136,8 @@ H1B_MAPPING_SHA = "2932d7a8c"  # commit that introduced the seed; the seed must 
 H1B_D_TOL = 0.05  # |rho_without - rho_full| tolerance (about 20% of the thesis rho 0.27)
 H1B_MIN_ABS_RHO = 0.05  # |rho_full| below this -> "uninformative", never PASS
 H1B_COVERAGE_MIN = 0.60  # cuisine-tag coverage of fast-food POIs, per city x snapshot
+H1B_MIN_MATCHED_SHARE = 0.80  # matched set S below this share of the full n -> "not comparable"
+H1B_SEED_SHA256 = "150119762704dcbd618a3c3c00b3624ff6185f941a3d80951770a048329c2f22"
 H1B_MIN_FF_PER_AREA = 5  # D4b: areas with fewer fast-food POIs are too noisy for coverage
 H1B_SEED = REPO / "transform" / "seeds" / "seed_fast_food_cuisine_map.csv"
 # Analysis-side city config (ADR-0005: city specifics live in config): the POI-to-area table of
@@ -661,29 +663,47 @@ def _ci_excludes_zero(res: dict) -> bool:
     return lo is not None and hi is not None and (lo > 0 or hi < 0)
 
 
-def h1b_robustness_verdict(full: dict, without: dict, bound_all: dict) -> dict:
-    """#366 pre-registered pass rule (docs/epic-c/366-design-consult.md, Pre-registration 2).
+def h1b_robustness_verdict(
+    full: dict, without: dict, bound_all: dict, n_full: int | None = None
+) -> dict:
+    """#366 pre-registered pass rule on the MATCHED area set S (docs/epic-c/366-design-consult.md,
+    Pre-registration 2 and the clarification before the re-run).
 
-    full / without / bound_all are rho_test results: rho_full, rho with the doner_kebab outlets
-    removed (untagged kept; this is also the 'no untagged outlet is this format' bound), and the
-    bound that treats every untagged outlet as this format. d = rho_without - rho_full.
-    PASS needs: sign unchanged in the primary row and in both bounds; |d| <= H1B_D_TOL; and the
-    primary CI still excludes 0 if rho_full's CI does. |rho_full| < H1B_MIN_ABS_RHO is
-    'uninformative', never PASS. The bounds' own d is reported by the caller, not gated.
+    full / without / bound_all are rho_test results computed on the same areas S (the areas valid in
+    both rows): rho_full(S), rho with the doner_kebab outlets removed (untagged kept; also the 'no
+    untagged outlet is this format' bound), and the bound that treats every untagged outlet as this
+    format. d = rho_without(S) - rho_full(S). PASS needs: sign unchanged in the primary row and in
+    both bounds; abs(d) <= H1B_D_TOL; and the primary CI still excluding 0 if rho_full's CI does.
+    abs(rho_full(S)) < H1B_MIN_ABS_RHO is 'uninformative', never PASS. If |S| is below
+    H1B_MIN_MATCHED_SHARE of n_full the row is 'not comparable'. The bounds' own d is reported by
+    the caller, not gated.
     """
     rf, rw, rb = full.get("estimate"), without.get("estimate"), bound_all.get("estimate")
     if rf is None or rw is None or not np.isfinite(rf) or not np.isfinite(rw):
         return {"verdict": "not testable", "d": None, "reasons": ["no estimate"]}
     d = float(rw - rf)
+    n_s = full.get("n") or 0
+    if n_full and n_s < H1B_MIN_MATCHED_SHARE * n_full:
+        return {
+            "verdict": "not comparable",
+            "d": d,
+            "reasons": [
+                f"matched set {n_s} is below {int(100 * H1B_MIN_MATCHED_SHARE)}% of n {n_full}"
+            ],
+        }
     if abs(rf) < H1B_MIN_ABS_RHO:
-        return {"verdict": "uninformative", "d": d, "reasons": [f"|rho_full| < {H1B_MIN_ABS_RHO}"]}
+        return {
+            "verdict": "uninformative",
+            "d": d,
+            "reasons": [f"abs(rho_full) < {H1B_MIN_ABS_RHO}"],
+        }
     reasons: list[str] = []
     if _sgn(rw) != _sgn(rf):
         reasons.append("sign changes in the primary row")
     if rb is None or not np.isfinite(rb) or _sgn(rb) != _sgn(rf):
         reasons.append("sign changes (or is undefined) in the all-untagged bound")
     if abs(d) > H1B_D_TOL + 1e-12:
-        reasons.append(f"|d| > {H1B_D_TOL}")
+        reasons.append(f"abs(d) > {H1B_D_TOL}")
     if _ci_excludes_zero(full) and not _ci_excludes_zero(without):
         reasons.append("the primary CI no longer excludes 0")
     return {"verdict": "FAIL" if reasons else "PASS", "d": d, "reasons": reasons}
@@ -912,7 +932,19 @@ def _load_types(con, city: str, vintage: str, years: list[int]) -> pd.DataFrame:
 
 
 def _mapping_sha_check() -> str:
-    """The cuisine map must still be the pre-registered file (#366): log its last commit."""
+    """The cuisine map must still be the pre-registered file (#366): fail loudly otherwise.
+
+    Two independent checks: the last commit touching the seed is the pre-registered mapping commit
+    (git), and the sha256 of the file content (line endings normalised) equals the pinned value.
+    An unreadable git history is an error, never a silent pass."""
+    import hashlib
+
+    digest = hashlib.sha256(H1B_SEED.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
+    if digest != H1B_SEED_SHA256:
+        raise RuntimeError(
+            f"seed_fast_food_cuisine_map content sha256 {digest} differs from the pre-registered "
+            f"{H1B_SEED_SHA256}: the mapping may not change after the pre-registration"
+        )
     try:
         last = subprocess.run(  # noqa: S603 -- fixed git argv, no user input
             ["git", "log", "-1", "--format=%h", "--", str(H1B_SEED.relative_to(REPO))],  # noqa: S607
@@ -921,12 +953,13 @@ def _mapping_sha_check() -> str:
             text=True,
             check=True,
         ).stdout.strip()
-    except (OSError, subprocess.CalledProcessError):
-        return "unknown"
-    assert last.startswith(H1B_MAPPING_SHA) or H1B_MAPPING_SHA.startswith(last), (  # noqa: S101 -- R-C3
-        f"seed_fast_food_cuisine_map changed after the pre-registered mapping commit "
-        f"{H1B_MAPPING_SHA} (last commit {last}); the mapping may not change after a run"
-    )
+    except (OSError, subprocess.CalledProcessError) as exc:
+        raise RuntimeError(f"cannot verify the mapping commit via git: {exc}") from exc
+    if not last or not (last.startswith(H1B_MAPPING_SHA) or H1B_MAPPING_SHA.startswith(last)):
+        raise RuntimeError(
+            f"seed_fast_food_cuisine_map last commit is {last!r}, not the pre-registered "
+            f"mapping commit {H1B_MAPPING_SHA}"
+        )
     return last
 
 
@@ -2008,6 +2041,27 @@ class SuiteRun:
         pname = "oa_fastfood_no_kebab"
         meta: dict = {"label": H1B_ROW_LABEL, "snapshot": p.h1_snapshot, "stability": []}
         self.meta["h1b_robustness"] = meta
+        if d.con is None:
+            # Explicit, tested guard (#366 F1): a panel built without a warehouse connection
+            # (synthetic/crafted test panels) cannot read the cuisine sub-type; say so, never crash.
+            meta["verdict"] = "not testable"
+            meta["reason"] = "no warehouse connection"
+            self.add(
+                "H1b",
+                "sensitivity",
+                H1B_ROW_LABEL,
+                pname,
+                out_name,
+                "",
+                "spearman",
+                {"n": 0, "n_clusters": 0},
+                "positive",
+                win,
+                notes=[
+                    "not testable: no warehouse connection, so the cuisine sub-type is unavailable"
+                ],
+            )
+            return
         mapping_sha = _mapping_sha_check()
         meta["mapping_sha"] = mapping_sha
         cov = d.con.execute(
@@ -2080,39 +2134,77 @@ class SuiteRun:
                 "recomputed Fast Food LQ differs from int_poi_oa_native_panel"
             )
         self.guard([pname], [], out_name)
-        res_full = {
+        res_full_prim = {
             k: prim_row[k] for k in ("estimate", "ci_low", "ci_high", "p_boot", "n", "n_clusters")
         }
-        res_nk = rho(self._lq_x(c1, areas, "n_doner"))  # untagged kept = the "none" bound
-        res_hi = rho(
-            self._lq_x(at(h1).assign(n_both=lambda t: t.n_doner + t.n_untagged), areas, "n_both")
-        )
-        vd = h1b_robustness_verdict(res_full, res_nk, res_hi)
-        d_hi = (
-            None if res_hi["estimate"] is None else float(res_hi["estimate"] - res_full["estimate"])
-        )
+
+        def evaluate(cy, res_full_u=None, extra_drop=None):
+            """Pre-registered evaluation on the matched set S (clarification before the re-run):
+            S = areas valid in both the full and the without-format row (min-base on the reduced
+            parent included), fixed from these two rows only, before any bound is computed.
+            Gated: d(S) = rho_without(S) - rho_full(S) and the bounds on S. Ungated: the
+            unmatched d (each row on its own n)."""
+            xf = self._lq_x(cy, areas, None)
+            xn = self._lq_x(cy, areas, "n_doner")
+            in_s = np.isfinite(xf) & np.isfinite(xn)
+            on_s = lambda x: np.where(in_s, x, np.nan)  # noqa: E731
+            r_fu = res_full_u if res_full_u is not None else rho(xf)
+            r_nu = rho(xn)
+            r_f, r_n = rho(on_s(xf)), rho(on_s(xn))
+            both = cy.assign(n_both=lambda t: t.n_doner + t.n_untagged)
+            r_h = rho(on_s(self._lq_x(both, areas, "n_both")))
+            v = h1b_robustness_verdict(r_f, r_n, r_h, n_full=r_fu["n"])
+            out = {
+                "full_u": r_fu,
+                "without_u": r_nu,
+                "full_s": r_f,
+                "without_s": r_n,
+                "bound_s": r_h,
+                "verdict": v,
+                "d_unmatched": (
+                    None
+                    if r_nu["estimate"] is None or r_fu["estimate"] is None
+                    else float(r_nu["estimate"] - r_fu["estimate"])
+                ),
+                "d_bound": (
+                    None
+                    if r_h["estimate"] is None or r_f["estimate"] is None
+                    else float(r_h["estimate"] - r_f["estimate"])
+                ),
+            }
+            if extra_drop is not None:  # D1a diagnostic, same S, log only
+                out["diag"] = rho(on_s(self._lq_x(extra_drop, areas, "n_q")))
+            return out
+
+        ev = evaluate(at(h1), res_full_prim, at(h1).assign(n_q=lambda t: t.n_doner + t.n_qual_only))
+        res_nk = ev["without_s"]
+        vd = ev["verdict"]
         meta.update(
-            rho_full=res_full["estimate"],
+            rho_full=ev["full_s"]["estimate"],
             rho_without=res_nk["estimate"],
             d=vd["d"],
-            ci_full=[res_full["ci_low"], res_full["ci_high"]],
+            d_unmatched=ev["d_unmatched"],
+            n_matched=ev["full_s"]["n"],
+            n_full=res_full_prim["n"],
+            n_without=ev["without_u"]["n"],
+            rho_full_unmatched=res_full_prim["estimate"],
+            rho_without_unmatched=ev["without_u"]["estimate"],
+            ci_full=[ev["full_s"]["ci_low"], ev["full_s"]["ci_high"]],
             ci_without=[res_nk["ci_low"], res_nk["ci_high"]],
             bound_none_rho=res_nk["estimate"],
-            bound_all_rho=res_hi["estimate"],
-            bound_all_ci=[res_hi["ci_low"], res_hi["ci_high"]],
-            bound_all_d=d_hi,
-            n_full=res_full["n"],
-            n_without=res_nk["n"],
+            bound_all_rho=ev["bound_s"]["estimate"],
+            bound_all_ci=[ev["bound_s"]["ci_low"], ev["bound_s"]["ci_high"]],
+            bound_all_d=ev["d_bound"],
             verdict=vd["verdict"],
             reasons=vd["reasons"],
             coverage=c_h1,
         )
         # D1a: internal diagnostic, analysis LOG ONLY (never in tables, CSVs, metadata or exports).
-        c_q = at(h1).assign(n_q=lambda t: t.n_doner + t.n_qual_only)
-        res_diag = rho(self._lq_x(c_q, areas, "n_q"))
-        vd_diag = h1b_robustness_verdict(res_full, res_diag, res_hi)
+        vd_diag = h1b_robustness_verdict(
+            ev["full_s"], ev["diag"], ev["bound_s"], n_full=res_full_prim["n"]
+        )
         print(
-            f"  [log-only] diag_cuisine_tag_ambiguity_upper @ {h1}: rho={_fmt(res_diag['estimate'])} "
+            f"  [log-only] diag_cuisine_tag_ambiguity_upper @ {h1}: rho={_fmt(ev['diag']['estimate'])} "
             f"d={_fmt(vd_diag['d'])} -> {vd_diag['verdict']}",
             flush=True,
         )
@@ -2122,16 +2214,9 @@ class SuiteRun:
                 "does not; maintainer decision required before any publication (domain D1a)",
                 flush=True,
             )
-        # stability table over the primary snapshots (full recomputed vs without vs all-untagged)
+        # stability table over the primary snapshots, same matched-set rule per snapshot
         for y in meta["primary_snapshots"]:
-            cy = at(y)
-            xf = self._lq_x(cy, areas, None)
-            r_f = rho(xf)
-            r_n = rho(self._lq_x(cy, areas, "n_doner"))
-            r_h = rho(
-                self._lq_x(cy.assign(n_both=lambda t: t.n_doner + t.n_untagged), areas, "n_both")
-            )
-            vy = h1b_robustness_verdict(r_f, r_n, r_h)
+            e = evaluate(at(y))
             cy_cov = meta["coverage_by_snapshot"][y]
             meta["stability"].append(
                 {
@@ -2139,12 +2224,14 @@ class SuiteRun:
                     "coverage": cy_cov["coverage"],
                     "n_tagged": cy_cov["n_tagged"],
                     "n_doner_kebab": cy_cov["n_doner_kebab"],
-                    "rho_full": r_f["estimate"],
-                    "rho_without": r_n["estimate"],
-                    "d": vy["d"],
-                    "rho_all_untagged": r_h["estimate"],
-                    "verdict": vy["verdict"],
-                    "n": r_f["n"],
+                    "rho_full": e["full_s"]["estimate"],
+                    "rho_without": e["without_s"]["estimate"],
+                    "d": e["verdict"]["d"],
+                    "d_unmatched": e["d_unmatched"],
+                    "rho_all_untagged": e["bound_s"]["estimate"],
+                    "verdict": e["verdict"]["verdict"],
+                    "n": e["full_s"]["n"],
+                    "n_full": e["full_u"]["n"],
                 }
             )
         # D4b: PLR-level cuisine-tag coverage vs status (report only, aggregate output only)
@@ -2167,11 +2254,13 @@ class SuiteRun:
         meta["spatial_missingness"] = sp
         ch = f"{100 * c_h1['coverage']:.1f}%"
         notes = [
-            f"R3 robustness, pre-registered mapping commit {mapping_sha}: rho_full {_fmt(res_full['estimate'])}, "
-            f"rho without this format {_fmt(res_nk['estimate'])}, d {_fmt(vd['d'])} (tolerance {H1B_D_TOL}); "
-            f"bound, all untagged outlets treated as this format: rho {_fmt(res_hi['estimate'])} "
-            f"(d {_fmt(d_hi)}); bound, no untagged outlet is this format: rho {_fmt(res_nk['estimate'])} "
-            "(identical to the row by construction). "
+            f"R3 robustness, pre-registered mapping commit {mapping_sha}, gated on the matched area set "
+            f"(n {meta['n_matched']} of {meta['n_full']}): rho_full {_fmt(meta['rho_full'])}, "
+            f"rho without this format {_fmt(meta['rho_without'])}, d {_fmt(vd['d'])} (tolerance {H1B_D_TOL}); "
+            f"unmatched d {_fmt(meta['d_unmatched'])} (n {meta['n_full']} vs {meta['n_without']}, not gated); "
+            f"bound, all untagged outlets treated as this format: rho {_fmt(meta['bound_all_rho'])} "
+            f"(d {_fmt(meta['bound_all_d'])}); bound, no untagged outlet is this format: rho "
+            f"{_fmt(meta['rho_without'])} (identical to the row by construction). "
             f"Result: {vd['verdict']}"
             + (f" ({'; '.join(vd['reasons'])})" if vd["reasons"] else ""),
             f"cuisine-tag coverage at {h1}: {ch} ({c_h1['n_tagged']} of {c_h1['n_fast_food']} fast-food "
@@ -3600,24 +3689,38 @@ def _h1b_robustness_md(metas: dict[str, dict]) -> list[str]:
         a("")
         if m.get("verdict") == "not testable" and "rho_full" not in m:
             a(
-                "Not testable: cuisine-tag coverage at the H1 snapshot is below the pre-registered 60%."
+                "Not testable: "
+                + m.get(
+                    "reason",
+                    "cuisine-tag coverage at the H1 snapshot is below the pre-registered 60%.",
+                )
             )
             a("")
             continue
         a(
-            "| rho_full | rho without | d | rho, all untagged = format | d (bound, not gated) | verdict |"
-        )
-        a("|---|---|---|---|---|---|")
-        a(
-            f"| {_f(m['rho_full'])} | {_f(m['rho_without'])} | {_f(m['d'])} | {_f(m['bound_all_rho'])} "
-            f"| {_f(m['bound_all_d'])} | {m['verdict']} |"
+            f"Gated on the matched area set: the {m['n_matched']} areas valid in both rows (full n "
+            f"{m['n_full']}, without-format n {m['n_without']}; the without-format row loses areas "
+            "whose reduced Gastronomy base falls below 10 outlets)."
         )
         a("")
         a(
-            f"Rule (fixed before the run, mapping commit {m.get('mapping_sha')}): PASS needs the sign "
-            f"unchanged in the primary row and both bounds, |d| <= {H1B_D_TOL}, and the primary CI "
-            f"still excluding 0 if rho_full's does; |rho_full| < {H1B_MIN_ABS_RHO} is uninformative. "
-            "The bound with no untagged outlet in this format equals the primary row by construction. "
+            "| rho_full (matched) | rho without (matched) | d (gated) | d (unmatched, not gated) "
+            "| rho, all untagged = format | d (bound, not gated) | verdict |"
+        )
+        a("|---|---|---|---|---|---|---|")
+        a(
+            f"| {_f(m['rho_full'])} | {_f(m['rho_without'])} | {_f(m['d'])} | {_f(m['d_unmatched'])} "
+            f"| {_f(m['bound_all_rho'])} | {_f(m['bound_all_d'])} | {m['verdict']} |"
+        )
+        a("")
+        a(
+            f"Rule (fixed before the run, mapping commit {m.get('mapping_sha')}; matched-set "
+            f"clarification fixed before the re-run): PASS needs the sign unchanged in the primary "
+            f"row and both bounds, abs(d) <= {H1B_D_TOL}, and the primary CI still excluding 0 if "
+            f"rho_full's does, all on the matched set; abs(rho_full) < {H1B_MIN_ABS_RHO} is "
+            f"uninformative; a matched set below {int(100 * H1B_MIN_MATCHED_SHARE)}% of the full n "
+            "is not comparable. The bound with no untagged outlet in this format equals the primary "
+            "row by construction. "
             + (f"Reasons: {'; '.join(m['reasons'])}. " if m.get("reasons") else "")
             + "A FAIL reads: H1b is sensitive to removing one food format."
         )
@@ -3625,19 +3728,32 @@ def _h1b_robustness_md(metas: dict[str, dict]) -> list[str]:
         a("Stability over the primary snapshots (cuisine-tag coverage at least 60%):")
         a("")
         a(
-            "| Snapshot | Coverage | n tagged | n of this format | rho_full | rho without | d | rho, all untagged | verdict |"
+            "| Snapshot | Coverage | n tagged | n of this format | n matched | rho_full | rho without "
+            "| d (gated) | d (unmatched) | rho, all untagged | verdict |"
         )
-        a("|---|---|---|---|---|---|---|---|---|")
+        a("|---|---|---|---|---|---|---|---|---|---|---|")
         for r in m.get("stability", []):
             a(
                 f"| {r['snapshot']} | {100 * r['coverage']:.1f}% | {r['n_tagged']} | {r['n_doner_kebab']} "
-                f"| {_f(r['rho_full'])} | {_f(r['rho_without'])} | {_f(r['d'])} | {_f(r['rho_all_untagged'])} "
-                f"| {r['verdict']} |"
+                f"| {r['n']} | {_f(r['rho_full'])} | {_f(r['rho_without'])} | {_f(r['d'])} "
+                f"| {_f(r['d_unmatched'])} | {_f(r['rho_all_untagged'])} | {r['verdict']} |"
             )
         a("")
+        cb = {int(k): v for k, v in (m.get("coverage_by_snapshot") or {}).items()}
+        prim = list(m.get("primary_snapshots", []))
+        lowp = min(prim, key=lambda y: cb[y]["coverage"]) if prim else None
+        if lowp is not None:
+            a(
+                f"The 60% rule is applied literally: the lowest primary snapshot is {lowp} "
+                f"({100 * cb[lowp]['coverage']:.1f}%), so it counts as primary although it is close "
+                "to the threshold; snapshots below 60% are descriptive only and are not interpreted."
+            )
+            a("")
         a(
-            "Snapshots below 60% coverage are descriptive only and are not interpreted; the area "
-            "geometry of this panel limits the table to snapshots with outlet-level areas."
+            "The table lists only snapshots for which the panel's own area boundaries are available "
+            "for each outlet. A panel on the 2021 Berlin boundaries therefore starts in 2021: earlier "
+            "outlet positions were assigned to the older boundaries, and re-allocating them would "
+            "need area weights rather than outlet counts."
         )
         a("")
         a(
