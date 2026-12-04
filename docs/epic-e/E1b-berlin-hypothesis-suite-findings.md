@@ -2,7 +2,7 @@
 
 > **Generated** by `analysis/thesis_hypothesis_suite.py --city BER` — do not hand-edit. Re-run the script to regenerate (§7.2).
 
-- **Run:** `run_sha` 18da75d58dbd+dirty; seed 42; B = 1999 cluster-bootstrap draws; α = 0.05.
+- **Run:** `run_sha` a70b41a4159d; seed 42; B = 1999 cluster-bootstrap draws; α = 0.05.
 - **Binding design:** `docs/methodology/354-355-hypothesis-suite-preregistration.md` (rev. 2 + Amendment 1, 2026-10-31) and the domain review notes N1–N8 (`docs/methodology/354-355-preregistration-domain-review.md`).
 - **Data:** OA from `int_poi_oa_native_panel` (zero-filled, `standard`, min-base flag; never E1's `load_oa_category_panel`), commercial C5 shares from `int_poi_c5_share_native` (native LOR-2021 back-cast for 2019/2020), status composites from the #360 meaning-named `stg_berlin_mss_indicators` columns (S1 + S3 + S4 / D1 + D3 + D4 only; no D5 / `displacement_subindex`, #362), published classes from `stg_berlin_mss`.
 - **Results table:** `docs/epic-e/thesis-hypothesis-suite-results.csv` (schema §7.1); fixed feature lists, coverage, validity and coefficients: `docs/epic-e/thesis-hypothesis-suite-metadata.json`.

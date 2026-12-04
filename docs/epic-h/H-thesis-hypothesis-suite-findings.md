@@ -2,7 +2,7 @@
 
 > **Generated** by `analysis/thesis_hypothesis_suite.py --city HH` — do not hand-edit. Re-run the script to regenerate (§7.2).
 
-- **Run:** `run_sha` 18da75d58dbd+dirty; seed 42; B = 1999 cluster-bootstrap draws; α = 0.05.
+- **Run:** `run_sha` a70b41a4159d; seed 42; B = 1999 cluster-bootstrap draws; α = 0.05.
 - **Binding design:** `docs/methodology/354-355-hypothesis-suite-preregistration.md` (rev. 2 + Amendments 1 and 2; Hamburg: §4, §5, §7.2, §10.3), the domain review (`docs/methodology/354-355-preregistration-domain-review.md`, D8 Hamburg additions) and the #354 sign-offs (`docs/epic-e/354-geo-signoff.md`, `354-domain-signoff.md`).
 - **Data:** Sozialmonitoring status and Dynamik **classes** from `int_hamburg_sozialmonitoring_index` (WFS `de.hh.up:sozialmonitoring`, `statusindex` / `dynamikindex`; status 1 = hoch … 4 = sehr niedrig, Dynamik 1 = positiv / 2 = stabil / 3 = negativ, so a higher code means more, or growing, disadvantage); OA from `int_poi_oa_native_panel` (`HH`, `current`, `standard`, zero-filled, min-base flag); commercial C5 shares from `int_poi_c5_share_native`; D4 (sensitivity only) from `int_ewr_socioeco_hamburg.ewr_composite`, which excludes `unemployment_share` (#329).
 - **Grain / cluster:** statistisches Gebiet (scored Gebiete, > 300 residents); clusters = Stadtteil (99), §4.2. Effective N is reported as clusters.
