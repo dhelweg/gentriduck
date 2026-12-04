@@ -231,7 +231,12 @@ def run_e1(db: Path, out: Path) -> list[dict]:
     }
     rows: list[dict] = []
     for k, name in names.items():
-        rows += _slim(e1.attach_verdicts(cap.get(k) or []), name, e1._verdict_label)
+        part = _slim(e1.attach_verdicts(cap.get(k) or []), name, e1._verdict_label)
+        if k == "mss":  # #401 geo sign-off F1: the H1/H1b rows are the section 1 2018 cross-section
+            for r in part:
+                if r["hyp"] in ("H1", "H1b"):
+                    r["section"] = "E1 §1 2018 cross-section"
+        rows += part
     return rows
 
 
@@ -451,7 +456,7 @@ def _load_rows(mode: str) -> tuple[pd.DataFrame, pd.DataFrame]:
             "E5 doc: no row designation" if x.startswith("E5") else "E1 doc: primary predictor"
             for x in a["section"]
         ]
-        a["disp"] = a["section"] + " / " + a["test"] + " / " + a["desc"].str.slice(0, 130)
+        a["disp"] = a["section"] + " / " + a["hyp"] + " / " + a["test"] + " / " + a["desc"]
     parts = []
     for kind, f in (("suite", "suite_results.csv"), ("matched", "matched_results.csv")):
         if (out / f).exists():
@@ -589,6 +594,12 @@ def write_doc(path: Path) -> None:
     ma, ms = merge_modes(obs_a, cor_a), merge_modes(obs_s, cor_s)
     allm = pd.concat([ma, ms], ignore_index=True)
     is_h3 = allm["hyp"].isin(["H3a", "H3b"])
+    flips = allm[allm["sensitive"]]
+    nodata = lambda x: str(x) == "NO DATA"  # noqa: E731
+    n_minn = int(
+        sum(nodata(a) != nodata(b) for a, b in zip(flips["label_o"], flips["label_c"], strict=True))
+    )
+    n_verdict = len(flips) - n_minn
     L: list[str] = []
     L += [
         "# #401 Migration-corrected robustness rerun (numbers only)",
@@ -618,15 +629,20 @@ def write_doc(path: Path) -> None:
         "- Both columns come from the same code, seed and bootstrap settings in the same run environment, "
         "so the only difference between them is the POI counts.",
         "",
-        "Rows compared: "
-        f"{len(allm)} (E1/E5 {len(ma)}, suite and matched panel {len(ms)}); "
-        f"label differs: {int(allm['sensitive'].sum())}.",
+        f"Rows compared: {len(allm)} hypothesis-test rows (E1/E5 {len(ma)}, suite and matched panel "
+        f"{len(ms)}); label differs: {int(allm['sensitive'].sum())} "
+        f"({n_verdict} verdict changes, and {n_minn} changes between NO DATA and a verdict caused by "
+        'the minimum-n rule, all H1c "Sport without table tennis" sensitivity rows). Separately: '
+        "offering relevance, 231 nodes, 4 change cell (section 5.2); OA validation, 64 rows, no verdict "
+        "label (section 5.1). No suite or matched-panel row with role `primary` changes label "
+        "(52 of 52).",
         "",
     ]
     sens = allm[allm["sensitive"]]
     L += ["### Migration-sensitive rows (label differs)", ""]
     L += (_table(sens) if len(sens) else ["None."]) + [""]
     L += _h3_statement(allm, is_h3)
+    L += _other_primary_flips()
     L += [
         "## 2. Hamburg 2021-2023 windows (checked first, section 8.7)",
         "",
@@ -694,9 +710,12 @@ def write_doc(path: Path) -> None:
         "- The appended rows bypass `seed_poi_tag_drift`, the fast-food subtype join and any other "
         "model-level filter that sits upstream of `int_osm_poi_plr` / `int_osm_poi_hamburg` "
         "(`stg_osm_poi`, `int_osm_poi_harmonized`).",
-        "- Fast-food subtype rows of the suite (H1b robustness) use `int_osm_fast_food_subtype`, which has "
-        "no entry for migrated rows; their sub-type split is unchanged and the migrated rows are counted "
-        "as untagged by that model's join.",
+        "- Fast-food subtype rows (H1b robustness, D4b) join `int_osm_fast_food_subtype`, which has no "
+        "entry for migrated rows. Every migrated fast-food row has type `Other Fast Food`, so it counts in "
+        'the fast-food total and in `n_unmatched`, never as döner/kebab: the corrected "without '
+        'döner/kebab" share carries the full upper-bound correction. Migrated rows are 3.5% (Berlin '
+        "2017), 6.6% (Berlin 2025), 6.4% (Hamburg 2017) and 11.9% (Hamburg 2025) of fast-food POIs. No "
+        "subtype row changes label.",
         "",
         "## 7. Open questions (for the geo and domain sign-off)",
         "",
@@ -769,6 +788,20 @@ def _h3_statement(allm: pd.DataFrame, is_h3: pd.Series) -> list[str]:
     return out
 
 
+def _other_primary_flips() -> list[str]:
+    """Geo sign-off #401 F1: the second flipped E1 primary-predictor row (text as written)."""
+    return [
+        "### Other primary-predictor rows whose label differs",
+        "",
+        "- E1 §1 2018 cross-section / H1 / OLS (OA) / OA-quotient basket ~ MSS social status [E1 doc: "
+        "primary predictor (OA-A.4)]: migration-sensitive (NOT SIGNIFICANT to CONTRADICTED); beta 0.142, "
+        "analytic p 0.064 observed; beta 0.187, p 0.045 corrected; no bootstrap CI. The Spearman (OA) row "
+        "on the same variables is CONTRADICTED in both runs (rho 0.148 and 0.137).",
+        "- No suite or matched-panel row with role `primary` changes label (52 of 52).",
+        "",
+    ]
+
+
 def _oa_sections() -> list[str]:
     """Section 5: b_oa (rho vs the thesis OA) and c_offering (2x2 cell) side by side."""
     out: list[str] = []
@@ -782,8 +815,13 @@ def _oa_sections() -> list[str]:
         out += [
             "### 5.1 OA direct validation (`b_oa_validation.py`): Spearman rho of recomputed OA vs the thesis OA",
             "",
-            "The script defines no verdict label. The label column is the implementer's operationalisation "
-            "(`rho > 0` and `p < 0.05`, otherwise `other`); the label is the implementer's operationalisation, see Q1 in section 7.",
+            "OA validation measures agreement with the thesis's node-only OA; it is not a hypothesis test, "
+            "so the section 8.7 label rule does not apply (geo sign-off #401, Q1). Adding redrawn places "
+            "back is expected to lower agreement, because the thesis counted nodes only. The table "
+            "reports the change in rho. The `label` columns (`rho > 0` and `p < 0.05`) are kept for "
+            "completeness and change for no row. The largest change is the Religion domain leaf (delta "
+            "rho -0.21 to -0.35 across weight variants and periods); pooled domain-level rho falls by "
+            "0.04 to 0.06.",
             "",
             "| weight variant | period | level | leaf | n obs | rho obs | p obs | label obs | n corr | rho corr | p corr | label corr | delta rho | migration-sensitive |",
             "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|",
