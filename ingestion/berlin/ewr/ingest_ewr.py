@@ -194,6 +194,8 @@ COMPANION_COLS = ["E_A"]
 # Maintainer: when a new year is published, add the direct CSV download URL here,
 # or rely on the CKAN API fallback.
 VINTAGE_URLS: dict[int, str] = {
+    # STATUS (2026-12-04, #346): every URL below is dead (soft-404); the vendored CSVs
+    # (ADR-0023) are the actual source for all years. See the evidence below.
     # Direct CSV download URLs from statistik-berlin-brandenburg.de (CC BY 3.0 DE).
     # Source: daten.berlin.de CKAN API + manual verification.
     # DEAD as of 2026-10-26: every /opendata/*.csv URL below now returns the site's HTML
@@ -202,6 +204,17 @@ VINTAGE_URLS: dict[int, str] = {
     # these years are served by the vendored copies (ADR-0023). Kept so the live tier
     # resumes automatically if the URLs come back; a NEW year needs its current URL found
     # by hand (the relaunched site is a JS app with no crawlable download links).
+    # Re-verified 2026-12-04 (#346): still dead on https/http/no-www variants; the CKAN
+    # registry (datenregister.berlin.de) still lists only these URLs and the relaunched site
+    # (Scrivito JS app, assets on download.statistik-berlin-brandenburg.de under hashed,
+    # non-guessable paths) exposes no crawlable link. No replacement URL found; NOT guessed.
+    # Follow-up 2026-12-04 (#346, maintainer-approved discovery via the site's public page
+    # preloadDumps): NO CSV Matrix is published on the relaunched site. Only one xlsx,
+    # "EWR-Basisdaten-LOR-2025" (31.12.2025, 542 PLR, LOR 2021), at a hashed path
+    # https://download.statistik-berlin-brandenburg.de/bf66425e1ac7f62c/47d7e9861e53/EWR-Basisdaten-LOR-2025-.xlsx
+    # (page /meine-region/lebensweltlich-orientierte-raeume-berlin). Different schema
+    # (RAUMID; u15/15u45/45u65/65+; no fine age bins), so NOT a drop-in for this parser;
+    # E_E/E_EM/E_EW match the vendored EWR_L21_202512E_Matrix.csv for all 542 PLR.
     2008: "https://www.statistik-berlin-brandenburg.de/opendata/EWR200812E_Matrix.csv",
     2009: "https://www.statistik-berlin-brandenburg.de/opendata/EWR200912E_Matrix.csv",
     2010: "https://www.statistik-berlin-brandenburg.de/opendata/EWR201012E_Matrix.csv",
