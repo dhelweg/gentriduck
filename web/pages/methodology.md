@@ -277,11 +277,17 @@ We would rather state these plainly than have you discover them by surprise.
   ([#290](https://github.com/dhelweg/gentriduck/issues/290)) so a coverage gap cannot masquerade as a
   finding.
 - **Only points are counted.** Only places mapped as points are counted, as in the 2018 thesis. When
-  a mapper redraws a shop as a building outline it drops out of the count, so a fall in an area's
-  count is not evidence that businesses closed. Such redrawing is likelier in well-mapped inner-city
-  areas, so it can pull their commercial dynamism down. Nothing on this site treats a disappearing
-  point of interest as a closure or as commercial displacement. Measuring how much of this happens is
-  tracked in [#337](https://github.com/dhelweg/gentriduck/issues/337).
+  a mapper redraws a place as a building or area outline, it drops out of the count. We measured this
+  in the full OpenStreetMap history: about one in seven removed points in Berlin and one in five in
+  Hamburg is such a redraw. More than half of these are car parks, schools and playgrounds; shops,
+  restaurants and services are a smaller part. Relative to the number of mapped points, the effect
+  is similar in inner and outer districts, and it changes the area rankings only slightly. A single
+  large redraw, such as a whole shopping centre redrawn in one edit, can still move one area in one
+  year. We are adding a check that reruns our lead-lag results with the redrawn places added back
+  and flags any result that depends on them
+  ([#337](https://github.com/dhelweg/gentriduck/issues/337)). A fall in an area's count is not, on
+  its own, evidence that businesses closed. Nothing on this site treats a disappearing point of
+  interest as a closure or as commercial displacement.
 - **Ecological fallacy — aggregate, not individual, statistics.** Every number on this site describes
   a small-area aggregate of thousands of residents. It is not, and cannot be, a statement about any
   specific person, household, or building. Inferring an individual's situation from an area-level
