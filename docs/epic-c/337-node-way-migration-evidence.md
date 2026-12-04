@@ -144,6 +144,11 @@ denominators (30-60) make the top end noisy. Hamburg top decile (10 areas): 0250
 40.6%; 02614: 195, 74, 37.9%; 02306: 365, 128, 35.1%; 02511: 189, 63, 33.3%; 02704: 93, 31, 33.3%.
 Full lists are produced by the `match` stage in `data/raw/osm/migration/report_tables.md` (gitignored).
 
+*Correction (geo-DS, #337 F1):* the Hamburg D3 grain is statistisches Gebiet (`int_osm_poi_hamburg`),
+not Stadtteil. The pre-registered Stadtteil statistics above are kept. At the Gebiet grain only
+227 of 942 areas reach 30 removals, and the per-area correction is more dispersed (p90 of
+migrated/nodes 18-23% vs 10-16% for Berlin PLR); see `docs/epic-c/337-geo-signoff.md` §2.
+
 ### 4.4 By POI category (top 10 by removals; share matched)
 
 Berlin: Mobility/Public Transport 9,976 (0.3%); Mobility/Individual 7,389 (**42.4%**); Retail/Food and
@@ -205,6 +210,9 @@ Range over the 3x3 grid: Berlin 12.4-15.9% (core 7.1-8.9%), Hamburg 17.1-21.9% (
   matched removals; 720 ways absorb 1,730 removals, so 1,010 matched removals (7.2%) are a second or
   later node on a way already matched).
 - Chance matches are ~0.5 pp (placebo); an over-count of that size is not removed from the figures.
+- Bulk redraws: 10 changesets with ≥ 20 matched removals each hold 337 of 14,103 matches (2.4%).
+  The largest is Hamburg changeset 113543473 (Nov 2021, 97 matches, mostly clothing, Stadtteil 02101,
+  a shopping-centre redraw). These produce local one-year shocks larger than the average effect.
 
 ### 4.7 Comparison with the evidence doc's removal table
 
@@ -229,5 +237,7 @@ counts are gross removals during that year, not the change in the removed-share 
 - Hamburg 2021 (34.4%, core 48.0%) and Berlin 2023 (21.9%) are peaks; Hamburg Sports and
   Recreation/Recreation (playgrounds etc.) is 67.9% migrated.
 
-Decision on a C5 migration term or way extraction is left to the geo-DS and domain signers (#337
-step 2). No index, ingest output, dbt model or published value was changed.
+The decision (#337 step 2) is option (d): no C5 migration term and no way extraction, with a
+migration-corrected robustness variant (index-definition.md §8.7). See `docs/epic-c/337-geo-signoff.md`
+and `docs/epic-c/337-domain-signoff.md`. No index, ingest output, dbt model or published value was
+changed by this measurement.
