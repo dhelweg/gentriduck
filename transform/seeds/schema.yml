@@ -1136,3 +1136,37 @@ seeds:
         description: Which source confirms the mapping (see above).
       - name: note
         description: Former Stadtteil names / numbering remarks.
+
+  - name: seed_fast_food_cuisine_map
+    description: >
+      #366 cuisine-token to fast_food_subtype map (token matched after lowercase/trim, split on
+      ';' and ','). R-C2 source per row: OSM wiki Key:cuisine + docs/epic-c/366-design-consult.md
+      (geo decision 3; domain D1/D2). requires_format_token = true marks a qualifier that maps only
+      when co-tagged with an unconditional token of the same subtype. Rationale column is
+      internal (exempt from the D5d wording check).
+    meta:
+      dbt_meta_owner: data-engineer
+    columns:
+      - name: cuisine_token
+        description: Lowercased, trimmed OSM cuisine value.
+        data_tests:
+          - not_null
+          - unique
+      - name: subtype
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [doner_kebab, burger, pizza, asian, fries_sausage]
+      - name: subtype_precedence
+        data_tests:
+          - not_null
+      - name: requires_format_token
+        data_tests:
+          - not_null
+      - name: rationale
+        data_tests:
+          - not_null
+      - name: source
+        data_tests:
+          - not_null

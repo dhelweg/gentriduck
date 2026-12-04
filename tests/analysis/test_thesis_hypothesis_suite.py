@@ -1893,3 +1893,116 @@ def test_371_rendered_flags_and_imprecise_cells():
         in M._xcell(x)
     )
     assert "too imprecise" not in M._xcell(dict(x, notes="R7"))
+
+
+# -- #366: H1b robustness pass rule (pre-registered, docs/epic-c/366-design-consult.md) ----------
+
+
+def _r(est, lo=None, hi=None):
+    return {"estimate": est, "ci_low": lo, "ci_high": hi}
+
+
+def test_h1b_robustness_pass():
+    v = S.h1b_robustness_verdict(_r(0.27, 0.1, 0.4), _r(0.25, 0.08, 0.4), _r(0.2, 0.0, 0.4))
+    assert v["verdict"] == "PASS"
+    assert v["d"] == pytest.approx(-0.02)
+
+
+@pytest.mark.parametrize(
+    ("full", "without", "bound", "why"),
+    [
+        (_r(0.27, 0.1, 0.4), _r(0.20, 0.05, 0.4), _r(0.2), "abs(d)"),  # |d| = 0.07 > 0.05
+        (_r(0.27, 0.1, 0.4), _r(0.26, -0.01, 0.4), _r(0.2), "CI"),  # CI no longer excludes 0
+        (_r(0.27, 0.1, 0.4), _r(0.26, 0.1, 0.4), _r(-0.02), "bound"),  # sign flips in a bound
+        (_r(0.27, 0.1, 0.4), _r(-0.01, -0.1, 0.1), _r(0.2), "sign"),
+    ],
+)
+def test_h1b_robustness_fail(full, without, bound, why):
+    v = S.h1b_robustness_verdict(full, without, bound)
+    assert v["verdict"] == "FAIL"
+    assert any(why in r for r in v["reasons"])
+
+
+def test_h1b_robustness_uninformative_and_not_testable():
+    assert S.h1b_robustness_verdict(_r(0.04), _r(0.04), _r(0.04))["verdict"] == "uninformative"
+    assert S.h1b_robustness_verdict(_r(None), _r(0.1), _r(0.1))["verdict"] == "not testable"
+
+
+def test_h1b_robustness_not_comparable_when_matched_set_small():
+    full = {**_r(0.27, 0.1, 0.4), "n": 70}
+    v = S.h1b_robustness_verdict(full, _r(0.26, 0.1, 0.4), _r(0.2), n_full=100)
+    assert v["verdict"] == "not comparable"
+    ok = S.h1b_robustness_verdict({**full, "n": 80}, _r(0.26, 0.1, 0.4), _r(0.2), n_full=100)
+    assert ok["verdict"] == "PASS"
+
+
+def test_h1b_row_without_connection_is_not_testable_note():
+    """F1 guard: a panel without a warehouse connection emits an explicit not-testable row."""
+
+    class _P:
+        city, panel, h1_snapshot = "BER", "modern", 2025
+        grain = cluster_unit = ""
+
+    class _D:
+        con = None
+
+    run = S.SuiteRun.__new__(S.SuiteRun)
+    run.p, run.d, run.rows, run.meta, run.n_boot, run.run_sha = _P, _D, [], {}, 9, "x"
+    run._h1b_robustness(None, None, None, "status", "w")
+    assert run.meta["h1b_robustness"]["verdict"] == "not testable"
+    assert "no warehouse connection" in run.rows[-1]["notes"][0]
+
+
+_NOTE_META = {
+    "d": -0.0412,
+    "d_unmatched": -0.0641,
+    "bound_all_d": -0.0803,
+    "n_full": 260,
+    "n_without": 241,
+    "stability": [{"snapshot": 2021, "verdict": "PASS"}, {"snapshot": 2026, "verdict": "PASS"}],
+}
+
+
+def test_h1b_broad_definition_note_only_when_primary_passes_and_diag_fails():
+    prose, short = S.h1b_broad_note("PASS", "FAIL", _NOTE_META, "modern Berlin", 2025, "BER")
+    assert prose.startswith("For modern Berlin (2025), this PASS is close to the tolerance: ")
+    assert "d is −0.041 against a tolerance of 0.05" in prose
+    assert "(260 and 241) it is −0.064" in prose and "gives −0.080" in prose
+    assert "Every modern Berlin snapshot from 2021 to 2026 passes" in prose
+    assert short == (
+        "BER 2025: close to the tolerance; sensitive under a broader cuisine-label definition "
+        "that the pre-registration rejected; pre-registered PASS stands."
+    )
+    for text in (prose, short):  # D1a: no diagnostic value, no internal names
+        assert "D1a" not in text and "diag_cuisine" not in text and "0.092" not in text
+    assert S.h1b_broad_note("PASS", "PASS", _NOTE_META, "x", 2025, "HH") == ("", "")
+    assert S.h1b_broad_note("FAIL", "FAIL", _NOTE_META, "x", 2025, "HH") == ("", "")
+    meta = {"verdict": "PASS", "sensitivity_note": prose}
+    assert prose in S._h1b_d3_text([meta])
+    assert "sensitive to how broadly" not in S._h1b_d3_text([{"verdict": "PASS"}])
+
+
+def test_h1b_d3_text_tolerance_slots_and_per_city_coverage():
+    cb = {"2009": {"coverage": 0.1}, "2010": {"coverage": 0.327}, "2026": {"coverage": 0.739}}
+    ok = S._h1b_d3_text([{"verdict": "PASS", "coverage_by_snapshot": cb}])
+    assert "does not change beyond the pre-registered tolerance" in ok
+    assert "from about 33% of fast-food outlets in 2010 to about 74% in 2026" in ok
+    assert "37%" not in ok and "79%" not in ok
+    bad = S._h1b_d3_text([{"verdict": "FAIL", "coverage_by_snapshot": cb}])
+    assert "changes by more than the pre-registered tolerance" in bad
+
+
+def test_h1b_fail_text_names_construct_only_for_cities_with_wording():
+    m = {
+        "verdict": "FAIL",
+        "rho_full": 0.380,
+        "rho_without": 0.304,
+        "ci_without": [0.119, 0.469],
+        "n_matched": 96,
+    }
+    t = S._h1b_fail_text([m], "HH")
+    assert "rho 0.304 [0.119, 0.469], against 0.380 on the same 96 areas" in t
+    assert "seven-indicator Sozialmonitoring composite" in t
+    assert "says nothing about who runs, works at or visits" in t
+    assert S._h1b_fail_text([m], "BER") == ""
+    assert S._h1b_fail_text([{**m, "verdict": "PASS"}], "HH") == ""
