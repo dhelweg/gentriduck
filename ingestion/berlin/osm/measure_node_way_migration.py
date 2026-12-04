@@ -24,11 +24,17 @@ Two stages (city-agnostic, ADR-0005: add a city by adding a CITIES entry):
          Writes data/raw/osm/migration/{removals,way_gains}.parquet (gitignored).
   match  pure windowed spatial matching (match_removals) over the scenario grid,
          area assignment (DuckDB spatial) and aggregation -> report tables.
+  artefact  (#401, B2 of the #337 decision) the per-(city, area, snapshot year) artefact of
+         cumulative migrated removals that the migration-corrected robustness rerun reads
+         (docs/methodology/index-definition.md section 8.7). Reads removals_matched.parquet,
+         no OSM scan. Writes migrated_poi_rows / migrated_removals_by_area_year /
+         migrated_removals_index_grain .parquet next to it (gitignored).
 
 Usage:
   uv run python ingestion/berlin/osm/measure_node_way_migration.py scan \\
       --osh-pbf data/raw/osm/germany-internal.osh.pbf > data/337-scan.log 2>&1
   uv run python ingestion/berlin/osm/measure_node_way_migration.py match
+  uv run python ingestion/berlin/osm/measure_node_way_migration.py artefact
 """
 
 from __future__ import annotations
@@ -81,6 +87,62 @@ CITIES: dict[str, dict[str, Any]] = {
 }
 
 OUT_DIR = _REPO / "data" / "raw" / "osm" / "migration"
+
+# ---------------------------------------------------------------------------
+# #401 artefact: the INDEX grain per city (ADR-0005: add a city = add an entry).
+# Each "grain" entry mirrors how the POI models assign a POI to an area, per snapshot year:
+#   Berlin  int_osm_poi_plr.sql: point-in-polygon on PLR pre-2021 for snapshot_year <= 2020 and
+#           on PLR 2021 for snapshot_year >= 2021; int_poi_share_base_2021.sql then remaps the
+#           pre-2021 PLR counts to PLR 2021 with seed_lor_crosswalk_2006_to_2021 (weight,
+#           mapping_type != 'stub'). Ties between overlapping polygons: smallest area_code.
+#   Hamburg int_osm_poi_hamburg.sql: point-in-polygon on statistisches Gebiet (area_level
+#           'subarea_l2', vintage 'current'), NOT Stadtteil (geo sign-off #337 F1). That model
+#           also drops Gebiete outside the city (int_hamburg_gebiet_stadtteil.is_outside_city),
+#           which needs the warehouse; the corrected-warehouse builder drops those rows.
+# ---------------------------------------------------------------------------
+
+INDEX_GRAIN: dict[str, dict[str, Any]] = {
+    "berlin": {
+        "poi_city_code": "berlin",  # int_osm_poi_plr.city_code value
+        "osm_dir": "data/raw/osm/berlin",
+        "sets": [
+            {
+                "vintage": "lor_pre2021",
+                "parquet": "data/raw/berlin/lor/pre2021_plr.parquet",
+                "epsg": "EPSG:25833",
+                "max_snapshot_year": 2020,
+            },
+            {
+                "vintage": "lor_2021",
+                "parquet": "data/raw/berlin/lor/lor_2021_plr.parquet",
+                "epsg": "EPSG:25833",
+                "min_snapshot_year": 2021,
+            },
+        ],
+        "crosswalk": {
+            "csv": "transform/seeds/seed_lor_crosswalk_2006_to_2021.csv",
+            "from_vintage": "lor_pre2021",
+            "to_vintage": "lor_2021",
+        },
+    },
+    "hamburg": {
+        "poi_city_code": "HH",
+        "osm_dir": "data/raw/osm/hamburg",
+        "sets": [
+            {
+                "vintage": "current",
+                "parquet": "data/raw/hamburg/geo/statgebiet.parquet",
+                "epsg": "EPSG:25832",
+                "where": "area_level = 'subarea_l2'",
+            }
+        ],
+        "crosswalk": None,
+    },
+}
+ARTEFACT_ROWS = "migrated_poi_rows.parquet"
+ARTEFACT_NATIVE = "migrated_removals_by_area_year.parquet"
+ARTEFACT_INDEX = "migrated_removals_index_grain.parquet"
+MIGRATED_PROVENANCE = "migrated_removal"
 
 # Minutes since 2004-01-01 (OSM founded 2004) packed under the node id: 24 bits of minutes
 # cover ~31 years; ids stay < 2**39 (currently ~1.3e10 < 2**34).
@@ -695,6 +757,177 @@ def run_match() -> int:
     return 0
 
 
+# ---------------------------------------------------------------------------
+# #401 artefact (pure helpers + stage)
+# ---------------------------------------------------------------------------
+
+
+def primary_match_column() -> str:
+    """Column of removals_matched.parquet for the primary rule (90 d, 50 m, same poi_type,
+    closed ways): the one rule the #337 pre-registration and section 8.7 fix."""
+    return f"m_w{PRIMARY['window']}_r{PRIMARY['radius']}"
+
+
+def jan1_epoch(year: int) -> float:
+    """Epoch seconds of the Jan-1 00:00 UTC snapshot of `year` (ingest_osm_history's convention)."""
+    return datetime.datetime(year, 1, 1, tzinfo=datetime.timezone.utc).timestamp()
+
+
+def snapshot_years(osm_dir: Path) -> list[int]:
+    """Snapshot years present as <year>.parquet in the city's raw OSM directory."""
+    return sorted(int(p.stem) for p in osm_dir.glob("*.parquet") if p.stem.isdigit())
+
+
+def expand_to_snapshots(rem: pd.DataFrame, years: list[int]) -> pd.DataFrame:
+    """One row per (removal, snapshot year) with removal.ts < Jan-1 of the snapshot year.
+
+    This is the same cumulative convention as the Jan-1 snapshots of int_poi_status_dynamism:
+    a node deleted before Jan-1 of year s is absent from snapshot s, and its (assumed
+    persisting) way is counted instead (section 8.7: observed nodes + cumulative matched removals).
+    """
+    parts = []
+    for y in years:
+        sub = rem[rem["ts"] < jan1_epoch(y)]
+        if len(sub):
+            parts.append(sub.assign(snapshot_year=y))
+    if not parts:
+        return rem.iloc[0:0].assign(snapshot_year=pd.Series(dtype="int64"))
+    return pd.concat(parts, ignore_index=True)
+
+
+def apply_crosswalk(native: pd.DataFrame, cw: pd.DataFrame, from_vintage: str, to_vintage: str):
+    """Remap `from_vintage` counts to `to_vintage` with the crosswalk weights, as
+    int_poi_share_base_2021.sql does (inner join on the pre-2021 code, weight multiplies the
+    count; other vintages pass through). Returns the counts at the index grain (float)."""
+    keys = ["city_code", "area_code", "area_vintage", "snapshot_year", "poi_domain"]
+    src = native[native["area_vintage"] == from_vintage]
+    rest = native[native["area_vintage"] != from_vintage]
+    m = src.merge(cw, left_on="area_code", right_on="plr_id_pre2021", how="inner")
+    m = m.assign(
+        area_code=m["plr_id_2021"],
+        area_vintage=to_vintage,
+        migrated_removals=m["migrated_removals"] * m["weight"],
+    )
+    out = pd.concat([rest, m[[*keys, "migrated_removals"]]], ignore_index=True)
+    out["migrated_removals"] = out["migrated_removals"].astype(float)
+    return out.groupby(keys, as_index=False)["migrated_removals"].sum()
+
+
+def assign_index_areas(rem: pd.DataFrame, city: str) -> pd.DataFrame:
+    """Per removal: `area_<vintage>` columns by point-in-polygon in the native CRS (DuckDB
+    spatial), one per grain set of INDEX_GRAIN[city]; ties -> smallest area_code."""
+    import duckdb
+
+    con = duckdb.connect()
+    con.execute("load spatial")
+    con.register("rem", rem[["lon", "lat"]].reset_index(names="rid"))
+    out = pd.DataFrame(index=rem.index)
+    for st in INDEX_GRAIN[city]["sets"]:
+        path = (_REPO / st["parquet"]).as_posix()
+        where = f"where {st['where']}" if st.get("where") else ""
+        res = con.execute(
+            f"""select r.rid, a.area_code
+            from rem r
+            join (select area_code, geometry_wkb from read_parquet('{path}') {where}) a
+              on ST_Within(
+                   ST_Transform(ST_Point(r.lon, r.lat), 'EPSG:4326', '{st["epsg"]}', true),
+                   ST_GeomFromWKB(a.geometry_wkb))"""  # noqa: S608
+        ).df()
+        res = res.sort_values(["rid", "area_code"]).drop_duplicates("rid").set_index("rid")
+        out[f"area_{st['vintage']}"] = res["area_code"].reindex(rem.index)
+    return out
+
+
+def build_artefact_rows(
+    rem: pd.DataFrame, city: str, areas: pd.DataFrame, years: list[int]
+) -> pd.DataFrame:
+    """Synthetic 'migrated way' POI rows in the schema of int_osm_poi_plr / int_osm_poi_hamburg:
+    one per (matched removal, snapshot year), area and vintage chosen per snapshot year exactly as
+    the POI model does. Unassigned (outside every polygon) removals are dropped."""
+    cfg = INDEX_GRAIN[city]
+    parts = []
+    for st in cfg["sets"]:
+        lo, hi = st.get("min_snapshot_year", -1), st.get("max_snapshot_year", 10**6)
+        ys = [y for y in years if lo <= y <= hi]
+        sub = rem.assign(area_code=areas[f"area_{st['vintage']}"])
+        sub = sub[sub["area_code"].notna()]
+        ex = expand_to_snapshots(sub, ys)
+        ex["area_vintage"] = st["vintage"]
+        parts.append(ex)
+    df = pd.concat(parts, ignore_index=True)
+    return pd.DataFrame(
+        {
+            "city_code": cfg["poi_city_code"],
+            "snapshot_year": df["snapshot_year"].astype("int32"),
+            "osm_id": "migrated/node/" + df["node_id"].astype(str),
+            "poi_domain_h": df["poi_domain"],
+            "poi_category_h": df["poi_category"],
+            "poi_type_h": df["poi_type"],
+            "lon": df["lon"],
+            "lat": df["lat"],
+            "harmonization_provenance": MIGRATED_PROVENANCE,
+            "source_attribution": "OSM node-to-way migration (#337/#401), removal-matched; ODbL",
+            "cuisine": None,
+            "area_code": df["area_code"],
+            "area_vintage": df["area_vintage"],
+        }
+    ).sort_values(["snapshot_year", "osm_id"], kind="mergesort", ignore_index=True)
+
+
+def aggregate_native(rows: pd.DataFrame) -> pd.DataFrame:
+    """Cumulative migrated removals per (city, native vintage, area, snapshot year, domain)."""
+    return (
+        rows.groupby(
+            ["city_code", "area_vintage", "area_code", "snapshot_year", "poi_domain_h"], sort=True
+        )
+        .size()
+        .rename("migrated_removals")
+        .reset_index()
+        .rename(columns={"poi_domain_h": "poi_domain"})
+    )
+
+
+def run_artefact() -> int:
+    matched = pd.read_parquet(OUT_DIR / "removals_matched.parquet")
+    pcol = primary_match_column()
+    rows_all, native_all, index_all = [], [], []
+    for city, cfg in INDEX_GRAIN.items():
+        rem = matched[(matched["city"] == city) & matched[pcol]].reset_index(drop=True)
+        years = snapshot_years(_REPO / cfg["osm_dir"])
+        areas = assign_index_areas(rem, city)
+        unassigned = int(areas.isna().all(axis=1).sum())
+        rows = build_artefact_rows(rem, city, areas, years)
+        native = aggregate_native(rows)
+        if cfg["crosswalk"]:
+            cw = pd.read_csv(
+                _REPO / cfg["crosswalk"]["csv"],
+                dtype={"plr_id_pre2021": str, "plr_id_2021": str},
+            )
+            cw = cw[cw["mapping_type"] != "stub"][["plr_id_pre2021", "plr_id_2021", "weight"]]
+            index = apply_crosswalk(
+                native, cw, cfg["crosswalk"]["from_vintage"], cfg["crosswalk"]["to_vintage"]
+            )
+        else:
+            index = native.assign(migrated_removals=native["migrated_removals"].astype(float))
+        log.info(
+            "%s: matched removals=%d unassigned=%d snapshot rows=%d snapshots=%d..%d",
+            city,
+            len(rem),
+            unassigned,
+            len(rows),
+            years[0],
+            years[-1],
+        )
+        rows_all.append(rows)
+        native_all.append(native)
+        index_all.append(index)
+    pd.concat(rows_all, ignore_index=True).to_parquet(OUT_DIR / ARTEFACT_ROWS, index=False)
+    pd.concat(native_all, ignore_index=True).to_parquet(OUT_DIR / ARTEFACT_NATIVE, index=False)
+    pd.concat(index_all, ignore_index=True).to_parquet(OUT_DIR / ARTEFACT_INDEX, index=False)
+    log.info("wrote artefacts under %s", OUT_DIR)
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     logging.basicConfig(
         level=logging.INFO,
@@ -706,9 +939,12 @@ def main(argv: list[str] | None = None) -> int:
     s = sub.add_parser("scan")
     s.add_argument("--osh-pbf", type=Path, default=_REPO / "data/raw/osm/germany-internal.osh.pbf")
     sub.add_parser("match")
+    sub.add_parser("artefact")
     args = p.parse_args(argv)
     if args.stage == "scan":
         return run_scan(args.osh_pbf)
+    if args.stage == "artefact":
+        return run_artefact()
     return run_match()
 
 
