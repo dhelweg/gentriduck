@@ -1,7 +1,7 @@
 # #337 step 1 - OSM node-to-way migration: measurement (pre-registration)
 
-Status: **PRE-REGISTERED, scan not yet run.** This section is committed before any result was
-looked at. Results are appended in a later commit. Measurement only: no index, ingest output,
+Status: **sections 1-3 were committed before any result was looked at (commit `fd6533bd7`); results
+are section 4 onward, appended after the run (code `b26afc4d6`).** Measurement only: no index, ingest output,
 dbt model or published value changes. The decision (#337 step 2) belongs to the geo-DS and domain
 signers (R-C1); step 3 (index-definition.md 2.4 reference) follows them.
 
@@ -71,3 +71,144 @@ Core-commerce sub-population (secondary headline, since benches, bus stops and m
 buildings): poi_domain in {Retail, Gastronomy, Services}.
 
 Years: all years with removals, 2008-2026 (2026 partial).
+
+## 4. Run
+
+One scan of `germany-internal.osh.pbf` (12.4 GB): **1 h 39 min** (nodes 47 min, ways 51 min), 1.0e9
+objects, 29.8M in-bbox node versions held. 88,126 removal events (Berlin 61,268 + Hamburg 26,858,
+including 63 dated 2007), 143,554 closed and 892 open way gains with a resolvable
+centroid inside the two bboxes. Parameters exactly as section 3; every number below is the
+pre-registered primary (90 d, 50 m, same poi_type, closed ways, time-of-version centroid) unless stated.
+Per-year x city aggregates: `docs/epic-c/337-node-way-migration-year-city.csv`.
+
+### 4.1 Headline
+
+| | removals | matched as migration | share |
+|---|---|---|---|
+| Berlin, all POI types | 61,268 | 8,785 | **14.3%** |
+| Hamburg, all POI types | 26,858 | 5,318 | **19.8%** |
+| Berlin, core commerce (Retail, Gastronomy, Services) | 19,293 | 1,568 | **8.1%** |
+| Hamburg, core commerce | 7,124 | 1,287 | **18.1%** |
+
+Chance level (placebo, window shifted +-730 days): 0.5-0.6% of removals in both cities, 0.2-0.8%
+core commerce. Match quality: median centroid distance 6.9 m (p90 26.6 m, truncated by the 50 m
+radius), median time gap 0 days, **89.3% of matches share the changeset** of the node deletion.
+
+### 4.2 By year (share of removals that are migrations, %)
+
+| Year | Berlin n | Berlin all | Berlin core | Hamburg n | Hamburg all | Hamburg core |
+|---|---|---|---|---|---|---|
+| 2008 | 762 | 25.1 | 32.0 | 510 | 28.8 | 25.0 |
+| 2009 | 1,374 | 30.4 | 38.8 | 1,280 | 33.2 | 40.8 |
+| 2010 | 1,946 | 20.8 | 16.2 | 1,634 | 27.3 | 34.9 |
+| 2011 | 2,364 | 25.2 | 16.8 | 1,359 | 27.7 | 28.3 |
+| 2012 | 2,921 | 16.4 | 11.1 | 1,571 | 16.5 | 15.7 |
+| 2013 | 2,569 | 18.4 | 10.3 | 1,425 | 22.5 | 22.7 |
+| 2014 | 2,630 | 15.4 | 9.6 | 1,082 | 26.9 | 19.2 |
+| 2015 | 3,774 | 11.7 | 5.9 | 1,741 | 12.6 | 12.6 |
+| 2016 | 3,014 | 14.6 | 10.4 | 1,111 | 23.5 | 23.4 |
+| 2017 | 3,678 | 14.7 | 10.2 | 945 | 14.4 | 8.1 |
+| 2018 | 3,481 | 11.1 | 7.0 | 1,420 | 15.1 | 6.7 |
+| 2019 | 3,412 | 13.9 | 6.7 | 1,453 | 20.8 | 18.0 |
+| 2020 | 3,883 | 7.2 | 2.0 | 1,199 | 17.5 | 13.6 |
+| 2021 | 2,912 | 12.8 | 4.8 | 1,940 | 34.4 | 48.0 |
+| 2022 | 3,102 | 14.8 | 2.9 | 1,378 | 21.7 | 23.7 |
+| 2023 | 3,554 | 21.9 | 6.7 | 1,880 | 13.6 | 14.1 |
+| 2024 | 3,607 | 13.2 | 2.7 | 1,567 | 11.2 | 1.5 |
+| 2025 | 7,116 | 9.4 | 4.3 | 1,811 | 9.3 | 2.8 |
+| 2026 (partial) | 5,117 | 9.4 | 8.7 | 1,541 | 9.1 | 4.1 |
+
+Deleted-node removals only (`deleted_pct` in the CSV) run higher than the pooled share in most years
+(e.g. Berlin 2023 21.5%); `tags_lost` removals, which dominate 2025-2026 (Berlin 2025: 4,318 of 7,116),
+are 7-24% matched. 2007 (52 Berlin events) is omitted above for size; it is in the CSV.
+
+### 4.3 By area
+
+Areas with >= 30 removals over 2008-2026. Berlin PLR 2021: 475 areas (5,094 removals fall outside any
+PLR); share median 14.7%, IQR 9.5-20.6%, p10 6.2%, p90 26.9%, p95 31.4%, max 60.0%. Hamburg Stadtteil: 84
+areas (4,293 unassigned); median 18.9%, IQR 14.0-25.6%, p10 9.7%, p90 33.3%, max 47.1%.
+
+Top-decile areas (code: removals, migrated, share) - Berlin top 10 of 48: 11100203: 35, 21, 60.0%;
+10200423: 54, 25, 46.3%; 08200832: 73, 32, 43.8%; 06200314: 51, 22, 43.1%; 10200417: 38, 15, 39.5%;
+09300922: 49, 19, 38.8%; 03300411: 83, 32, 38.6%; 10100101: 42, 16, 38.1%; 09200818: 37, 14, 37.8%;
+03200309: 30, 11, 36.7%. The largest decile area by volume is 12200515 (384, 123, 32.0%). Small
+denominators (30-60) make the top end noisy. Hamburg top decile (10 areas): 02509: 68, 32, 47.1%;
+02708: 44, 20, 45.5%; 02213: 42, 19, 45.2%; 02516: 69, 29, 42.0%; 02510: 132, 54, 40.9%; 02609: 32, 13,
+40.6%; 02614: 195, 74, 37.9%; 02306: 365, 128, 35.1%; 02511: 189, 63, 33.3%; 02704: 93, 31, 33.3%.
+Full lists are produced by the `match` stage in `data/raw/osm/migration/report_tables.md` (gitignored).
+
+### 4.4 By POI category (top 10 by removals; share matched)
+
+Berlin: Mobility/Public Transport 9,976 (0.3%); Mobility/Individual 7,389 (**42.4%**); Retail/Food and
+Drink 4,490 (15.3%); Gastronomy/Restaurant 3,718 (6.1%); Public Service/Education 3,408 (**34.5%**);
+Public Space/Recycling 3,201 (1.3%); Public Space/Bench 2,285 (1.2%); Gastronomy/Cafe 2,218 (3.1%);
+Retail/Clothing 1,999 (3.6%); Public Space/Phone 1,970 (0.1%).
+Hamburg: Mobility/Individual 4,515 (**39.9%**); Mobility/Public Transport 2,783 (1.6%); Retail/Food and
+Drink 1,826 (21.4%); Public Space/Phone 1,707 (0.0%); Gastronomy/Restaurant 1,301 (17.4%); Public
+Space/Bench 1,273 (0.6%); Public Space/Recycling 984 (2.4%); Sports and Recreation/Recreation 923
+(**67.9%**); Public Service/Education 919 (40.8%); Tourism/Sights 833 (2.5%).
+Point-like street furniture is almost never migrated; area-like categories (parking, schools,
+playgrounds) are migrated at 34-68%.
+
+### 4.5 Sensitivity (share of removals matched, %, all POI types; core commerce in brackets)
+
+| window / radius | Berlin | Hamburg |
+|---|---|---|
+| 30 d / 25 m | 12.4 (7.1) | 17.1 (16.0) |
+| 30 d / 50 m | 13.9 (7.9) | 19.2 (17.5) |
+| 30 d / 100 m | 14.6 (8.3) | 20.2 (18.2) |
+| 90 d / 25 m | 12.8 (7.3) | 17.6 (16.5) |
+| **90 d / 50 m (primary)** | **14.3 (8.1)** | **19.8 (18.1)** |
+| 90 d / 100 m | 15.2 (8.5) | 21.0 (18.9) |
+| 180 d / 25 m | 13.1 (7.4) | 18.2 (17.1) |
+| 180 d / 50 m | 14.8 (8.4) | 20.5 (18.9) |
+| 180 d / 100 m | 15.9 (8.9) | 21.9 (20.0) |
+| same key=value | 14.3 (8.1) | 19.8 (18.1) |
+| same poi_category | 15.0 (8.4) | 20.4 (18.8) |
+| closed + open ways | 14.5 (8.1) | 19.9 (18.1) |
+| latest-location centroid | 14.3 (8.1) | 19.7 (18.0) |
+| placebo +730 d | 0.5 (0.2) | 0.6 (0.8) |
+| placebo -730 d | 0.6 (0.3) | 0.6 (0.4) |
+
+Range over the 3x3 grid: Berlin 12.4-15.9% (core 7.1-8.9%), Hamburg 17.1-21.9% (core 16.0-20.0%).
+
+### 4.6 Approximation error
+
+- Way location is the centroid of vertices as of the way version's timestamp. Versus each node's
+  *latest* location (closed gains, n = 143,554): shift p50 0.0 m, p90 4.4 m, p99 19.9 m; 3.4% shift
+  > 10 m, 0.7% > 25 m. The latest-location scenario changes the share by -0.05 pp (Berlin) and -0.08 pp
+  (Hamburg): negligible. Mean resolved-node share of the way's vertices is 1.00.
+- Centroid versus a point-POI: vertex spread (max vertex-to-centroid) p50 12.8 m, p90 51.1 m, p99
+  154 m. For large footprints the 50 m centroid radius can miss a node placed near an edge; the 100 m
+  radius run (+0.9 pp Berlin, +1.2 pp Hamburg) bounds this. Bias direction: the primary is a
+  slight underestimate.
+- Not modelled: multipolygon relation buildings (not read; a lower bound), nodes deleted without any
+  way gain in the window by a later redraw (>180 d), and a way that absorbs several nodes (each
+  removal counts, several removals may share one way).
+- Chance matches are ~0.5 pp (placebo); an over-count of that size is not removed from the figures.
+
+### 4.7 Comparison with the evidence doc's removal table
+
+`OSM-extractor-fixes-2026-10-evidence.md` section 2 counts ghosts as removed POIs in the Jan-1 snapshots.
+`deleted` events dated before 2016-01-01 total 15,065 (Berlin; incl. 35 from 2007) and 7,204 (Hamburg),
+against 14,682 (Berlin) and 7,019 (Hamburg) removed POIs in the 2016 snapshot: +2.6% in both cities,
+the expected small excess (nodes created and deleted between two Jan-1 snapshots never appear in a
+snapshot). The event counts therefore reproduce the earlier removal table's scale. Per year, event
+counts are gross removals during that year, not the change in the removed-share column.
+
+### 4.8 What this means for D3 dynamism (numbers only)
+
+- Migrated removals as a share of the Jan-1 node snapshot at the start of the year (Berlin snapshot
+  size from the evidence doc, "after" column): Berlin 2012 478 / 35,828 = 1.3%; 2016 439 / 55,603 =
+  0.8%; 2020 279 / 87,767 = 0.3%; 2024 476 / 145,285 = 0.3%. Hamburg 2012 260 / 22,100 = 1.2%; 2016
+  261 / 36,615 = 0.7%; 2021 667 / 55,088 = 1.2%; 2024 176 / 66,128 = 0.3%.
+- Cumulative to the 2016 snapshot (events 2007-2015): Berlin 3,429 migrated removals = 6.2% of the
+  55,603 POIs; Hamburg 2,489 / 36,615 = 6.8%.
+- Of all removals, 85.7% (Berlin) and 80.2% (Hamburg) have no matching way gain under the primary rule.
+- Area dispersion: p10-p90 of the share is 6.2-26.9% (Berlin PLR) and 9.7-33.3% (Hamburg Stadtteil), so
+  the per-area migration share is not uniform; it is not estimated against area covariates here.
+- Hamburg 2021 (34.4%, core 48.0%) and Berlin 2023 (21.9%) are peaks; Hamburg Sports and
+  Recreation/Recreation (playgrounds etc.) is 67.9% migrated.
+
+Decision on a C5 migration term or way extraction is left to the geo-DS and domain signers (#337
+step 2). No index, ingest output, dbt model or published value was changed.
