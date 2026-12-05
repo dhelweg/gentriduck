@@ -11,6 +11,12 @@
 -- (2) any VARCHAR VALUE, lower-cased, matching
 -- \b(turkish|arab\w*|kebab|d[öo]ner|migrant|ethnic)\b
 -- Word boundaries keep e.g. "Londoner Straße" from matching.
+-- Known false positives: street or place names such as 'Arabellastraße' or 'Arabische
+-- Straße' also match arab\w*. This is deliberate (fail closed). A mart that
+-- legitimately
+-- carries such names needs a per-mart allowlist entry here that cites a domain
+-- sign-off,
+-- never a narrowed pattern. (#405 domain F1)
 -- City x snapshot aggregates that D5a explicitly allows are not serving parquets
 -- today; if one
 -- ever becomes one it needs an allowlist entry here with a sign-off reference.
