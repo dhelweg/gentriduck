@@ -800,6 +800,9 @@ How Dangschat's (1988) **double invasion-succession cycle** maps to the D1×D2 t
 as refining predictors). This narrative is the process theory behind §1's stage table and must be
 consistent with Döring-Ulbricht (2016) and 2018 thesis Chapter 3 (*Gentrifizierung als Prozess*).
 
+**Construct note (#402; #337 domain F7).** D3 measures relative change in total mapped amenity
+density; it is a proxy for, not a measurement of, commercial succession.
+
 **Numbering note (#358).** The 'Stage 0–4' labels below are the *process* stages of Dangschat's
 narrative, not the public stage numbers 1–6 of §1.3. Correspondence: process stage 0 →
 1 · Pre-gentrification; process stage 1 → 3 · Pioneer signal (or 2 · Improving from very low
