@@ -1363,6 +1363,30 @@ CORRECTION_NOTES_SECTION4: tuple[str, ...] = (
 )
 
 
+# Migration-robustness note (#403): dated erratum/divergence note from the #401 rerun with OSM
+# node-to-way redraws added back (index-definition §8.7; docs/epic-c/401-migration-robustness.md).
+# Text verbatim from docs/epic-c/401-geo-signoff.md F6 (binding C2), with the last sentence
+# verbatim from docs/epic-c/401-domain-signoff.md D1. Rendered directly below the #381
+# correction note at the top of the findings doc. It must land before, or with, the next
+# integrated E1 regeneration (#337 B2 / #401 C2). The tallies stay node-only (§2.4); this note
+# qualifies them and does not change any verdict.
+MIGRATION_NOTES_TOP: tuple[str, ...] = (
+    "**Migration robustness (December 2026, #401).** These results count places mapped as "
+    "OpenStreetMap points only. A rerun with places that mappers redrew as building or area "
+    "outlines added back (an upper bound; `docs/epic-c/401-migration-robustness.md`, "
+    "index-definition §8.7) changes the verdict of two rows on this page: H1 OLS (OA) in "
+    "Section 1 (NOT SIGNIFICANT to CONTRADICTED) and H3a Cross-lagged (OA) k=1 in Section 3 "
+    "(NOT SIGNIFICANT to SUPPORTED; both intervals end within 0.02 of zero). Both rows are "
+    "migration-sensitive and are not reported as findings in either direction. The tallies on "
+    "this page still count them under their node-only verdicts. In Section 3, the line "
+    '"Cross-lagged (OA) k=1: no directional evidence either way" therefore rests on H3b alone; '
+    "for H3a the evidence is undecided, not absent. Every other row on this page keeps its "
+    "verdict. The labels are the scripts' directional-test labels for the pre-registered sign. "
+    "They do not show that commercial change precedes or causes social change, and they say "
+    "nothing about any area.",
+)
+
+
 def render_correction_notes(notes: tuple[str, ...]) -> str:
     """One blockquote paragraph per note, each followed by a blank line."""
     return "".join(f"> {note}\n\n" for note in notes)
@@ -1505,6 +1529,7 @@ def write_findings(
     with open(OUTPUT_MD, "w", encoding="utf-8") as f:
         f.write("# E1 Regression Findings -- Thesis H1-H3c Validation\n\n")
         f.write(render_correction_notes(CORRECTION_NOTES_TOP))
+        f.write(render_correction_notes(MIGRATION_NOTES_TOP))
         f.write("- **Task:** H1-H3c regression and lead-lag analysis, real thesis hypotheses\n")
         f.write("- **Issue:** #65 / #115\n")
         f.write(f"- **Date:** {today}\n")
