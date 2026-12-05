@@ -716,6 +716,73 @@ def h1b_robustness_verdict(
     return {"verdict": "FAIL" if reasons else "PASS", "d": d, "reasons": reasons}
 
 
+def _load_cuisine_coverage(con, city: str) -> tuple[pd.DataFrame, dict]:
+    """Per snapshot cuisine-tag coverage of the city's fast-food POIs (#366; the pre-registered
+    60% gate is applied by the caller). Returns the frame indexed by snapshot_year and the
+    `coverage_by_snapshot` metadata dict (city-wide totals only, domain D5a)."""
+    cov = con.execute(
+        """
+        SELECT snapshot_year, n_fast_food, n_tagged, n_doner_kebab, n_multi_value,
+               cuisine_tag_coverage
+        FROM main.int_osm_fast_food_cuisine_coverage WHERE city_code = ?
+        ORDER BY snapshot_year
+        """,
+        [OSM_STG_CITY_CODE[city]],
+    ).df()
+    cov = cov.set_index("snapshot_year")
+    by_snapshot = {
+        int(y): {
+            "n_fast_food": int(r.n_fast_food),
+            "n_tagged": int(r.n_tagged),
+            "n_doner_kebab": int(r.n_doner_kebab),
+            "coverage": float(r.cuisine_tag_coverage),
+        }
+        for y, r in cov.iterrows()
+    }
+    return cov, by_snapshot
+
+
+def h1b_evaluate(cy: pd.DataFrame, areas, rho, res_full_u=None, extra_drop=None) -> dict:
+    """Pre-registered evaluation on the matched set S (docs/epic-c/366-design-consult.md,
+    clarification before the re-run): S = areas valid in both the full and the without-format row
+    (min-base on the reduced parent included), fixed from these two rows only, before any bound is
+    computed. Gated: d(S) = rho_without(S) - rho_full(S) and the bounds on S. Ungated: the
+    unmatched d (each row on its own n). `rho(x)` is the caller's estimator (same estimator, seed
+    and outcome for every call); `cy` has one row per area with ff_n, dom_n, n_doner, n_untagged."""
+    lq_x = SuiteRun._lq_x
+    xf = lq_x(cy, areas, None)
+    xn = lq_x(cy, areas, "n_doner")
+    in_s = np.isfinite(xf) & np.isfinite(xn)
+    on_s = lambda x: np.where(in_s, x, np.nan)  # noqa: E731
+    r_fu = res_full_u if res_full_u is not None else rho(xf)
+    r_nu = rho(xn)
+    r_f, r_n = rho(on_s(xf)), rho(on_s(xn))
+    both = cy.assign(n_both=lambda t: t.n_doner + t.n_untagged)
+    r_h = rho(on_s(lq_x(both, areas, "n_both")))
+    v = h1b_robustness_verdict(r_f, r_n, r_h, n_full=r_fu["n"])
+    out = {
+        "full_u": r_fu,
+        "without_u": r_nu,
+        "full_s": r_f,
+        "without_s": r_n,
+        "bound_s": r_h,
+        "verdict": v,
+        "d_unmatched": (
+            None
+            if r_nu["estimate"] is None or r_fu["estimate"] is None
+            else float(r_nu["estimate"] - r_fu["estimate"])
+        ),
+        "d_bound": (
+            None
+            if r_h["estimate"] is None or r_f["estimate"] is None
+            else float(r_h["estimate"] - r_f["estimate"])
+        ),
+    }
+    if extra_drop is not None:  # D1a diagnostic, same S, log only
+        out["diag"] = rho(on_s(lq_x(extra_drop, areas, "n_q")))
+    return out
+
+
 def auc_test(
     x: np.ndarray, y: np.ndarray, groups: np.ndarray, n_boot: int, n_splits: int = N_SPLITS
 ) -> dict:
@@ -2071,25 +2138,7 @@ class SuiteRun:
             return
         mapping_sha = _mapping_sha_check()
         meta["mapping_sha"] = mapping_sha
-        cov = d.con.execute(
-            """
-            SELECT snapshot_year, n_fast_food, n_tagged, n_doner_kebab, n_multi_value,
-                   cuisine_tag_coverage
-            FROM main.int_osm_fast_food_cuisine_coverage WHERE city_code = ?
-            ORDER BY snapshot_year
-            """,
-            [OSM_STG_CITY_CODE[p.city]],
-        ).df()
-        cov = cov.set_index("snapshot_year")
-        meta["coverage_by_snapshot"] = {
-            int(y): {
-                "n_fast_food": int(r.n_fast_food),
-                "n_tagged": int(r.n_tagged),
-                "n_doner_kebab": int(r.n_doner_kebab),
-                "coverage": float(r.cuisine_tag_coverage),
-            }
-            for y, r in cov.iterrows()
-        }
+        cov, meta["coverage_by_snapshot"] = _load_cuisine_coverage(d.con, p.city)
         h1 = p.h1_snapshot
         c_h1 = meta["coverage_by_snapshot"].get(int(h1))
         if c_h1 is None or c_h1["coverage"] < H1B_COVERAGE_MIN:
@@ -2146,42 +2195,7 @@ class SuiteRun:
         }
 
         def evaluate(cy, res_full_u=None, extra_drop=None):
-            """Pre-registered evaluation on the matched set S (clarification before the re-run):
-            S = areas valid in both the full and the without-format row (min-base on the reduced
-            parent included), fixed from these two rows only, before any bound is computed.
-            Gated: d(S) = rho_without(S) - rho_full(S) and the bounds on S. Ungated: the
-            unmatched d (each row on its own n)."""
-            xf = self._lq_x(cy, areas, None)
-            xn = self._lq_x(cy, areas, "n_doner")
-            in_s = np.isfinite(xf) & np.isfinite(xn)
-            on_s = lambda x: np.where(in_s, x, np.nan)  # noqa: E731
-            r_fu = res_full_u if res_full_u is not None else rho(xf)
-            r_nu = rho(xn)
-            r_f, r_n = rho(on_s(xf)), rho(on_s(xn))
-            both = cy.assign(n_both=lambda t: t.n_doner + t.n_untagged)
-            r_h = rho(on_s(self._lq_x(both, areas, "n_both")))
-            v = h1b_robustness_verdict(r_f, r_n, r_h, n_full=r_fu["n"])
-            out = {
-                "full_u": r_fu,
-                "without_u": r_nu,
-                "full_s": r_f,
-                "without_s": r_n,
-                "bound_s": r_h,
-                "verdict": v,
-                "d_unmatched": (
-                    None
-                    if r_nu["estimate"] is None or r_fu["estimate"] is None
-                    else float(r_nu["estimate"] - r_fu["estimate"])
-                ),
-                "d_bound": (
-                    None
-                    if r_h["estimate"] is None or r_f["estimate"] is None
-                    else float(r_h["estimate"] - r_f["estimate"])
-                ),
-            }
-            if extra_drop is not None:  # D1a diagnostic, same S, log only
-                out["diag"] = rho(on_s(self._lq_x(extra_drop, areas, "n_q")))
-            return out
+            return h1b_evaluate(cy, areas, rho, res_full_u, extra_drop)
 
         ev = evaluate(at(h1), res_full_prim, at(h1).assign(n_q=lambda t: t.n_doner + t.n_qual_only))
         res_nk = ev["without_s"]
@@ -3710,6 +3724,20 @@ def _h1b_coverage_phrase(metas: Sequence[dict]) -> str:
     return "Cuisine tagging grew over time"
 
 
+def _h1b_failing_snapshots_sentence(name: str, stab: list[dict]) -> str:
+    """#400 domain F3: when the stability table is not all PASS, the neutral note names the
+    snapshot(s) that do not pass (symmetric disclosure; no d value, the table carries it)."""
+    if not stab:
+        return ""
+    bad = [str(r["snapshot"]) for r in stab if r.get("verdict") != "PASS"]
+    ok = len(stab) - len(bad)
+    return (
+        f" {ok} of the {len(stab)} {name} snapshots from {stab[0]['snapshot']} to "
+        f"{stab[-1]['snapshot']} pass on the matched set; {', '.join(bad)} "
+        f"{'does' if len(bad) == 1 else 'do'} not."
+    )
+
+
 def h1b_broad_note(primary_verdict, diag_verdict, meta: dict, name: str, year, city: str):
     """(prose, short) sensitivity note for the H1b robustness row; ("", "") unless the primary
     row PASSes while the broader-definition diagnostic does not (maintainer decision on the
@@ -3726,7 +3754,7 @@ def h1b_broad_note(primary_verdict, diag_verdict, meta: dict, name: str, year, c
         f" Every {name} snapshot from {stab[0]['snapshot']} to {stab[-1]['snapshot']} passes on "
         "the matched set."
         if all_pass
-        else ""
+        else _h1b_failing_snapshots_sentence(name, stab)
     )
     prose = (
         f"For {name} ({year}), this PASS is close to the tolerance: on the matched set d is "
@@ -3809,7 +3837,7 @@ def _h1b_spatial_text(m: dict, city: str | None) -> str:
     if not rows or any(r["rho"] <= 0 for r in rows):
         return ""
     cis = [(r["ci_low"], r["ci_high"]) for r in rows if r["ci_low"] is not None]
-    ci0 = all(lo <= 0 <= hi for lo, hi in cis)
+    ci0 = bool(cis) and all(lo <= 0 <= hi for lo, hi in cis)  # #400 F2: empty list is not "all"
     missing = len(cis) < len(rows)
     ns = [r["n"] for r in m.get("stability", []) if r.get("n")]
     na = [r["n_areas"] for r in rows]
@@ -3818,7 +3846,13 @@ def _h1b_spatial_text(m: dict, city: str | None) -> str:
         f"{ct['unit']} with a more disadvantaged status class (rho "
         f"+{min(r['rho'] for r in rows):.2f} to +{max(r['rho'] for r in rows):.2f}, {min(na)} to "
         f"{max(na)} areas; "
-        + ("every reported CI includes 0" if ci0 else "some reported CIs exclude 0")
+        + (
+            "no confidence interval is available for these rows"
+            if not cis
+            else "every reported CI includes 0"
+            if ci0
+            else "some reported CIs exclude 0"
+        )
         + (", and some snapshots have too few clusters for a CI" if missing else "")
         + "). Differences in tagging between areas may therefore contribute to the FAIL; the check "
         "cannot separate them from differences in where outlets of this format actually are. "
@@ -3832,16 +3866,124 @@ def _h1b_spatial_text(m: dict, city: str | None) -> str:
     )
 
 
-def _h1b_robustness_md(metas: dict[str, dict], city: str | None = None) -> list[str]:
+_H1B_MATCHED_TEXT = {
+    "BER": {"name": "Berlin", "unit": "Bezirksregionen"},
+    "HH": {"name": "Hamburg", "unit": "Stadtteile"},
+}
+
+
+def _h1b_fail_text_matched(m: dict, city: str | None) -> str:
+    """#400 domain F1 (D4c / R8 at the matched grain): construct statement and non-attribution
+    guard for a FAILing matched row with a positive association. Every value comes from the
+    metadata. K is the matched index (unemployment, transfer receipt, child poverty)."""
+    ct = _H1B_MATCHED_TEXT.get(city or "")
+    if not ct or not m or m.get("verdict") != "FAIL":
+        return ""
+    rf, rw, ci, d = m.get("rho_full"), m.get("rho_without"), m.get("ci_without"), m.get("d")
+    if rf is None or rw is None or not ci or ci[0] is None or d is None or rf <= 0 or rw <= 0:
+        return ""
+    stab = m.get("stability") or []
+    nfail = sum(1 for r in stab if r.get("verdict") == "FAIL")
+    if stab and nfail == len(stab):
+        same = "every primary snapshot gives the same reading"
+    elif stab:
+        same = f"{nfail} of the {len(stab)} primary snapshots give the same reading"
+    else:
+        same = "the stability table gives the per-snapshot reading"
+    return (
+        f"Without this format the {ct['name']} association stays positive (rho {rw:.3f} "
+        f"[{ci[0]:.3f}, {ci[1]:.3f}], against {rf:.3f} on the same {m['n_matched']} areas), but "
+        f"it is smaller by {abs(d):.3f}, more than the pre-registered tolerance of {H1B_D_TOL:g}; "
+        f"{same}. The FAIL concerns the size of the association, not its direction, and it does "
+        "not re-score H1b: the H1b verdict in §2 is read from the primary row, and the SUPPORTED "
+        "entry for this row in the sensitivity table means only that the association without "
+        "this format is still positive. The status measure here is the matched index K, built "
+        "from unemployment, transfer receipt and child poverty (§1). Like any area index, K "
+        "moves together with other characteristics of the same areas, so this check cannot say "
+        "which of them the change relates to. The result says nothing about who runs, works at "
+        "or visits these outlets, or about the people who live in these areas, and it is not a "
+        "reading of any single area."
+    )
+
+
+def _h1b_spatial_text_matched(m: dict, city: str | None) -> str:
+    """#400 domain F2: D4b disclosure under the matched spatial-missingness table. Only for a
+    FAILing row whose recent (>= H1B_RECENT_FROM) coverage-K association is positive in every
+    snapshot. The CI wording follows what exists: none, all, or some snapshots."""
+    ct = _H1B_MATCHED_TEXT.get(city or "")
+    if not ct or not m or m.get("verdict") != "FAIL":
+        return ""
+    rows = [
+        r
+        for r in m.get("spatial_missingness", [])
+        if r["snapshot"] >= H1B_RECENT_FROM and r["rho"] is not None
+    ]
+    if not rows or any(r["rho"] <= 0 for r in rows):
+        return ""
+    cis = [(r["ci_low"], r["ci_high"]) for r in rows if r.get("ci_low") is not None]
+    na = [r["n_areas"] for r in rows]
+    ns = [r["n"] for r in m.get("stability", []) if r.get("n")]
+    if not cis:
+        reason = m.get("spatial_ci_reason") or "the pre-registered cluster floor is not met"
+        ci_txt = f" No confidence interval is shown for these rows: {reason}."
+        paren = ")"
+    else:
+        ci0 = all(lo <= 0 <= hi for lo, hi in cis)
+        paren = (
+            "; "
+            + ("every reported CI includes 0" if ci0 else "some reported CIs exclude 0")
+            + (
+                ", and some snapshots have too few clusters for a CI"
+                if len(cis) < len(rows)
+                else ""
+            )
+            + ")"
+        )
+        ci_txt = ""
+    return (
+        f"From {rows[0]['snapshot']} to {rows[-1]['snapshot']}, cuisine-tag coverage is higher in "
+        f"{ct['unit']} with a higher K, that is, more disadvantage (rho "
+        f"+{min(r['rho'] for r in rows):.2f} to +{max(r['rho'] for r in rows):.2f}, {min(na)} to "
+        f"{max(na)} areas{paren}.{ci_txt} Differences in tagging between areas may therefore "
+        "contribute to the FAIL; the check cannot separate them from differences in where "
+        "outlets of this format actually are. "
+        + (
+            f"The {ct['name']} rows rest on few areas ({min(ns)} to {max(ns)} matched), so they "
+            "are imprecise. "
+            if ns
+            else ""
+        )
+        + "None of this says anything about who runs, works at or visits these outlets."
+    )
+
+
+_H1B_MATCHED_STABILITY_NOTE = (
+    "Snapshots are read against the same K_2025 outcome. Earlier snapshots precede it by "
+    "several years and the 2026 snapshot follows it, so the table shows how stable the gated "
+    "change is, not predictive ordering; the verdict is taken at 2025 only. Tagging coverage and "
+    "the matched areas also change between rows, so a change in d across snapshots is not a "
+    "trend in this food format."
+)
+
+
+def _h1b_robustness_md(
+    metas: dict[str, dict], city: str | None = None, matched: bool = False
+) -> list[str]:
     """Findings block: per panel the pre-registered row, stability table and D4b diagnostic.
-    Aggregate city x snapshot numbers only (domain D5a)."""
+    Aggregate city x snapshot numbers only (domain D5a). `matched` (#400): the matched
+    Berlin-Hamburg panel, whose units are the matched grain; the per-city composite wording of the
+    FAIL / spatial texts (written for the suite's own status classes) is not used there."""
     out: list[str] = []
     a = out.append
     a("### H1b robustness check: fast food without döner/kebab-type outlets (R3)")
     a("")
     a(_h1b_d3_text(list(metas.values())))
     a("")
-    fail_txt = _h1b_fail_text(list(metas.values()), city)
+    fail_txt = (
+        _h1b_fail_text_matched(next(iter(metas.values()), {}), city)
+        if matched
+        else _h1b_fail_text(list(metas.values()), city)
+    )
     if fail_txt:
         a(fail_txt)
         a("")
@@ -3902,6 +4044,9 @@ def _h1b_robustness_md(metas: dict[str, dict], city: str | None = None) -> list[
                 f"| {_f(r['d_unmatched'])} | {_f(r['rho_all_untagged'])} | {r['verdict']} |"
             )
         a("")
+        if matched:
+            a(_H1B_MATCHED_STABILITY_NOTE)
+            a("")
         cb = {int(k): v for k, v in (m.get("coverage_by_snapshot") or {}).items()}
         prim = list(m.get("primary_snapshots", []))
         lowp = min(prim, key=lambda y: cb[y]["coverage"]) if prim else None
@@ -3916,7 +4061,11 @@ def _h1b_robustness_md(metas: dict[str, dict], city: str | None = None) -> list[
             "The table lists only snapshots for which the panel's own area boundaries are available "
             "for each outlet. "
             + (
-                "A panel on the 2021 Berlin boundaries therefore starts in 2021: earlier "
+                "Outlet positions are assigned to the matched units through each city's own area "
+                "boundaries; earlier positions were assigned to older boundaries, and "
+                "re-allocating them would need area weights rather than outlet counts."
+                if matched
+                else "A panel on the 2021 Berlin boundaries therefore starts in 2021: earlier "
                 "outlet positions were assigned to the older boundaries, and re-allocating them "
                 "would need area weights rather than outlet counts."
                 if city in (None, "BER")
@@ -3937,7 +4086,7 @@ def _h1b_robustness_md(metas: dict[str, dict], city: str | None = None) -> list[
                 f"| {r['snapshot']} | {_f(r['rho'])} | {_f(r['ci_low'])} | {_f(r['ci_high'])} | {r['n_areas']} |"
             )
         a("")
-        sp_txt = _h1b_spatial_text(m, city)
+        sp_txt = _h1b_spatial_text_matched(m, city) if matched else _h1b_spatial_text(m, city)
         if sp_txt:
             a(sp_txt)
             a("")
