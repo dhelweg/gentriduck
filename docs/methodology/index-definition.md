@@ -789,6 +789,9 @@ domain-level row whose bootstrap interval ends within 0.02 of zero may be promot
 "borderline" in public copy. This is a robustness check, not a correction; the primary D3 stays
 node-only (§2.4). City-agnostic: it reads a per-(city, area, year) artefact (ADR-0005).
 
+### 8.8 Documented divergence: thesis cuisine sub-types (#398)
+The thesis's fast-food and restaurant cuisine sub-types are not reproduced: the original rule classified outlets by cuisine origin, which this project does not do, and OpenStreetMap cuisine tagging was too incomplete and changed too much over time to support a reliable split. Their columns in the 2018 results have no Gentriduck counterpart. (Source: `docs/epic-c/398-design-consult.md`, domain F2; crosswalk notes in `transform/seeds/seed_poi_thesis_taxonomy_crosswalk.csv`; ADR-0017 D3.)
+
 ---
 
 ## 9. Invasion-succession theory map
