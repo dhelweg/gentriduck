@@ -50,3 +50,12 @@ F1, F2 (fix required), F3 (none). Re-check verifies F1 and F2 only (R1).
 `docs/epic-c/401-domain-signoff.md` D4; `docs/epic-c/405-domain-signoff.md` F6;
 `docs/epic-e/matched-comparison-results.csv`; `docs/methodology/index-definition.md` section 8.7
 and baseline indicator table; `transform/models/intermediate/int_ewr_socioeco.sql` (thesis k11 E_A/E_E).
+
+## Re-check (R1)
+
+Reviewed: git diff e9dc98686..54ef5e5ea -- web/pages/methodology.md
+
+Verdict: PASS
+
+- F1: resolved (786 - 52 primary = 734 others; 27 changed, matches 401-migration-robustness.md line 15; 4 of 231 unchanged).
+- F2: resolved (single list, no double "and"; "some" replaced by one named W24 check).
