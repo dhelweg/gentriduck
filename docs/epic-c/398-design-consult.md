@@ -261,3 +261,344 @@ If (a) goes ahead, every condition below binds, and both lenses re-sign before a
 
 ## Domain decisions
 
+gentrification-domain-expert, Opus (R6: an anti-stigmatisation review of already-published area-level
+output, and the public framing of a taxonomy decision). Separate spawn, not R4. Written after reading
+the geo section above. This is a design ruling, NOT a sign-off.
+
+### Evidence I checked myself (read-only, 2026-12-05)
+
+- **Model.** `transform/models/marts/mart_area_amenities.sql` (#252), CTEs `cuisine_counts` and
+  `dominant_cuisine`.
+  - The value is the modal **raw** OSM `cuisine` string among *all* Gastronomy POIs with a tag:
+    restaurants, cafés, bars, ice cream and fast food.
+  - Multi-value tags are not split. `kebab;turkish`, `arab;kebab;turkish` and `asiatisch;Döner`
+    are separate buckets. 1,066 mart rows have a multi-value mode.
+  - Ties are broken alphabetically (`order by cuisine_count desc, cuisine asc`), with no tie flag.
+  - In Berlin PLR 2026, 253 of 498 areas have a tied mode. 30 of them pass the display floor, so the
+    label those 30 areas show depends on alphabetical order.
+- **Copy accuracy.** 597 of the 629 kebab-tagged Berlin Gastronomy POIs in 2026 (95%) are Fast Food.
+  The page copy says "restaurants/cafes", so a `kebab` mode is really a fast-food-density signal
+  labelled as a restaurant cuisine.
+- **Web source.** `web/sources/gentriduck_marts/mart_area_amenities.sql` is `select *`.
+  - The bundle `web/build/data/gentriduck_marts/mart_area_amenities/` ships every level (including
+    Bezirk and district), every snapshot (18 years, 2009-2026) and every value to the browser,
+    including values below the display floor.
+- **Pages that render it.** Five pages, not two:
+  - Berlin `area/[code].md` (PLR), `area/bzr/[code].md` and `area/pgr/[code].md`;
+  - Hamburg `area/[code].md` (subarea_l2) and `area/subarea_l1/[code].md`.
+  - Each shows "the most common cuisine is X (p% of cuisine-tagged restaurants/cafes)" when n ≥ 8
+    and the share is ≥ 0.15.
+  - The same pages carry the status/trajectory sections.
+- **Values rendered at 2026** (passing the floor):
+
+  | Page | `kebab` | `turkish` | Other |
+  |---|---|---|---|
+  | BER PLR | 20 | 8 | |
+  | BER BZR | 16 | | |
+  | BER PGR | 4 | | |
+  | HH subarea_l2 | 4 | 2 | 1 `kebab;turkish`, shown as "kebab / turkish" |
+  | HH subarea_l1 | 2 | 1 | |
+
+  Geo's figures (58 PLR, 29 BZR) count all values in the bundle, not only those rendered. Both
+  exposures are real.
+- **D5d string scan of `data/serving/*.parquet`.** Only `mart_area_amenities.dominant_cuisine` hits:
+  - `turkish` 440 rows, `arab` 62, `kebab` 1,713, `döner` 20.
+  - The other "doner" hits are the street name "Londoner Straße" in `area_name`, a false positive.
+  - No other serving parquet has a cuisine column.
+- **Release PR #395.** It does not touch this exposure.
+  - `git diff origin/main...origin/develop` changes nothing in `mart_area_amenities.sql`, its web
+    source, `schema.yml`'s amenities entry or `docs/epic-i`.
+  - The only `web/pages` change is `methodology.md` (#337 redraw text), which has no cuisine lines.
+  - `origin/main` already renders the block (5 `dominant_cuisine` references in the BZR page alone).
+    The exposure is live on the deployed site today and has been since #254.
+- **Our own public promise.** `web/pages/methodology-oa-modes.md` L596-613 tells readers that
+  cuisine-typed concentration (naming "Turkish, Greek, Asian, Indian, Italian") "is barred from any
+  public, displacement-adjacent surface". It calls such figures "a concrete vector for ethnic
+  stigmatization" (OA-D0 B.3, OA-D4).
+
+### Q1. Won't-do for (a): agree
+
+I agree with won't-do, for the geo reasons and for three domain reasons:
+
+- **A faithful restoration is impossible.** The thesis rule types outlets by the origin of the cuisine
+  (turkish/arab → Kebap). D1 exists because that conflates a food format with an ethnic proxy. A
+  D1-compliant (a) is a new rule wearing the thesis labels. That is worse for fidelity than an honest
+  gap (Epic B framing; ADR-0017 D3).
+- **No theoretical question needs it.** The thesis reads fast food as a tier-1, incumbent-serving
+  format on Dangschat's (1988) invasion-succession ladder, at category grain. Splitting fast food by
+  sub-type adds no stage of that model. The one question that needs a split, "is the H1b signal
+  carried by one food format?", is already answered at city-aggregate grain (#366, #400).
+- **The ethical cost is permanent and the benefit small.** Every leaf would be one export away from
+  an area-level map of an ethnically read food format (D5a).
+
+Geo's decision 7 text needs two edits (F1, F2). The second edit is R4-eligible only under the
+condition stated in F2.
+
+### Q2. `dominant_cuisine` exposure: breach, severity high, remedy is to withdraw the field
+
+**Ruling: it breaches D5a, D5d and the public anti-stigmatisation promise.**
+
+- **D5a, in substance.** D5a was written for the #366 sub-type, but its principle is general: no
+  area-level output that can serve as a locator for ethnically read food businesses. The amenities
+  block does exactly that.
+  - Every area whose mode is `kebab` publishes a count and share of kebab outlets.
+  - The page names areas where `turkish` is the most common cuisine.
+  - The bundle adds the per-year history.
+- **D5d, literally.** `turkish` and `arab` appear in a published artefact: the client bundle, and for
+  `turkish` the rendered page.
+- **OA-D0 B.3 and the public methodology text.** A modal cuisine with its share is a
+  dominance-type figure at nationality-coded grain. It appears on the same area pages as status,
+  trajectory and Milieuschutz, which are displacement-adjacent surfaces. That contradicts a promise
+  we make to readers in writing. The promise covers Italian, Greek and Asian as well as Turkish, so
+  the breach is not confined to `kebab`/`turkish`.
+- **Why it matters theoretically.** Labelling a small area by the origin of its most common food
+  attaches an ethnic signifier to a place. Next to a status or upgrading reading, it invites the
+  "migrant area / declining area" inference. That is the mechanism of territorial stigmatisation
+  (Wacquant 2007; for Berlin, Holm 2010 on Kiez discourse and Neukölln/Kreuzberg). It is also a
+  ready-made locator for the "commercial gentrification" displacement of migrant-run retail
+  (Zukin et al. 2009; Hentschel 2015 on Neukölln). The #254 copy re-check (I20 domain sign-off)
+  missed this. That sign-off judged the wording ("dominant" vs "most common") and the area-ranking
+  risk, but not the content of the label. I record it as a miss of this lens.
+
+**Severity: high. Not critical, not a takedown.**
+
+- **High because:**
+  - it is live and public;
+  - it contradicts our own published promise;
+  - it is at the finest grain we publish (PLR / statistisches Gebiet), on the pages that also carry
+    status;
+  - the full history ships to the client.
+- **Not critical because:**
+  - the facts are already public in OSM;
+  - the copy is neutral, with no ranking, no "monoculture" language and a sample floor;
+  - nothing on the site joins the label to status in a table or map.
+
+**Remedy: withdraw the cuisine label entirely (F3, F4, F5).** Most of the listed alternatives are
+unsafe:
+
+- **Suppress origin-type values only.** Rejected.
+  - Almost every cuisine value is origin-coded (italian, greek, vietnamese, german, indian, balkan…).
+  - A selective denylist singles out Turkish- and Arab-read food as uniquely sensitive. That is
+    itself a stigmatising act.
+  - It leaks through the null state, and it is brittle against raw multi-value strings
+    (`asiatisch;Döner`).
+- **Aggregate to the format level.** Rejected for this field. The only formats a cuisine tag can
+  give are the #366 sub-types, and D5a/D5b bar those at area grain.
+- **Show it only above a count threshold.** Rejected. A higher n makes the locator more reliable,
+  not less.
+- **Keep it with framing.** Rejected. Framing cannot cure a breach of a published promise.
+- **Accepted:** remove the three `dominant_cuisine*` columns from the mart and the serving bundle, and
+  the sentence from the five pages.
+- **Optional later (separate ticket, not part of the fix):** a format-level gastronomy line built
+  from `poi_category_h`, giving café / restaurant / fast-food counts. That is the public-safe cut
+  under OA-D0 B.3. It needs its own I20-style copy check.
+
+**Release handling.**
+- **It does not block #395.**
+  - #395 does not touch the field (verified above).
+  - The exposure is already on `main` and deployed, so holding #395 removes nothing. It would only
+    delay unrelated, gated work.
+- **It is a P1 fast follow-up:** the next ticket, ahead of #398's divergence note.
+  - If it is integrated into `develop` before the maintainer merges #395, it rides on #395. The PM
+    updates the PR body; the PR picks up the new `develop` head automatically.
+  - Otherwise, open a small dedicated `develop → main` PR rather than waiting for the weekly
+    release. Redeploy from `main` straight after the merge.
+
+**Gate.**
+- data-engineer + data-engineer-reviewer for the mart (F3a).
+- web-engineer + web-engineer-reviewer for the source and pages (F3b, F3c). One passing web build is
+  required before integration.
+- A domain re-check (R1, IDs F3-F5 only) with `Verdict: PASS`, because this implements a domain
+  ethics ruling.
+- No geo sign-off is needed: no statistic, weight or spatial method changes. The mart is not on the
+  R-C1 list.
+- Not R4: it changes published output for an ethics reason.
+
+### Q3. If (a) is ever done (contingent; amends geo C4/C5)
+
+- **Tier-1 rationale: it holds unchanged, on one condition (F6).**
+  - Döner is, in Berlin, a mass-market, cross-class, low-price format. "Incumbent-serving,
+    low-cost" (Dangschat 1988) is a reading of price point and format.
+  - Its `causal_rationale` text must stay format/price-only and must be identical for all six
+    leaves. It must never mention operators, clientele or origin.
+  - Re-tiering any single leaf, down for Kebab or up for "craft" Burger (Zukin 2008, "authenticity"
+    consumption), is not supportable. An OSM `cuisine` tag cannot tell a chain from a gentrifier
+    format, and singling out one leaf is itself the stigma risk. Geo decision 5 stands.
+- **Area-grain publication: no sub-type, including Burger, Pizza or Fries (F6).**
+  - Kebab is barred by D5a and Asian by D5b.
+  - Burger, Pizza and Fries are not origin-coded, but publishing them next to the published Fast
+    Food category total discloses Kebab + Asian + Other by subtraction. That is the
+    complementary-disclosure problem of statistical disclosure control (Hundepool et al. 2012).
+  - They are also thin (geo decision 3).
+  - Geo C5 ("no fast-food type leaf in any serving export") is therefore the right rule. It is
+    necessary, not merely cautious. City × snapshot totals remain the only public grain.
+
+### Q4. N2 "without döner/kebab types": drop it, and do not open a ticket
+
+- **The construct cannot be measured.** N2 is a *change* hypothesis: the gastronomy mix shifting
+  toward cafés (Δ log café/fast-food) precedes falling disadvantage. Removing kebab-type outlets
+  from a Δ means subtracting a tagged count that grows with tag maturation (24% → 28% of tagged, 9%
+  → 22% of all fast food). Tagging also correlates with status (D4b; HH ρ up to +0.24).
+  - The row's change score would be biased in the direction of the hypothesis.
+  - The all-or-none bounds on a Δ would be uninformative almost by construction.
+  - Geo's own C3 forbids any Δ or lead-lag on a fast-food type leaf. Analysis rows must follow the
+    same rule.
+- **The anti-stigma question is already answered.** It was "is the commercial signal just döner
+  outlets?". The cross-sectional H1b row answers that at a ≥ 60% snapshot (#366, #400).
+- **Each added public döner row raises the salience of one ethnically read format** on our results
+  pages. The marginal information does not justify it.
+- **Consequence.** The row stays in the output with a permanent "not estimated" note (F7), so the
+  P354 R4 registration is visibly closed rather than silently dropped. Do not open a ticket. The
+  `KEBAB_TOKENS` type-label guard stays.
+
+### Domain findings ID list
+
+- **F1** (Q1, low): crosswalk note wording.
+- **F2** (Q1, low): methodology divergence sentence and R4 scope.
+- **F3** (Q2, **high**): withdraw `dominant_cuisine*` from mart, source and pages.
+- **F4** (Q2, high): a permanent guard against reintroduction.
+- **F5** (Q2, medium): internal record in the I20 docs and the schema.
+- **F6** (Q3, contingent): amend geo C4/C5.
+- **F7** (Q4, low): the N2 row note.
+
+#### F1. Crosswalk L43-48 note (replaces geo decision 7, first bullet)
+
+> "Intentionally unpopulated. The 2018 rule typed fast food by cuisine origin and by exact single tag
+> values; this project types food by format only, and cuisine tagging rose from about 37% to 79% of
+> Berlin fast-food outlets (2010-2026), so type-level shares would mostly reflect tagging. A
+> döner/kebab-type split exists only as a city-aggregate robustness row (#366, #400); no fast-food
+> sub-type is published at area level. See docs/epic-c/398-design-consult.md."
+
+Same note, with "fast food" replaced by "restaurants", for the empty thesis restaurant-cuisine leaves.
+Remove the city-aggregate sentence there.
+
+#### F2. Divergence sentence (replaces geo decision 7, second bullet)
+
+> "The thesis's fast-food and restaurant cuisine sub-types are not reproduced: the original rule
+> classified outlets by cuisine origin, which this project does not do, and OpenStreetMap cuisine
+> tagging was too incomplete and changed too much over time to support a reliable split. Their
+> columns in the 2018 results have no Gentriduck counterpart."
+
+- **R4 scope.** R4-eligible only if the sentence lands in `docs/methodology/index-definition.md` or
+  the Epic B divergence log, together with F1 and F7.
+- If the PM wants it on the public `web/pages/methodology.md`, it is a new limitations statement on
+  the public methodology page (R4 exclusion G1/D3) and needs separate spawns.
+
+#### F3. Withdraw the cuisine label (spec for the data and web engineers)
+
+- **F3a, data-engineer.** In `mart_area_amenities.sql`:
+  - delete the `cuisine_counts` and `dominant_cuisine` CTEs, the left join to them, and the output
+    columns `dominant_cuisine`, `dominant_cuisine_count` and `dominant_cuisine_share`;
+  - also drop `gastro_poi_with_cuisine_count`, which has no remaining consumer (data minimisation);
+  - keep `gastro_poi_count`;
+  - drop the `cuisine` column from the `poi_levels` projections;
+  - in the header comment, replace the "Dominant gastro-type summary" paragraph with:
+    "Cuisine labels are not exposed at area level (#398 domain F3; OA-D0 B.3; #366 D5a/D5d)."
+  - remove the four column entries from `schema.yml`;
+  - make sure `test_mart_area_amenities_bzr_reconciliation` still passes. Adjust it only if it
+    references a dropped column.
+- **F3b, web-engineer.** Replace `select *` in `web/sources/gentriduck_marts/mart_area_amenities.sql`
+  with an explicit column list:
+  - `city_code, area_level, area_code, area_vintage, snapshot_year`;
+  - the eight `n_*` columns;
+  - `gastro_poi_count`.
+
+  This is defence in depth, the same pattern as `mart_poi_dominance.sql`'s `is_public_safe` filter.
+- **F3c, web-engineer.** In all five pages:
+  - remove `gastro_poi_with_cuisine_count` and both `dominant_cuisine*` expressions from
+    `amenities_current`;
+  - delete the whole `<p>{#if …dominant_cuisine_share…}…{/if}</p>` block;
+  - in each header comment, replace binding condition (5) with "(5) withdrawn by #398 domain F3: no
+    cuisine label is shown at area level";
+  - keep the "plain inventory, not a recommendation" paragraph and the completeness caveat.
+
+  Do not add any public text explaining the removal. An explanation would have to name the labels,
+  which D5d forbids. The OA decoder's existing promise now holds as written.
+- **Acceptance:**
+  - `grep -ri cuisine web/pages/berlin/area web/pages/hamburg/area` returns comments only;
+  - the built `web/build/data/gentriduck_marts/mart_area_amenities/*.schema.json` has no column
+    containing `cuisine`;
+  - the F4 test passes;
+  - the web build passes.
+
+#### F4. Reintroduction guard (data-engineer, same ticket)
+
+- Add a singular dbt test, `test_no_area_level_cuisine_labels.sql`, over every model exported to
+  `data/serving/`. Use the export list the `export-serving` step uses; do not hand-copy it.
+  - It fails if any column name matches `cuisine|kebab|doner|döner`.
+  - It fails if any VARCHAR value, lower-cased, matches `\b(turkish|arab\w*|kebab|d[öo]ner|migrant|ethnic)\b`.
+  - Word boundaries keep "Londoner Straße" from hitting. Checked on today's `data/serving`: the pattern hits only `mart_area_amenities.dominant_cuisine` (2,168 rows), so the test passes once F3 lands.
+  - City × snapshot aggregate outputs that D5a explicitly allows are not serving parquets today. If
+    one ever becomes one, it needs an allowlist entry with a sign-off reference.
+- Add the same pattern to the de-review and we-review D5d check, as a standing item.
+
+#### F5. Internal record (data-engineer, same commit as F3)
+
+Add this paragraph to the end of `docs/epic-i/I20-poi-curation-rules.md` §2:
+
+> "Withdrawn 2026-12 (#398 domain F3): the most-common-cuisine line is no longer shown. Most OSM
+> cuisine values name a national or regional origin, so an area-level modal cuisine is a
+> cuisine-typed concentration figure, which OA-D0 B.3 bars from public, displacement-adjacent
+> pages. Any future gastronomy summary uses format categories (café / restaurant / fast food) only
+> and needs a domain copy check."
+
+Add a one-line pointer to this file in `docs/epic-i/I20-domain-signoff.md`, under "Recommendation".
+Do not rewrite the historic verdict.
+
+#### F6. Contingent amendment to geo C4/C5 (binds only if (a) is ever reopened)
+
+- Add to C4: "The `causal_rationale` for all six fast-food leaves is one identical, format/price-only
+  text; it names no operator, clientele or origin."
+- Add to C5: "No subset of fast-food leaves is published at area grain, because the published
+  category total would disclose the withheld leaves by subtraction; city × snapshot totals are the
+  only public grain."
+
+#### F7. N2 row note (`analysis/thesis_matched_panel.py`, `_kebab_note`)
+
+- Replace the returned string with:
+
+  > "not estimated (closed, #398): N2 is a change hypothesis, and removing one food format from a
+  > change score would mostly track the growth of OpenStreetMap cuisine tagging rather than
+  > change on the ground. The format check is done cross-sectionally in the H1b row instead."
+
+- Keep the row label.
+- The test that the row stays non-estimated, and the `KEBAB_TOKENS` guard, remain.
+- This is text-only, so it can ride with F1/F2 under R4.
+
+### Domain sources (R-C2)
+
+- Dangschat (1988), "Gentrification: der Wandel innerstädtischer Nachbarschaften", KZfSS Sonderheft
+  29: invasion-succession; the incumbent-serving reading of low-cost formats.
+- Holm (2010), *Wir bleiben alle! Gentrifizierung – städtische Konflikte um Aufwertung und
+  Verdrängung*: Berlin Kiez discourse and the stigmatisation of migrant neighbourhoods.
+- Wacquant (2007), "Territorial stigmatization in the age of advanced marginality", *Thesis
+  Eleven* 91: place-labelling as a stigma mechanism.
+- Zukin (2008), "Consuming authenticity", *Cultural Studies* 22(5); Zukin, Trujillo, Frase, Jackson,
+  Recuber & Walker (2009), "New retail capital and neighborhood change", *City & Community* 8(1):
+  commercial gentrification and the displacement of incumbent, migrant-run retail.
+- Hentschel (2015), "Postcolonializing Berlin and the fabrication of the urban", *IJURR* 39(1):
+  Neukölln, ethnicised retail and the upgrading narrative.
+- Hundepool et al. (2012), *Statistical Disclosure Control*, Wiley, tabular-data chapters: complementary
+  suppression and disclosure by differencing.
+- Lees, Slater & Wyly (2008), *Gentrification*, Routledge: the ethics of mapping gentrification.
+- Internal sources:
+  - `web/pages/methodology-oa-modes.md` L596-613;
+  - `docs/methodology/OA-D0-domain-signoff.md` B.3 and `OA-D4-domain-signoff.md`;
+  - `docs/epic-c/366-design-consult.md` D1, D1a, D4b, D5a-D5d;
+  - `docs/epic-i/I20-domain-signoff.md`;
+  - `transform/models/marts/mart_area_amenities.sql`;
+  - `analysis/thesis_matched_panel.py` (`_kebab_note`, N2 row).
+
+```json
+{
+  "verdict": "concerns",
+  "scope": "design ruling, not a sign-off",
+  "domain_rationale": "Won't-do for (a) is endorsed: a D1-compliant restoration is not the thesis taxonomy, no theoretical question needs it, and every leaf is one export away from an area-level map of an ethnically read food format. Separately, the live mart_area_amenities.dominant_cuisine field breaches D5a in substance, D5d literally, and the site's own public OA-D0 B.3 promise. It renders kebab and turkish at PLR, BZR, PGR and HH Gebiet/Stadtteil grain on the pages that carry status.",
+  "theory_risks": [
+    "Area-level origin-coded cuisine labels next to status readings enable territorial stigmatisation and an ethnic-business locator.",
+    "Publishing any subset of fast-food leaves discloses the withheld leaves by subtraction.",
+    "A döner-removed change score would track tag maturation rather than change on the ground."
+  ],
+  "recommendations": ["F1", "F2", "F3", "F4", "F5", "F6", "F7"]
+}
+```
