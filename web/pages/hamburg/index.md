@@ -138,7 +138,7 @@ where city_code = 'HH' and area_level = 'subarea_l2'
 | Milieuschutz / displacement-zone flag | ✅ | disclosed separately (Hamburg's *soziale Erhaltungsverordnung*, C5/#203) but not yet surfaced as a site page |
 | Named neighbourhoods / district browse | ✅ (542 PLRs, all named) | ⚠️ Hamburg's finest grain (943 Gebiete) has **no official name** in the source data; this site labels each one by its Stadtteil plus an OpenStreetMap neighbourhood name or its code (e.g. "Eimsbüttel · Gebiet 35001"). [District browse](/hamburg/area-detail) and area profiles (district → Stadtteil → Gebiet) publish stage, trajectory, commercial mix and amenities; demographics, within-group dominance and land value are not shown, each page says why |
 | Per-area trajectory / time-series page | ✅ | ⚠️ the 2019–2025 social-status trajectory is on every area page and the [time series](/hamburg/time-series) page (movers, trajectory mix; #314/#317); no citywide long-run status line or per-area status chart, which would need `fct_gentrification_change` (kept Berlin-only until Hamburg has its own sign-off for it, H3 sign-off condition 4) |
-| Everyday amenities (schools, doctors, transit, most common cuisine; OSM) | ✅ | ✅ on every Gebiet and Stadtteil page (I20) |
+| Everyday amenities (schools, doctors, transit; OSM) | ✅ | ✅ on every Gebiet and Stadtteil page (I20) |
 
 ## Where to go next
 
