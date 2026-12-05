@@ -8,6 +8,7 @@ grepping `ingestion/**/*.py` for literal URLs (2026-07-09); update when a new so
 | Host | Used by | Data |
 |---|---|---|
 | `www.statistik-berlin-brandenburg.de` | `ingestion/ewr/*`, `ingestion/berlin/ewr/*` | Berlin EWR CSVs (currently degraded — see #197) |
+| `download.statistik-berlin-brandenburg.de` (#346) | none (documented, not fetched; remove, or promote when an ingest uses it) | Binary download host of the relaunched Statistik Berlin-Brandenburg site (hashed paths, e.g. `EWR-Basisdaten-LOR-2025-.xlsx`). Same publisher (Amt fuer Statistik Berlin-Brandenburg); the xlsx licence text is not yet re-read. The hashed paths were found in a maintainer-approved discovery (2026-12-04) from the site's public `preloadDumps` JS (plain unauthenticated GET), not the Scrivito API. |
 | `daten.berlin.de` | `ingestion/ewr/*` | Berlin open-data CKAN catalog (currently degraded — see #197) |
 | `gdi.berlin.de` | `ingestion/berlin/geo/*` | Berlin geodata infrastructure (WFS boundaries) |
 | `www.berlin.de` | `ingestion/berlin/*` | Berlin open-data pages |

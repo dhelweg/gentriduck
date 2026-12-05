@@ -213,8 +213,15 @@ with
             ewr.mean_age_years,
             ewr.residence_duration_5y_share,
             ewr.residents_total,
-            (poi.status_score + poi.dynamism_score - ewr.ewr_composite)
-            / 3.0 as legacy_gentrification_score,
+            -- #390 (docs/epic-c/390-rounding-note.md; pattern of #363 section 7 and
+            -- #380):
+            -- round(..., 9), so that equal sums of the (now 9-decimal) components are
+            -- exact
+            -- ties for fct_gentrification_change.rank_current. Components are already
+            -- bit-stable; this only trims the sum/division residue.
+            round(
+                (poi.status_score + poi.dynamism_score - ewr.ewr_composite) / 3.0, 9
+            ) as legacy_gentrification_score,
             -- OA-B.3 (#172): tier-weighted "improved" predictor variant, kept
             -- as separate columns -- NEVER blended with the faithful
             -- status_score/dynamism_score above (ADR-0017 D3/D4). NULL where
@@ -303,8 +310,15 @@ with
             -- legacy_gentrification_score is a pre-R-A1 diagnostic retained per
             -- ADR-0004;
             -- DO NOT compare across vintages or use for new analysis.
-            (poi.status_score + poi.dynamism_score - ewr.ewr_composite)
-            / 3.0 as legacy_gentrification_score,
+            -- #390 (docs/epic-c/390-rounding-note.md; pattern of #363 section 7 and
+            -- #380):
+            -- round(..., 9), so that equal sums of the (now 9-decimal) components are
+            -- exact
+            -- ties for fct_gentrification_change.rank_current. Components are already
+            -- bit-stable; this only trims the sum/division residue.
+            round(
+                (poi.status_score + poi.dynamism_score - ewr.ewr_composite) / 3.0, 9
+            ) as legacy_gentrification_score,
             -- OA-ablation (#261): "improved" predictor now computed for the
             -- lor_pre2021 branch too (int_poi_status_dynamism_improved_pre2021
             -- -- see that model's header for the tier-weight review

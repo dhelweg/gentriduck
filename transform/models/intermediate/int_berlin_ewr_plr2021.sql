@@ -175,22 +175,38 @@ with
             reference_year,
             min(reference_date) as reference_date,
             indicator,
-            case
-                indicator_class
-                -- C3 §3 / Goodchild & Lam 1980: count_t = SUM(count_s * w_st)
-                when 'extensive'
-                then sum(source_value * weight)
-                -- C3 §3 / #381: SUM(v * P * w) / SUM(P * w) over sources with
-                -- both v and P present
-                when 'intensive'
-                then
-                    sum(source_value * source_residents * weight) / nullif(
-                        sum(source_residents * weight) filter (
-                            where source_value is not null
-                        ),
-                        0
-                    )
-            end as indicator_value,
+            -- #390 build determinism (docs/epic-c/390-rounding-note.md, section 4): the
+            -- sums are exact (macros/exact_sum.sql; the plain DOUBLE sums moved by up
+            -- to
+            -- 1.8e-12 between builds, 919 of 105,690 rows), so a rebuild is
+            -- bit-identical.
+            -- Deliberately NOT round(..., 9), unlike #363 section 7 / #380: 6 genuine
+            -- gaps
+            -- in [1e-12, 1e-9) (down to 2.3e-10) exist between distinct crosswalked
+            -- values
+            -- of one indicator-year, which a 9-decimal rounding would merge.
+            (
+                case
+                    indicator_class
+                    -- C3 §3 / Goodchild & Lam 1980: count_t = SUM(count_s * w_st)
+                    when 'extensive'
+                    then {{ exact_sum("source_value * weight") }}
+                    -- C3 §3 / #381: SUM(v * P * w) / SUM(P * w) over sources with
+                    -- both v and P present
+                    when 'intensive'
+                    then
+                        {{ exact_sum("source_value * source_residents * weight") }}
+                        / nullif(
+                            {{
+                                exact_sum(
+                                    "source_residents * weight",
+                                    filter="source_value is not null",
+                                )
+                            }},
+                            0
+                        )
+                end
+            ) as indicator_value,
             max(is_suppressed_any) as is_suppressed_any,
             min(source_attribution) as source_attribution
         from lor_pre2021_mapped

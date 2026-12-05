@@ -125,7 +125,11 @@ with
             area_code,
             area_vintage,
             snapshot_year,
-            sum(total_poi_count) as total_poi_count
+            -- #390: exact (order-independent) sums here and in the window sums below
+            -- (macros/exact_sum.sql): the crosswalked counts are fractional, and the
+            -- plain DOUBLE sums moved plr_poi_share / share_yoy_change by up to ~1e-12
+            -- relative between builds (docs/epic-c/390-rounding-note.md).
+            {{ exact_sum("total_poi_count") }} as total_poi_count
         from combined
         group by city_code, area_code, area_vintage, snapshot_year
     )
@@ -142,13 +146,21 @@ select
     area_vintage,
     snapshot_year,
     total_poi_count,
-    sum(total_poi_count) over (
-        partition by city_code, snapshot_year, area_vintage
-    ) as berlin_total_poi_count,
+    {{
+        exact_sum(
+            "total_poi_count", over="partition by city_code, snapshot_year, area_vintage"
+        )
+    }}
+    as berlin_total_poi_count,
     total_poi_count
     * 1.0
     / nullif(
-        sum(total_poi_count) over (partition by city_code, snapshot_year, area_vintage),
+        {{
+            exact_sum(
+                "total_poi_count",
+                over="partition by city_code, snapshot_year, area_vintage",
+            )
+        }},
         0
     ) as plr_poi_share
 from aggregated

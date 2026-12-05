@@ -426,10 +426,9 @@ limit 1
   already set, no R-C1 escalation needed for this section).
 
   Binding domain conditions from docs/epic-i/I20-domain-signoff.md, carried through unchanged (same
-  as the PLR page's own header comment): "most common cuisine" wording only, co-equal district
+  as the PLR page's own header comment): co-equal district
   comparison (no colour/sort/highlight), no ranking/livability/investment language, completeness
-  caveat rendered every time, and the >=8 count / >=0.15 share interestingness floor for the
-  dominant-cuisine sentence.
+  caveat rendered every time, and condition (5) withdrawn by #398 domain F3 (no cuisine label is shown at area level).
 -->
 
 
@@ -440,9 +439,7 @@ select
     snapshot_year,
     n_schools, n_kindergartens, n_doctors, n_dentists, n_pharmacies, n_supermarkets,
     n_playgrounds, n_transit_stops,
-    gastro_poi_count, gastro_poi_with_cuisine_count,
-    replace(replace(dominant_cuisine, chr(59), ' / '), '_', ' ') as dominant_cuisine,
-    dominant_cuisine_share
+    gastro_poi_count
 from gentriduck_marts.mart_area_amenities
 where city_code = 'BER' and area_level = 'bzr' and area_code = '${params.code}'
 order by snapshot_year desc
@@ -521,21 +518,6 @@ No amenity data is available for this area yet.
   more complete counts than less-mapped ones. See the <a href="/open-data">open-data</a> page for
   more on this project's data-completeness caveats generally.
 </Alert>
-
-<p>
-{#if amenities_current[0]?.snapshot_year && amenities_current[0].gastro_poi_with_cuisine_count >= 8 && amenities_current[0].dominant_cuisine_share >= 0.15}
-Among <b>{amenities_current[0].gastro_poi_with_cuisine_count}</b> restaurants/cafes with cuisine
-data tagged in this Bezirksregion, the <b>most common cuisine</b> is
-<b>{amenities_current[0].dominant_cuisine}</b>
-({Math.round(amenities_current[0].dominant_cuisine_share * 100)}% of cuisine-tagged restaurants/cafes).
-{:else if amenities_current[0]?.snapshot_year && amenities_current[0].gastro_poi_with_cuisine_count >= 8}
-Cuisine is tagged for <b>{amenities_current[0].gastro_poi_with_cuisine_count}</b> restaurants/cafes
-here, but no single cuisine reaches 15% of them, so none is named.
-{:else}
-There isn't enough tagged cuisine data in this Bezirksregion yet to identify a most-common cuisine
-(OpenStreetMap tagging of restaurant/cafe cuisine is incomplete for smaller or less-mapped areas).
-{/if}
-</p>
 
 <p>
 This block is a plain inventory, not a recommendation — it never ranks or scores this area against

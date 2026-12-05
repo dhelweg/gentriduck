@@ -241,31 +241,34 @@ with
             area_vintage,
             reference_year,
             max(reference_date) as reference_date,
-            sum(residents_total) as residents_total,
-            sum(residents_male_share * residents_total)
-            / nullif(sum(residents_total), 0) as residents_male_share,
-            sum(residents_female_share * residents_total)
-            / nullif(sum(residents_total), 0) as residents_female_share,
-            sum(age_under18_share * residents_total)
-            / nullif(sum(residents_total), 0) as age_under18_share,
-            sum(age_18_27_share * residents_total)
-            / nullif(sum(residents_total), 0) as age_18_27_share,
-            sum(age_27_45_share * residents_total)
-            / nullif(sum(residents_total), 0) as age_27_45_share,
-            sum(age_45_65_share * residents_total)
-            / nullif(sum(residents_total), 0) as age_45_65_share,
-            sum(age_65plus_share * residents_total)
-            / nullif(sum(residents_total), 0) as age_65plus_share,
-            sum(mean_age_years * residents_total)
-            / nullif(sum(residents_total), 0) as mean_age_years,
-            sum(foreigners_share * residents_total)
-            / nullif(sum(residents_total), 0) as foreigners_share,
-            sum(migration_background_share * residents_total)
-            / nullif(sum(residents_total), 0) as migration_background_share,
-            sum(residence_duration_5y_share * residents_total)
-            / nullif(sum(residents_total), 0) as residence_duration_5y_share,
-            sum(residence_duration_10y_share * residents_total)
-            / nullif(sum(residents_total), 0) as residence_duration_10y_share,
+            {{ exact_sum("residents_total") }} as residents_total,
+            {{ exact_sum("residents_male_share * residents_total") }}
+            / nullif({{ exact_sum("residents_total") }}, 0) as residents_male_share,
+            {{ exact_sum("residents_female_share * residents_total") }}
+            / nullif({{ exact_sum("residents_total") }}, 0) as residents_female_share,
+            {{ exact_sum("age_under18_share * residents_total") }}
+            / nullif({{ exact_sum("residents_total") }}, 0) as age_under18_share,
+            {{ exact_sum("age_18_27_share * residents_total") }}
+            / nullif({{ exact_sum("residents_total") }}, 0) as age_18_27_share,
+            {{ exact_sum("age_27_45_share * residents_total") }}
+            / nullif({{ exact_sum("residents_total") }}, 0) as age_27_45_share,
+            {{ exact_sum("age_45_65_share * residents_total") }}
+            / nullif({{ exact_sum("residents_total") }}, 0) as age_45_65_share,
+            {{ exact_sum("age_65plus_share * residents_total") }}
+            / nullif({{ exact_sum("residents_total") }}, 0) as age_65plus_share,
+            {{ exact_sum("mean_age_years * residents_total") }}
+            / nullif({{ exact_sum("residents_total") }}, 0) as mean_age_years,
+            {{ exact_sum("foreigners_share * residents_total") }}
+            / nullif({{ exact_sum("residents_total") }}, 0) as foreigners_share,
+            {{ exact_sum("migration_background_share * residents_total") }} / nullif(
+                {{ exact_sum("residents_total") }}, 0
+            ) as migration_background_share,
+            {{ exact_sum("residence_duration_5y_share * residents_total") }} / nullif(
+                {{ exact_sum("residents_total") }}, 0
+            ) as residence_duration_5y_share,
+            {{ exact_sum("residence_duration_10y_share * residents_total") }} / nullif(
+                {{ exact_sum("residents_total") }}, 0
+            ) as residence_duration_10y_share,
             cast(null as double) as unemployment_share,
             bool_or(any_indicator_suppressed) as any_indicator_suppressed,
             count(*) as n_plr
@@ -281,31 +284,34 @@ with
             area_vintage,
             reference_year,
             max(reference_date) as reference_date,
-            sum(residents_total) as residents_total,
-            sum(residents_male_share * residents_total)
-            / nullif(sum(residents_total), 0) as residents_male_share,
-            sum(residents_female_share * residents_total)
-            / nullif(sum(residents_total), 0) as residents_female_share,
-            sum(age_under18_share * residents_total)
-            / nullif(sum(residents_total), 0) as age_under18_share,
-            sum(age_18_27_share * residents_total)
-            / nullif(sum(residents_total), 0) as age_18_27_share,
-            sum(age_27_45_share * residents_total)
-            / nullif(sum(residents_total), 0) as age_27_45_share,
-            sum(age_45_65_share * residents_total)
-            / nullif(sum(residents_total), 0) as age_45_65_share,
-            sum(age_65plus_share * residents_total)
-            / nullif(sum(residents_total), 0) as age_65plus_share,
-            sum(mean_age_years * residents_total)
-            / nullif(sum(residents_total), 0) as mean_age_years,
-            sum(foreigners_share * residents_total)
-            / nullif(sum(residents_total), 0) as foreigners_share,
-            sum(migration_background_share * residents_total)
-            / nullif(sum(residents_total), 0) as migration_background_share,
-            sum(residence_duration_5y_share * residents_total)
-            / nullif(sum(residents_total), 0) as residence_duration_5y_share,
-            sum(residence_duration_10y_share * residents_total)
-            / nullif(sum(residents_total), 0) as residence_duration_10y_share,
+            {{ exact_sum("residents_total") }} as residents_total,
+            {{ exact_sum("residents_male_share * residents_total") }}
+            / nullif({{ exact_sum("residents_total") }}, 0) as residents_male_share,
+            {{ exact_sum("residents_female_share * residents_total") }}
+            / nullif({{ exact_sum("residents_total") }}, 0) as residents_female_share,
+            {{ exact_sum("age_under18_share * residents_total") }}
+            / nullif({{ exact_sum("residents_total") }}, 0) as age_under18_share,
+            {{ exact_sum("age_18_27_share * residents_total") }}
+            / nullif({{ exact_sum("residents_total") }}, 0) as age_18_27_share,
+            {{ exact_sum("age_27_45_share * residents_total") }}
+            / nullif({{ exact_sum("residents_total") }}, 0) as age_27_45_share,
+            {{ exact_sum("age_45_65_share * residents_total") }}
+            / nullif({{ exact_sum("residents_total") }}, 0) as age_45_65_share,
+            {{ exact_sum("age_65plus_share * residents_total") }}
+            / nullif({{ exact_sum("residents_total") }}, 0) as age_65plus_share,
+            {{ exact_sum("mean_age_years * residents_total") }}
+            / nullif({{ exact_sum("residents_total") }}, 0) as mean_age_years,
+            {{ exact_sum("foreigners_share * residents_total") }}
+            / nullif({{ exact_sum("residents_total") }}, 0) as foreigners_share,
+            {{ exact_sum("migration_background_share * residents_total") }} / nullif(
+                {{ exact_sum("residents_total") }}, 0
+            ) as migration_background_share,
+            {{ exact_sum("residence_duration_5y_share * residents_total") }} / nullif(
+                {{ exact_sum("residents_total") }}, 0
+            ) as residence_duration_5y_share,
+            {{ exact_sum("residence_duration_10y_share * residents_total") }} / nullif(
+                {{ exact_sum("residents_total") }}, 0
+            ) as residence_duration_10y_share,
             cast(null as double) as unemployment_share,
             bool_or(any_indicator_suppressed) as any_indicator_suppressed,
             count(*) as n_plr
@@ -321,31 +327,34 @@ with
             area_vintage,
             reference_year,
             max(reference_date) as reference_date,
-            sum(residents_total) as residents_total,
-            sum(residents_male_share * residents_total)
-            / nullif(sum(residents_total), 0) as residents_male_share,
-            sum(residents_female_share * residents_total)
-            / nullif(sum(residents_total), 0) as residents_female_share,
-            sum(age_under18_share * residents_total)
-            / nullif(sum(residents_total), 0) as age_under18_share,
-            sum(age_18_27_share * residents_total)
-            / nullif(sum(residents_total), 0) as age_18_27_share,
-            sum(age_27_45_share * residents_total)
-            / nullif(sum(residents_total), 0) as age_27_45_share,
-            sum(age_45_65_share * residents_total)
-            / nullif(sum(residents_total), 0) as age_45_65_share,
-            sum(age_65plus_share * residents_total)
-            / nullif(sum(residents_total), 0) as age_65plus_share,
-            sum(mean_age_years * residents_total)
-            / nullif(sum(residents_total), 0) as mean_age_years,
-            sum(foreigners_share * residents_total)
-            / nullif(sum(residents_total), 0) as foreigners_share,
-            sum(migration_background_share * residents_total)
-            / nullif(sum(residents_total), 0) as migration_background_share,
-            sum(residence_duration_5y_share * residents_total)
-            / nullif(sum(residents_total), 0) as residence_duration_5y_share,
-            sum(residence_duration_10y_share * residents_total)
-            / nullif(sum(residents_total), 0) as residence_duration_10y_share,
+            {{ exact_sum("residents_total") }} as residents_total,
+            {{ exact_sum("residents_male_share * residents_total") }}
+            / nullif({{ exact_sum("residents_total") }}, 0) as residents_male_share,
+            {{ exact_sum("residents_female_share * residents_total") }}
+            / nullif({{ exact_sum("residents_total") }}, 0) as residents_female_share,
+            {{ exact_sum("age_under18_share * residents_total") }}
+            / nullif({{ exact_sum("residents_total") }}, 0) as age_under18_share,
+            {{ exact_sum("age_18_27_share * residents_total") }}
+            / nullif({{ exact_sum("residents_total") }}, 0) as age_18_27_share,
+            {{ exact_sum("age_27_45_share * residents_total") }}
+            / nullif({{ exact_sum("residents_total") }}, 0) as age_27_45_share,
+            {{ exact_sum("age_45_65_share * residents_total") }}
+            / nullif({{ exact_sum("residents_total") }}, 0) as age_45_65_share,
+            {{ exact_sum("age_65plus_share * residents_total") }}
+            / nullif({{ exact_sum("residents_total") }}, 0) as age_65plus_share,
+            {{ exact_sum("mean_age_years * residents_total") }}
+            / nullif({{ exact_sum("residents_total") }}, 0) as mean_age_years,
+            {{ exact_sum("foreigners_share * residents_total") }}
+            / nullif({{ exact_sum("residents_total") }}, 0) as foreigners_share,
+            {{ exact_sum("migration_background_share * residents_total") }} / nullif(
+                {{ exact_sum("residents_total") }}, 0
+            ) as migration_background_share,
+            {{ exact_sum("residence_duration_5y_share * residents_total") }} / nullif(
+                {{ exact_sum("residents_total") }}, 0
+            ) as residence_duration_5y_share,
+            {{ exact_sum("residence_duration_10y_share * residents_total") }} / nullif(
+                {{ exact_sum("residents_total") }}, 0
+            ) as residence_duration_10y_share,
             cast(null as double) as unemployment_share,
             bool_or(any_indicator_suppressed) as any_indicator_suppressed,
             count(*) as n_plr
@@ -377,31 +386,34 @@ with
             area_vintage,
             reference_year,
             max(reference_date) as reference_date,
-            sum(residents_total) as residents_total,
-            sum(residents_male_share * residents_total)
-            / nullif(sum(residents_total), 0) as residents_male_share,
-            sum(residents_female_share * residents_total)
-            / nullif(sum(residents_total), 0) as residents_female_share,
-            sum(age_under18_share * residents_total)
-            / nullif(sum(residents_total), 0) as age_under18_share,
-            sum(age_18_27_share * residents_total)
-            / nullif(sum(residents_total), 0) as age_18_27_share,
-            sum(age_27_45_share * residents_total)
-            / nullif(sum(residents_total), 0) as age_27_45_share,
-            sum(age_45_65_share * residents_total)
-            / nullif(sum(residents_total), 0) as age_45_65_share,
-            sum(age_65plus_share * residents_total)
-            / nullif(sum(residents_total), 0) as age_65plus_share,
-            sum(mean_age_years * residents_total)
-            / nullif(sum(residents_total), 0) as mean_age_years,
-            sum(foreigners_share * residents_total)
-            / nullif(sum(residents_total), 0) as foreigners_share,
-            sum(migration_background_share * residents_total)
-            / nullif(sum(residents_total), 0) as migration_background_share,
-            sum(residence_duration_5y_share * residents_total)
-            / nullif(sum(residents_total), 0) as residence_duration_5y_share,
-            sum(residence_duration_10y_share * residents_total)
-            / nullif(sum(residents_total), 0) as residence_duration_10y_share,
+            {{ exact_sum("residents_total") }} as residents_total,
+            {{ exact_sum("residents_male_share * residents_total") }}
+            / nullif({{ exact_sum("residents_total") }}, 0) as residents_male_share,
+            {{ exact_sum("residents_female_share * residents_total") }}
+            / nullif({{ exact_sum("residents_total") }}, 0) as residents_female_share,
+            {{ exact_sum("age_under18_share * residents_total") }}
+            / nullif({{ exact_sum("residents_total") }}, 0) as age_under18_share,
+            {{ exact_sum("age_18_27_share * residents_total") }}
+            / nullif({{ exact_sum("residents_total") }}, 0) as age_18_27_share,
+            {{ exact_sum("age_27_45_share * residents_total") }}
+            / nullif({{ exact_sum("residents_total") }}, 0) as age_27_45_share,
+            {{ exact_sum("age_45_65_share * residents_total") }}
+            / nullif({{ exact_sum("residents_total") }}, 0) as age_45_65_share,
+            {{ exact_sum("age_65plus_share * residents_total") }}
+            / nullif({{ exact_sum("residents_total") }}, 0) as age_65plus_share,
+            {{ exact_sum("mean_age_years * residents_total") }}
+            / nullif({{ exact_sum("residents_total") }}, 0) as mean_age_years,
+            {{ exact_sum("foreigners_share * residents_total") }}
+            / nullif({{ exact_sum("residents_total") }}, 0) as foreigners_share,
+            {{ exact_sum("migration_background_share * residents_total") }} / nullif(
+                {{ exact_sum("residents_total") }}, 0
+            ) as migration_background_share,
+            {{ exact_sum("residence_duration_5y_share * residents_total") }} / nullif(
+                {{ exact_sum("residents_total") }}, 0
+            ) as residence_duration_5y_share,
+            {{ exact_sum("residence_duration_10y_share * residents_total") }} / nullif(
+                {{ exact_sum("residents_total") }}, 0
+            ) as residence_duration_10y_share,
             cast(null as double) as unemployment_share,
             bool_or(any_indicator_suppressed) as any_indicator_suppressed,
             count(*) as n_plr
@@ -490,49 +502,77 @@ with
             area_vintage,
             reference_year,
             max(reference_date) as reference_date,
-            sum(residents_total) as residents_total,
-            sum(residents_male_share * residents_total)
-            / nullif(sum(residents_total), 0) as residents_male_share,
-            sum(residents_female_share * residents_total)
-            / nullif(sum(residents_total), 0) as residents_female_share,
-            sum(age_under18_share * residents_total)
-            / nullif(sum(residents_total), 0) as age_under18_share,
+            {{ exact_sum("residents_total") }} as residents_total,
+            {{ exact_sum("residents_male_share * residents_total") }}
+            / nullif({{ exact_sum("residents_total") }}, 0) as residents_male_share,
+            {{ exact_sum("residents_female_share * residents_total") }}
+            / nullif({{ exact_sum("residents_total") }}, 0) as residents_female_share,
+            {{ exact_sum("age_under18_share * residents_total") }}
+            / nullif({{ exact_sum("residents_total") }}, 0) as age_under18_share,
             cast(null as double) as age_18_27_share,
             cast(null as double) as age_27_45_share,
             cast(null as double) as age_45_65_share,
-            sum(age_65plus_share * residents_total)
-            / nullif(sum(residents_total), 0) as age_65plus_share,
+            {{ exact_sum("age_65plus_share * residents_total") }}
+            / nullif({{ exact_sum("residents_total") }}, 0) as age_65plus_share,
             cast(null as double) as mean_age_years,
-            sum(foreigners_share * residents_total)
-            / nullif(sum(residents_total), 0) as foreigners_share,
+            {{ exact_sum("foreigners_share * residents_total") }}
+            / nullif({{ exact_sum("residents_total") }}, 0) as foreigners_share,
             cast(null as double) as migration_background_share,
             cast(null as double) as residence_duration_5y_share,
             cast(null as double) as residence_duration_10y_share,
-            sum(unemployment_share * residents_total)
-            / nullif(sum(residents_total), 0) as unemployment_share,
+            {{ exact_sum("unemployment_share * residents_total") }}
+            / nullif({{ exact_sum("residents_total") }}, 0) as unemployment_share,
             bool_or(any_indicator_suppressed) as any_indicator_suppressed,
             count(*) as n_plr
         from hh_with_district
         group by city_code, district_code, area_vintage, reference_year
+    ),
+
+    unioned as (
+        select *
+        from plr_out
+        union all
+        select *
+        from bzr_agg
+        union all
+        select *
+        from pgr_agg
+        union all
+        select *
+        from bezirk_agg
+        union all
+        select *
+        from ortsteil_agg
+        union all
+        select *
+        from hh_base
+        union all
+        select *
+        from hh_district_agg
     )
 
-select *
-from plr_out
-union all
-select *
-from bzr_agg
-union all
-select *
-from pgr_agg
-union all
-select *
-from bezirk_agg
-union all
-select *
-from ortsteil_agg
-union all
-select *
-from hh_base
-union all
-select *
-from hh_district_agg
+-- #390 build determinism (docs/epic-c/390-rounding-note.md; pattern of #363 section 7,
+-- docs/epic-c/363-geo-tolerance-note.md, and #380, docs/epic-c/380-rounding-note.md):
+-- every rollup sum above is exact (macros/exact_sum.sql), because the plain DOUBLE sums
+-- moved residents_total by up to 1.5e-10 between builds (one-plus ulp of a 457,027
+-- total, too coarse for a 9-decimal rounding alone to absorb) and the shares by up to
+-- 3.3e-16; and every statistic is round(..., 9). Shares are in [0, 1], mean_age_years
+-- <= ~60, residents_total <= ~3.9e6 (ulp 4.7e-10, below the 1e-9 step).
+select
+    * replace (
+        round(residents_total, 9) as residents_total,
+        round(residents_male_share, 9) as residents_male_share,
+        round(residents_female_share, 9) as residents_female_share,
+        round(age_under18_share, 9) as age_under18_share,
+        round(age_18_27_share, 9) as age_18_27_share,
+        round(age_27_45_share, 9) as age_27_45_share,
+        round(age_45_65_share, 9) as age_45_65_share,
+        round(age_65plus_share, 9) as age_65plus_share,
+        round(mean_age_years, 9) as mean_age_years,
+        round(foreigners_share, 9) as foreigners_share,
+        round(migration_background_share, 9) as migration_background_share,
+        round(residence_duration_5y_share, 9) as residence_duration_5y_share,
+        round(residence_duration_10y_share, 9) as residence_duration_10y_share,
+        round(unemployment_share, 9) as unemployment_share
+    )
+from unioned

@@ -6,6 +6,10 @@ POI's count across nearby PLRs by an inverse-distance "Gewichtungsfaktor"
 (`reference/system/45_osm_poi_features_domain_piv_distcalc.sql:54-57`; thesis Abb. 5-14). It mattered: the best
 H1 model (AUC 0.87) ran on distance-weighted data (p.91).
 
+> **Erratum (#391, 2026-12-02):** the AUC 0.87 is the thesis's **BZR** result (Abb. 9-34, PDF p. 172,
+> row `h1_bzr`; §6.3.1, PDF p. 85), not a distance-weighted one. The `h1_plr-dc` reference is mean 0.76 /
+> best 0.83. See `docs/epic-b/383-distance-weighting-distortion.md` §1.1.
+
 In the revival:
 - the 2018 `distance_weighted` variant is only the thesis's **precomputed** CSV
   (`stg_thesis_2018_result_plr_distcalc`), not recomputed;

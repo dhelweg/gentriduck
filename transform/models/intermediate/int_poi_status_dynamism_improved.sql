@@ -86,16 +86,22 @@ select
     -- <= 5.8e-14 between builds; 74 noise-split ties (gaps < 1e-12) merged
     -- here, smallest genuine within-year gap 1.9e-8 (> the 1e-9 step), so
     -- no genuine tie margin is lost (docs/epic-c/380-rounding-note.md).
+    -- #390 signed zero: `+ 0.0` turns the -0.0 that round() returns for a tiny negative
+    -- value into +0.0. Before, two builds differed in the sign of zero in 24 served
+    -- gentrification_index.dynamism_index rows (value-equal, different bits; "-0" in
+    -- downloads).
     round(
         (amenity_weighted_count - avg(amenity_weighted_count) over w_year)
         / nullif(stddev(amenity_weighted_count) over w_year, 0),
         9
-    ) as status_score_improved,
+    )
+    + 0.0 as status_score_improved,
     round(
         (amenity_share_yoy_change - avg(amenity_share_yoy_change) over w_year)
         / nullif(stddev(amenity_share_yoy_change) over w_year, 0),
         9
-    ) as dynamism_score_improved,
+    )
+    + 0.0 as dynamism_score_improved,
     (vacancy_weighted_count - avg(vacancy_weighted_count) over w_year) / nullif(
         stddev(vacancy_weighted_count) over w_year, 0
     ) as disinvestment_score_improved

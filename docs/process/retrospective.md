@@ -160,7 +160,8 @@ The continuous dev mode PM cannot read Claude subscription limits directly. The 
 restart loop (escalating backoff: 60 s → 5 min → 15 min on repeated quick exits) and the
 hang watchdog (idle transcript threshold: 900 s default) together handle the two main failure
 modes — usage-limit API exits and wedged-but-alive sessions. State is in the board and
-`docs/handoff/state.json`, so restarting a session is always safe.
+`docs/handoff/state.json`, so restarting a session is always safe. (Since ADR-0027, 2026-12-02,
+that state lives in the board and in `handoff:` commits instead; `docs/handoff/` was retired.)
 
 ### Board discipline as a correctness invariant
 

@@ -86,6 +86,9 @@ Approve slice 2 (curation rules + P7 persona framing) as-is, with the five bindi
 carried forward into #254's implementation and copy re-check. Nothing here blocks #253 from
 integrating into `develop` now — #253 ships no reader-facing copy itself.
 
+Later note (2026-12, #398 domain F3): the dominant-cuisine line this sign-off covered was withdrawn;
+see `I20-poi-curation-rules.md` §2. The verdict above is unchanged as history.
+
 ```json
 {
   "verdict": "pass",

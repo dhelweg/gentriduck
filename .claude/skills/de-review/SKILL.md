@@ -22,6 +22,11 @@ report findings for the coder to fix.
      normalization, spatial method), verify a citation appears in the SQL/Python comment naming
      the thesis section, codebook entry, or literature source. Flag any uncited methodology change
      as `high` severity in the verdict.
+   - **D5d standing check (#398 F4):** no published artefact carries a cuisine label. Confirm
+     `transform/tests/test_no_area_level_cuisine_labels.sql` still passes and covers every
+     serving export. Pattern: no column name matching `cuisine|kebab|doner|döner`, and no text
+     value (lower-cased) matching `\b(turkish|arab\w*|kebab|d[öo]ner|migrant|ethnic)\b`. The only
+     exception is the internal cuisine-map seed rationale column, which is not exported.
 4. **Verdict (JSON):**
    ```json
    { "verdict": "approve" | "changes",
@@ -30,3 +35,14 @@ report findings for the coder to fix.
    ```
    Default to `changes` if acceptance can't be demonstrated. Loop with the coder until `approve`, then
    the PM merges (methodology sign-off first for methodical tasks).
+
+## Cost rules (ADR-0027 R1–R3, R5, R6)
+- **First pass (R3):** start from the acceptance criteria, the diff, and the implementer's
+  build-result file for the same SHA. Rebuild if that evidence is missing, stale or contradictory,
+  or whenever you are in doubt.
+- **Re-check (R1):** verify the previous finding IDs against `git diff <reviewed-sha>..HEAD` and
+  check the delta for regressions only.
+- **Text-only delta (R2):** run lint and no full build. Record
+  `text-only delta, build skipped (R2)`.
+- **R5:** give every finding an ID, all in one pass.
+- **R6:** ask the PM for an Opus re-review with a stated reason.

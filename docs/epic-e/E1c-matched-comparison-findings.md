@@ -2,7 +2,7 @@
 
 > **Generated** by `analysis/thesis_hypothesis_suite.py --panel matched` from `docs/epic-e/matched-comparison-results.csv` and `docs/epic-e/matched-comparison-metadata.json` — do not hand-edit (pre-registration §9.2). Interpretation is left to the reviewers and the analyst.
 
-- **Run:** `run_sha` 23b03f67bb56; B = 1999 block-bootstrap draws; seed 42 (Hamburg X8 stream 43); α = 0.05; G = 24 k-means blocks per city.
+- **Run:** `run_sha` e68801273c0c; B = 1999 block-bootstrap draws; seed 42 (Hamburg X8 stream 43); α = 0.05; G = 24 k-means blocks per city.
 - **Binding design:** `docs/methodology/371-matched-comparison-preregistration.md` (Revisions 1–3, Amendment 4, Amendment 4 revision 1, and Amendment 5 (post-results-generation, with its correction note, 4b3551bf); the M3 clarification of the §8.2 guard, ccf06121), with `docs/methodology/354-355-hypothesis-suite-preregistration.md` (Amendments 1–3) for the shared estimators. Data evidence: `docs/epic-e/371-data-checks.md`.
 - **Gate:** methodology-bearing (R-C1). Geo-DS and domain `Verdict: PASS` on these results are required before integration into `develop` or any publication.
 
@@ -205,7 +205,7 @@ All rows below are outside every confirmatory family (uncorrected; P354 §5.4). 
 | BER | H1b | sensitivity | Spearman(Gastronomy|Fast Food POIs per 1,000 residents (31.12.2024, all children), K_2025), full frame, no ... | 0.122 [-0.069, 0.320] | 143 | NOT SIGNIFICANT |  |
 | BER | H1c | sensitivity | Spearman(Sports and Recreation POIs per 1,000 residents (31.12.2024, all children), K_2025), full frame, no... | 0.168 [-0.037, 0.375] | 143 | NOT SIGNIFICANT |  |
 | BER | H1c | sensitivity | Spearman(Sport category without table tennis, K_2025); table tennis removed from numerator and parent (D3b) | – [–, –] | 64 | NO DATA |  |
-| BER | H1b | sensitivity | Fast Food without döner/kebab types (anti-stigmatisation check, R3) | – [–, –] | 0 | NO DATA |  |
+| BER | H1b | sensitivity | Fast Food without döner/kebab-type outlets (robustness, R3) | 0.484 [0.306, 0.631] | 125 | SUPPORTED |  |
 | BER | H2 | secondary | domain-level OA at window start (common domains) => dK_W > 0 | 0.514 [0.439, 0.590] | 429 | NOT SIGNIFICANT | ewr_2022_interpolated |
 | BER | H2 | sensitivity | category OA + one base indicator per domain (A1.1 (i)) | 0.595 [0.538, 0.655] | 429 | SUPPORTED | ewr_2022_interpolated |
 | BER | H2 | sensitivity | category OA, complete-case in the four commercial domains (A1.1 (ii)) | – [–, –] | 182 | NO DATA | ewr_2022_interpolated |
@@ -254,7 +254,7 @@ All rows below are outside every confirmatory family (uncorrected; P354 §5.4). 
 | HH | H1b | sensitivity | Spearman(Gastronomy|Fast Food POIs per 1,000 residents (31.12.2024, all children), K_2025), full frame, no ... | 0.208 [0.014, 0.377] | 99 | SUPPORTED |  |
 | HH | H1c | sensitivity | Spearman(Sports and Recreation POIs per 1,000 residents (31.12.2024, all children), K_2025), full frame, no... | 0.117 [-0.113, 0.326] | 99 | NOT SIGNIFICANT |  |
 | HH | H1c | sensitivity | Spearman(Sport category without table tennis, K_2025); table tennis removed from numerator and parent (D3b) | – [–, –] | 34 | NO DATA |  |
-| HH | H1b | sensitivity | Fast Food without döner/kebab types (anti-stigmatisation check, R3) | – [–, –] | 0 | NO DATA |  |
+| HH | H1b | sensitivity | Fast Food without döner/kebab-type outlets (robustness, R3) | 0.593 [0.405, 0.725] | 66 | SUPPORTED |  |
 | HH | H2 | secondary | domain-level OA at window start (common domains) => dK_W > 0 | 0.480 [0.427, 0.542] | 297 | NOT SIGNIFICANT |  |
 | HH | H2 | sensitivity | category OA + one base indicator per domain (A1.1 (i)) | 0.529 [0.455, 0.588] | 297 | NOT SIGNIFICANT |  |
 | HH | H2 | sensitivity | category OA, complete-case in the four commercial domains (A1.1 (ii)) | – [–, –] | 65 | NO DATA |  |
@@ -741,6 +741,111 @@ G = 16 against G = 24 for the confirmatory rows (§6.2: G = 16 is promoted into 
 | BER | N1 | NO DATA (p_unadj –) | NOT SIGNIFICANT (p 0.0580) |
 | HH | N2 | NOT SIGNIFICANT (p_unadj 0.1671) | CONTRADICTED (p 0.0270) |
 
+### H1b robustness on the matched grain: fast food without döner/kebab-type outlets (R3, #400)
+
+Same pre-registered rule as the per-city suite rows (`docs/epic-c/366-design-consult.md`, mapping `seed_fast_food_cuisine_map`), applied to each city's matched units with the matched panel's own estimator, block bootstrap and outcome K_2025. The 60% coverage gate is evaluated per city at its own city-wide coverage. No Berlin-Hamburg difference row is defined for this check, so each city is read on its own: a PASS in one city and a FAIL in the other is not a tested city difference, and it says nothing about how outlets of this format differ between the cities.
+
+#### Berlin: H1b robustness check: fast food without döner/kebab-type outlets (R3)
+
+H1b robustness check: fast food without döner/kebab-type outlets. We remove one food format, spit-roast meat (döner, dürüm, kebab, shawarma, gyros), identified from the OpenStreetMap `cuisine` tag, and re-estimate H1b. Cuisine is a food-type label on the outlet; it says nothing about who runs or visits it. Cuisine tagging grew from about 37% of fast-food outlets in 2010 to about 79% in 2026 and is not random, so the primary reading uses only snapshots with at least 60% coverage, and two bounds treat untagged outlets as all or none of this format. The H1b result does not change beyond the pre-registered tolerance when this format is removed. For matched Berlin (2025), this PASS is close to the tolerance: on the matched set d is −0.044 against a tolerance of 0.05; on each row's own areas (130 and 125) it is −0.062, and the bound that treats every untagged outlet as this format gives −0.073 (bounds are not gated). 5 of the 6 matched Berlin snapshots from 2021 to 2026 pass on the matched set; 2024 does not. The result is also sensitive to how broadly the format is defined: under a broader definition that also removes some outlets on the basis of a cuisine label rather than a food format, the change exceeds the pre-registered tolerance. The pre-registration rejected that broader definition before the run, because a cuisine label is not a food format, so the pre-registered result stands. This note describes a limit of the check, not a finding about any kind of outlet. This is a descriptive robustness check, not evidence of displacement or of any cause.
+
+**Berlin matched**, evaluated at the H1 snapshot 2025.
+
+Gated on the matched area set: the 125 areas valid in both rows (full n 130, without-format n 125; the without-format row loses areas whose reduced Gastronomy base falls below 10 outlets).
+
+| rho_full (matched) | rho without (matched) | d (gated) | d (unmatched, not gated) | rho, all untagged = format | d (bound, not gated) | verdict |
+|---|---|---|---|---|---|---|
+| 0.528 | 0.484 | -0.044 | -0.062 | 0.456 | -0.073 | PASS |
+
+Rule (fixed before the run, mapping commit 2932d7a8c; matched-set clarification fixed before the re-run): PASS needs the sign unchanged in the primary row and both bounds, abs(d) <= 0.05, and the primary CI still excluding 0 if rho_full's does, all on the matched set; abs(rho_full) < 0.05 is uninformative; a matched set below 80% of the full n is not comparable. The bound with no untagged outlet in this format equals the primary row by construction. A FAIL reads: H1b is sensitive to removing one food format.
+
+Stability over the primary snapshots (cuisine-tag coverage at least 60%):
+
+| Snapshot | Coverage | n tagged | n of this format | n matched | rho_full | rho without | d (gated) | d (unmatched) | rho, all untagged | verdict |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 2021 | 74.8% | 1631 | 450 | 121 | 0.525 | 0.481 | -0.043 | -0.061 | 0.420 | PASS |
+| 2022 | 76.1% | 1726 | 476 | 124 | 0.539 | 0.511 | -0.027 | -0.053 | 0.428 | PASS |
+| 2023 | 77.7% | 1822 | 499 | 123 | 0.545 | 0.511 | -0.034 | -0.059 | 0.416 | PASS |
+| 2024 | 78.1% | 1887 | 523 | 123 | 0.546 | 0.492 | -0.054 | -0.069 | 0.397 | FAIL |
+| 2025 | 78.9% | 1992 | 561 | 125 | 0.528 | 0.484 | -0.044 | -0.062 | 0.456 | PASS |
+| 2026 | 78.7% | 2076 | 606 | 129 | 0.536 | 0.525 | -0.010 | -0.027 | 0.466 | PASS |
+
+Snapshots are read against the same K_2025 outcome. Earlier snapshots precede it by several years and the 2026 snapshot follows it, so the table shows how stable the gated change is, not predictive ordering; the verdict is taken at 2025 only. Tagging coverage and the matched areas also change between rows, so a change in d across snapshots is not a trend in this food format.
+
+The 60% rule is applied literally: the lowest primary snapshot is 2021 (74.8%), so it counts as primary although it is close to the threshold; snapshots below 60% are descriptive only and are not interpreted.
+
+The table lists only snapshots for which the panel's own area boundaries are available for each outlet. Outlet positions are assigned to the matched units through each city's own area boundaries; earlier positions were assigned to older boundaries, and re-allocating them would need area weights rather than outlet counts.
+
+Spatial missingness (report only, no gate): Spearman rho between area-level cuisine-tag coverage and status, areas with at least 5 fast-food outlets, same area subset as H1b.
+
+| Snapshot | rho | CI low | CI high | n areas |
+|---|---|---|---|---|
+| 2021 | 0.004 | -0.158 | 0.193 | 105 |
+| 2022 | -0.025 | -0.164 | 0.128 | 109 |
+| 2023 | -0.050 | -0.221 | 0.147 | 111 |
+| 2024 | -0.048 | -0.224 | 0.148 | 112 |
+| 2025 | 0.077 | -0.134 | 0.291 | 113 |
+| 2026 | -0.002 | -0.205 | 0.200 | 115 |
+
+#### Hamburg: H1b robustness check: fast food without döner/kebab-type outlets (R3)
+
+H1b robustness check: fast food without döner/kebab-type outlets. We remove one food format, spit-roast meat (döner, dürüm, kebab, shawarma, gyros), identified from the OpenStreetMap `cuisine` tag, and re-estimate H1b. Cuisine is a food-type label on the outlet; it says nothing about who runs or visits it. Cuisine tagging grew from about 33% of fast-food outlets in 2010 to about 74% in 2026 and is not random, so the primary reading uses only snapshots with at least 60% coverage, and two bounds treat untagged outlets as all or none of this format. The H1b result changes by more than the pre-registered tolerance when this format is removed (H1b is sensitive to removing one food format). This is a descriptive robustness check, not evidence of displacement or of any cause.
+
+Without this format the Hamburg association stays positive (rho 0.593 [0.405, 0.725], against 0.673 on the same 66 areas), but it is smaller by 0.080, more than the pre-registered tolerance of 0.05; 8 of the 12 primary snapshots give the same reading. The FAIL concerns the size of the association, not its direction, and it does not re-score H1b: the H1b verdict in §2 is read from the primary row, and the SUPPORTED entry for this row in the sensitivity table means only that the association without this format is still positive. The status measure here is the matched index K, built from unemployment, transfer receipt and child poverty (§1). Like any area index, K moves together with other characteristics of the same areas, so this check cannot say which of them the change relates to. The result says nothing about who runs, works at or visits these outlets, or about the people who live in these areas, and it is not a reading of any single area.
+
+**Hamburg matched**, evaluated at the H1 snapshot 2025.
+
+Gated on the matched area set: the 66 areas valid in both rows (full n 67, without-format n 66; the without-format row loses areas whose reduced Gastronomy base falls below 10 outlets).
+
+| rho_full (matched) | rho without (matched) | d (gated) | d (unmatched, not gated) | rho, all untagged = format | d (bound, not gated) | verdict |
+|---|---|---|---|---|---|---|
+| 0.673 | 0.593 | -0.080 | -0.090 | 0.524 | -0.149 | FAIL |
+
+Rule (fixed before the run, mapping commit 2932d7a8c; matched-set clarification fixed before the re-run): PASS needs the sign unchanged in the primary row and both bounds, abs(d) <= 0.05, and the primary CI still excluding 0 if rho_full's does, all on the matched set; abs(rho_full) < 0.05 is uninformative; a matched set below 80% of the full n is not comparable. The bound with no untagged outlet in this format equals the primary row by construction. Reasons: abs(d) > 0.05. A FAIL reads: H1b is sensitive to removing one food format.
+
+Stability over the primary snapshots (cuisine-tag coverage at least 60%):
+
+| Snapshot | Coverage | n tagged | n of this format | n matched | rho_full | rho without | d (gated) | d (unmatched) | rho, all untagged | verdict |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 2015 | 60.9% | 354 | 63 | 58 | 0.488 | 0.467 | -0.021 | -0.038 | 0.436 | PASS |
+| 2016 | 63.7% | 437 | 84 | 60 | 0.599 | 0.565 | -0.034 | -0.046 | 0.544 | PASS |
+| 2017 | 62.5% | 493 | 90 | 61 | 0.661 | 0.636 | -0.025 | -0.025 | 0.592 | PASS |
+| 2018 | 63.2% | 523 | 97 | 60 | 0.644 | 0.615 | -0.029 | -0.029 | 0.580 | PASS |
+| 2019 | 63.7% | 559 | 109 | 61 | 0.689 | 0.638 | -0.051 | -0.051 | 0.601 | FAIL |
+| 2020 | 69.5% | 621 | 148 | 63 | 0.697 | 0.641 | -0.056 | -0.070 | 0.614 | FAIL |
+| 2021 | 70.9% | 664 | 160 | 65 | 0.699 | 0.620 | -0.080 | -0.093 | 0.573 | FAIL |
+| 2022 | 73.9% | 673 | 170 | 65 | 0.700 | 0.633 | -0.067 | -0.080 | 0.564 | FAIL |
+| 2023 | 75.1% | 695 | 175 | 65 | 0.661 | 0.608 | -0.052 | -0.068 | 0.600 | FAIL |
+| 2024 | 74.3% | 723 | 178 | 65 | 0.669 | 0.595 | -0.075 | -0.089 | 0.554 | FAIL |
+| 2025 | 73.7% | 752 | 190 | 66 | 0.673 | 0.593 | -0.080 | -0.090 | 0.524 | FAIL |
+| 2026 | 73.9% | 807 | 206 | 67 | 0.681 | 0.605 | -0.076 | -0.083 | 0.550 | FAIL |
+
+Snapshots are read against the same K_2025 outcome. Earlier snapshots precede it by several years and the 2026 snapshot follows it, so the table shows how stable the gated change is, not predictive ordering; the verdict is taken at 2025 only. Tagging coverage and the matched areas also change between rows, so a change in d across snapshots is not a trend in this food format.
+
+The 60% rule is applied literally: the lowest primary snapshot is 2015 (60.9%), so it counts as primary although it is close to the threshold; snapshots below 60% are descriptive only and are not interpreted.
+
+The table lists only snapshots for which the panel's own area boundaries are available for each outlet. Outlet positions are assigned to the matched units through each city's own area boundaries; earlier positions were assigned to older boundaries, and re-allocating them would need area weights rather than outlet counts.
+
+Spatial missingness (report only, no gate): Spearman rho between area-level cuisine-tag coverage and status, areas with at least 5 fast-food outlets, same area subset as H1b.
+
+| Snapshot | rho | CI low | CI high | n areas |
+|---|---|---|---|---|
+| 2015 | -0.227 | – | – | 42 |
+| 2016 | -0.156 | – | – | 45 |
+| 2017 | -0.025 | – | – | 46 |
+| 2018 | -0.069 | – | – | 47 |
+| 2019 | -0.063 | – | – | 46 |
+| 2020 | 0.040 | – | – | 46 |
+| 2021 | 0.076 | – | – | 46 |
+| 2022 | 0.054 | – | – | 46 |
+| 2023 | 0.112 | – | – | 45 |
+| 2024 | 0.218 | – | – | 46 |
+| 2025 | 0.245 | – | – | 46 |
+| 2026 | 0.008 | – | – | 49 |
+
+From 2021 to 2026, cuisine-tag coverage is higher in Stadtteile with a higher K, that is, more disadvantage (rho +0.01 to +0.25, 45 to 49 areas). No confidence interval is shown for these rows: these areas occupy too few blocks for the block bootstrap (fewer than 20, the pre-registered cluster floor). Differences in tagging between areas may therefore contribute to the FAIL; the check cannot separate them from differences in where outlets of this format actually are. The Hamburg rows rest on few areas (58 to 67 matched), so they are imprecise. None of this says anything about who runs, works at or visits these outlets.
+
+
 ## 6. Context (no verdict)
 
 Hamburg S1 (children with a migration background) and S7 (school leaving), correlated **with K only** (D4):
@@ -917,7 +1022,7 @@ Every Gebiet with |D3_E − (s_E − s_(E−3))| > 0.5 pp in 2022 or 2023 (A4 re
 
 ### 7.6 Multiplicity and exploratory rows
 
-395 non-confirmatory rows carry a verdict (secondary, sensitivity, exploratory); at α = 0.05 about 20 would be significant by chance alone; 91 are significant (uncorrected).
+397 non-confirmatory rows carry a verdict (secondary, sensitivity, exploratory); at α = 0.05 about 20 would be significant by chance alone; 93 are significant (uncorrected).
 
 Significant under BH but not under Holm ("significant at FDR 5%; not at family-wise 5%"): BER H1a, BER H2.
 
@@ -1021,12 +1126,14 @@ Significant under BH but not under Holm ("significant at FDR 5%; not at family-w
 | BER-HH | H3a | interaction | Delta = theta_BER - theta_HH (partial_spearman; partial S... | spatial_block_k24 | -0.011460 → -0.007453 | -0.229676 → -0.229550 | 0.189455 → 0.192385 | – | +maup_flip |
 | BER-HH | H3b | interaction | Delta = theta_BER - theta_HH (partial_spearman; partial S... | spatial_block_k24 | 0.034274 → 0.030994 | -0.181274 → -0.184310 | 0.241427 → 0.241802 | – | – |
 | BER-HH | H3c | interaction | Delta = theta_BER - theta_HH (spearman; Spearman(g(c)_W, ... | spatial_block_k24 | 0.005623 → 0.007987 | -0.147322 → -0.147685 | 0.153103 → 0.155983 | – | – |
+| BER | H1b | sensitivity | Fast Food without döner/kebab-type outlets (robustness, R3) | spatial_block_k24 | – | – | – | – | row not in the reference |
 | HH | H1 | secondary | domain-level OA 2025 (common domains) => K_2025 > 0 | spatial_block_k24 | 0.521224 → 0.531020 | 0.436636 → 0.447349 | 0.603674 → 0.613238 | – | – |
 | HH | H1 | secondary | commercial-only category OA (4 commercial domains, common... | spatial_block_k24 | 0.722653 → 0.709184 | 0.636352 → 0.613302 | 0.791072 → 0.782131 | – | – |
 | HH | H1 | sensitivity | category OA + one base indicator per domain (A1.1 (i)) | spatial_block_k24 | 0.760408 → 0.749796 | 0.650735 → 0.639238 | 0.857998 → 0.846893 | – | – |
 | HH | H1a | sensitivity | Spearman(Gastronomy|Cafe POIs per 1,000 residents (31.12.... | spatial_block_k24 | -0.145551 → -0.145539 | – | 0.064356 → 0.063052 | – | – |
 | HH | H1b | sensitivity | Spearman(Gastronomy|Fast Food POIs per 1,000 residents (3... | spatial_block_k24 | 0.207118 → 0.207739 | 0.012444 → 0.013969 | 0.374312 → 0.376554 | – | – |
 | HH | H1c | sensitivity | Spearman(Sports and Recreation POIs per 1,000 residents (... | spatial_block_k24 | 0.116423 → 0.117068 | -0.116599 → -0.113268 | 0.327105 → 0.326188 | – | – |
+| HH | H1b | sensitivity | Fast Food without döner/kebab-type outlets (robustness, R3) | spatial_block_k24 | – | – | – | – | row not in the reference |
 | HH | H2 | secondary | domain-level OA at window start (common domains) => dK_W > 0 | spatial_block_k24 | 0.477506 → 0.479773 | 0.425964 → 0.427310 | 0.536930 → 0.541989 | – | – |
 | HH | H2 | sensitivity | category OA + one base indicator per domain (A1.1 (i)) | spatial_block_k24 | 0.527891 → 0.529252 | 0.456529 → 0.454860 | 0.586250 → 0.588434 | – | – |
 | HH | H2 | secondary | H2 incremental: delta AUC of (K at window start + categor... | spatial_block_k24 | -0.050658 → -0.048980 | -0.149973 → -0.153907 | 0.025888 → 0.029867 | – | – |
@@ -1219,7 +1326,7 @@ Significant under BH but not under Holm ("significant at FDR 5%; not at family-w
 | BER-HH | H3b | sensitivity | [fine_W24] Delta = theta_BER - theta_HH (partial_spearman... | spatial_block_k24 | -0.035292 → -0.037778 | -0.119577 → -0.122737 | 0.040046 → 0.036995 | – | – |
 | BER-HH | H3c | sensitivity | [fine_W24] Delta = theta_BER - theta_HH (spearman; Spearm... | spatial_block_k24 | -0.002247 → -0.003922 | -0.079739 → -0.081354 | 0.078678 → 0.075840 | – | – |
 
-212 rows changed: 211 estimates, 3 flag sets, 2 verdicts (0 in the primary families T8, N and X8); reference rows without a counterpart: 0.
+214 rows changed: 211 estimates, 3 flag sets, 2 verdicts (0 in the primary families T8, N and X8); reference rows without a counterpart: 2.
 
 Two non-primary verdicts change at the edge: HH H3b 'H3b at pivot 2023 only' (sensitivity), NOT SIGNIFICANT → SUPPORTED, upper 95% CI bound 0.000136 → -0.001072; HH H3c 'H3c with OA-basket change' (secondary), CONTRADICTED → NOT SIGNIFICANT, lower 95% CI bound 0.002825 → -0.000283. Each sits at a CI bound within about 0.001 of zero; they are uncorrected non-primary rows, outside every confirmatory family (P354 §5.4), and are not findings. They change no primary verdict, flag or statement-rule outcome; in the §5 tables they carry the marker †.
 

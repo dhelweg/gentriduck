@@ -310,13 +310,41 @@ Feeding uncorrected coverage growth into H3b would bias the H3b test toward fals
 "dynamism" in every PLR OSM expanded coverage in, regardless of actual neighbourhood change).
 PLRs with zero POIs across all years are excluded from the D3 predictor (§7).
 
-**Measurement scope (2026-10-27).** D3 counts **POIs mapped as OSM nodes** at each
-snapshot date. Deleted nodes are removed from every later snapshot (they were wrongly kept
-until `13fb28ef`; evidence in `docs/epic-c/OSM-extractor-fixes-2026-10-evidence.md`). A
-shop redrawn from a node to a building polygon therefore reads as a closure, which may bias
-dynamism downward in heavily remapped areas. Whether C5 needs an area-level node→way
-migration term is tracked in #337 (geo-DS sign-off
-`docs/methodology/2026-10-evidence-integrity-geo-signoff.md`, conditions 1-2).
+**Measurement scope (2026-10-27; node-to-way decision 2026-12, #337).** D3 counts **POIs mapped as
+OSM nodes** at each snapshot date, as the 2018 thesis did (OSM2Hive node import,
+`reference/system/10_staging_osm.sql`). Deleted nodes are removed from every later snapshot (they
+were wrongly kept until `13fb28ef`; `docs/epic-c/OSM-extractor-fixes-2026-10-evidence.md`). A POI
+redrawn from a node to a closed way (a building or area outline) therefore reads as a removal. #337
+measured this from the full way history (`docs/epic-c/337-node-way-migration-evidence.md`,
+pre-registered):
+- 14.3% of Berlin and 19.8% of Hamburg POI-node removals are such redraws (placebo 0.5%). For core
+  commerce (Retail, Gastronomy, Services) the figures are 8.1% and 18.1%.
+- More than half of the redraws are area-like, non-commercial objects: car parks, schools,
+  playgrounds and other recreation sites. This is the part of D3 least relevant to the commercial
+  invasion-succession cycle (§0.4).
+- Cumulatively the redraws equal about 5-6% of the node count (2026: Berlin 4.8%, Hamburg 6.1%).
+  Relative to the node count the correction is similar in inner and outer districts (Berlin 4.8% vs
+  4.9%). Outer districts have a higher redraw share *of removals* because they hold more car parks,
+  schools and playgrounds. This reflects the mix of mapped objects, not mapping quality and not
+  neighbourhood change.
+- The correction is weakly higher in high-status areas (Spearman with the MSS Status class
+  -0.10 to -0.16 in 2016-2021, fading to -0.04 by 2026). Node-only D3 therefore slightly understates
+  the POI share of high-status areas in the earlier years. This is a measurement property and carries
+  no social reading.
+
+Adding the redraws back changes the yearly `dynamism_score` ranking only slightly (Spearman with the
+observed ranking ≥ 0.95; 2-7% of areas change side of the median). **Decision (geo-DS and domain
+sign-offs `docs/epic-c/337-geo-signoff.md`, `docs/epic-c/337-domain-signoff.md`): C5 gets no
+area-level migration term and ways are not extracted.** The node-only total-POI construct stays
+primary. The migration-corrected variant is a required robustness check (§8.7), for two reasons.
+First, core-commerce rows carry the larger exposure. Second, a single bulk redraw can shift one
+area-year strongly. In November 2021 one mapping edit redrew 97 POI nodes, mostly shops, in a Hamburg-Altstadt
+shopping centre as outlines, and Hamburg's core-commerce node total fell in that year. That fall is a
+mapping event and says nothing about the shops. It coincides with the pandemic, when a fall in
+commerce would otherwise look like a closure wave. A fall in an area's node count is therefore not,
+on its own, evidence of business closure or commercial displacement. About 80-86% of removals have
+no matching redraw, and the data cannot separate real closures from tag changes, clean-up and later
+redraws.
 
 ### 2.5 LOR vintage discipline (binding)
 
@@ -742,6 +770,27 @@ acceptable transparent default (OECD/JRC 2008) **only if justified in writing ag
 never asserted silently (closes ADR-0008 §2.3 #5 asserted-weights defect). If derived weights (e.g.
 regression coefficients or PCA loadings) are used, report them with their spatial-robust uncertainty
 and show they are stable across the §8.3 vintage runs.
+
+### 8.7 Node-to-way migration robustness (#337)
+Re-run the following on migration-corrected counts:
+- the H3a/H3b cross-lagged rows (E1 Berlin, E5 Hamburg);
+- every published domain-level D3 row, explicitly including the core-commerce rows (H1b, OA,
+  offering relevance);
+- when it is implemented, the §1.6 `amenity-active`/`amenity-quiet` split.
+
+The corrected count is the observed nodes plus the cumulative node removals matched to a
+same-type closed-way gain within 90 days and 50 m (`docs/epic-c/337-node-way-migration-evidence.md`).
+It assumes the way persists, so it is an upper bound on the correction. Report both results side by
+side. Check the Hamburg 2021-2023 windows first, because they contain the largest bulk redraw.
+
+A row whose verdict label changes (for example *supported* → *borderline*) is labelled
+*migration-sensitive* and is not reported as a finding. Until this check has run, no H3a/H3b or
+domain-level row whose bootstrap interval ends within 0.02 of zero may be promoted from
+"borderline" in public copy. This is a robustness check, not a correction; the primary D3 stays
+node-only (§2.4). City-agnostic: it reads a per-(city, area, year) artefact (ADR-0005).
+
+### 8.8 Documented divergence: thesis cuisine sub-types (#398)
+The thesis's fast-food and restaurant cuisine sub-types are not reproduced: the original rule classified outlets by cuisine origin, which this project does not do, and OpenStreetMap cuisine tagging was too incomplete and changed too much over time to support a reliable split. Their columns in the 2018 results have no Gentriduck counterpart. (Source: `docs/epic-c/398-design-consult.md`, domain F2; crosswalk notes in `transform/seeds/seed_poi_thesis_taxonomy_crosswalk.csv`; ADR-0017 D3.)
 
 ---
 

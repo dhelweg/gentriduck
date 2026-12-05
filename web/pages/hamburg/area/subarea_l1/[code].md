@@ -415,9 +415,8 @@ than a real absence. See the [Hamburg POI map](/hamburg/poi-map) for the per-Geb
   (1) "most common cuisine", never "dominant", in reader-facing copy; (2) the district comparison
   renders as co-equal counts, no colour/sort/highlight; (3) no ranking, "livability",
   investment-adjacent or recommending language; (4) the OSM completeness caveat sits directly
-  next to the table; (5) a most-common-cuisine line only renders when
-  gastro_poi_with_cuisine_count >= 8 AND dominant_cuisine_share >= 0.15
-  (docs/epic-i/I20-poi-curation-rules.md §2), else an honest null state.
+  next to the table; (5) withdrawn by #398 domain F3: no cuisine label is shown at
+  area level.
   Hamburg codes do not nest by prefix, so the district comes from mart_area_hierarchy
   (the district_row subquery below), not Berlin's substr(). The district row is LEFT-joined so a missing
   parent leaves its column empty instead of blanking the whole table.
@@ -429,9 +428,7 @@ select
     snapshot_year,
     n_schools, n_kindergartens, n_doctors, n_dentists, n_pharmacies, n_supermarkets,
     n_playgrounds, n_transit_stops,
-    gastro_poi_count, gastro_poi_with_cuisine_count,
-    replace(replace(dominant_cuisine, chr(59), ' / '), '_', ' ') as dominant_cuisine,
-    dominant_cuisine_share
+    gastro_poi_count
 from gentriduck_marts.mart_area_amenities
 where city_code = 'HH' and area_level = 'subarea_l1' and area_code = '${params.code}'
 order by snapshot_year desc
@@ -517,21 +514,6 @@ No amenity data is available for this Stadtteil yet.
   more complete counts than less-mapped ones. See the <a href="/open-data">open-data</a> page for
   more on this project's data-completeness caveats generally.
 </Alert>
-
-<p>
-{#if amenities_current[0]?.snapshot_year && amenities_current[0].gastro_poi_with_cuisine_count >= 8 && amenities_current[0].dominant_cuisine_share >= 0.15}
-Among <b>{amenities_current[0].gastro_poi_with_cuisine_count}</b> restaurants/cafes with cuisine
-data tagged in this Stadtteil, the <b>most common cuisine</b> is
-<b>{amenities_current[0].dominant_cuisine}</b>
-({Math.round(amenities_current[0].dominant_cuisine_share * 100)}% of cuisine-tagged restaurants/cafes).
-{:else if amenities_current[0]?.snapshot_year && amenities_current[0].gastro_poi_with_cuisine_count >= 8}
-Cuisine is tagged for <b>{amenities_current[0].gastro_poi_with_cuisine_count}</b> restaurants/cafes
-here, but no single cuisine reaches 15% of them, so none is named.
-{:else}
-There isn't enough tagged cuisine data in this Stadtteil yet to identify a most-common cuisine (OpenStreetMap
-tagging of restaurant/cafe cuisine is incomplete for smaller or less-mapped areas).
-{/if}
-</p>
 
 <p>
 This block is a plain inventory, not a recommendation — it never ranks or scores this area against

@@ -46,6 +46,7 @@ import sys
 from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass, field, replace
 from pathlib import Path
+from types import SimpleNamespace
 
 import numpy as np
 import pandas as pd
@@ -1402,6 +1403,7 @@ class Grain:
     poigrowth: pd.Series | None = None  # PR §5 C5 diagnostic (2019 -> 2025)
     geoms: dict | None = None
     w: object = None  # libpysal weights on the units (Moran, N3)
+    poi_parent: dict | None = None  # every child polygon -> unit (POI aggregation, #400)
 
 
 def _band_pop(raw: CityRaw, year: int) -> pd.Series:
@@ -1531,6 +1533,7 @@ def build_grain(raw: CityRaw, kind: str, blocks: pd.DataFrame | None = None) -> 
         oa_wide=oa_wide,
         c5=c5,
         types=types,
+        poi_parent=poi_parent,
         pop24=pop24.reindex(units),
         pop_all24=pop_all24.reindex(units),
     )
@@ -1934,8 +1937,11 @@ def assert_xlag_order(cl: pd.DataFrame, which: str) -> None:
 
 
 class Builder:
-    def __init__(self, gr: Grain, st: Status, feats: dict):
+    def __init__(self, gr: Grain, st: Status, feats: dict, con=None, boot=None):
         self.gr, self.st, self.feats = gr, st, feats
+        # #400: the H1b without-döner/kebab row reads the warehouse (cuisine sub-type) and
+        # reuses the run's bootstrapper; both stay None for warehouse-free test panels.
+        self.con, self.boot, self.h1b_meta = con, boot, None
         self.v = st.variant
         self.lab = CONSTRUCT_LABEL[self.v.construct]
         self.wf = window_frame(gr, st)
@@ -2340,7 +2346,7 @@ class Builder:
                 )
             )
         add(self._no_tt_row(fr, g))
-        add(self._no_kebab_row())
+        add(self._no_kebab_row(fr, g))
         # -- H2 --------------------------------------------------------------------
         h2 = self.h2_frame()
         g2 = self.groups(h2["unit"])
@@ -2703,36 +2709,226 @@ class Builder:
         return CITY[self.gr.city]
 
     def _kebab_note(self) -> str:
-        t = self.gr.types
-        types = sorted(set(t.loc[t["poi_category_h"] == "Fast Food", "poi_type_h"].dropna()))
+        # #398 domain F7 (docs/epic-c/398-design-consult.md): the N2 row is closed, not pending.
         return (
-            "not testable: the taxonomy carries no döner/kebab type "
-            f"(Fast Food types at 2025: {', '.join(types) or 'none'})"
+            "not estimated (closed, #398): N2 is a change hypothesis, and removing one food "
+            "format from a change score would mostly track the growth of OpenStreetMap cuisine "
+            "tagging rather than change on the ground. The format check is done "
+            "cross-sectionally in the H1b row instead."
         )
 
-    def _no_kebab_row(self):
-        t = self.gr.types
-        kebab = sorted(
-            {
-                ty
-                for ty in t.loc[t["poi_category_h"] == "Fast Food", "poi_type_h"].dropna()
-                if any(k in str(ty).lower() for k in S.KEBAB_TOKENS)
-            }
+    def _no_kebab_row(self, fr: pd.DataFrame, g: pd.DataFrame):
+        """#400: H1b without döner/kebab-type outlets on the matched grain, under the SAME
+        pre-registered rule as the per-city suite rows (#366: docs/epic-c/366-design-consult.md,
+        "Pre-registration (geo-DS)" and "Pre-registration clarification"; domain D1, D3, D5a, D5d
+        in docs/epic-c/366-domain-signoff.md; seed seed_fast_food_cuisine_map, mapping SHA
+        2932d7a8c, sha256 asserted at runtime).
+
+        Statistic: Spearman rho(OA Fast Food 2025, K_2025) on the matched units, the matched
+        panel's own H1b estimator, block bootstrap and seed (the suite's `status` is this panel's
+        K). Gated d = rho_without(S) - rho_full(S) on the matched set S, tolerance 0.05, sign
+        unchanged also in the all-untagged bound, 60% coverage gate per city at the H1 snapshot,
+        'not comparable' if S < 80% of n. Each city is evaluated on its own city-wide coverage;
+        no BER-HH difference row is defined (open question for the gate). D1a: the broader
+        diagnostic is log-only; no value reaches any output. D5a: counts here are internal and
+        only city x snapshot totals are written."""
+        spec = self.spec(
+            "H1b",
+            S.H1B_ROW_LABEL,
+            "spearman",
+            role="sensitivity",
+            family="none",
+            predictor="oa_fastfood_no_kebab",
+            outcome=self.out_k,
+            window=str(H1_EDITION),
         )
-        assert not kebab, "kebab types exist; the R3 row would need implementing"  # noqa: S101
-        return (
-            self.spec(
-                "H1b",
-                "Fast Food without döner/kebab types (anti-stigmatisation check, R3)",
-                "spearman",
-                role="sensitivity",
-                family="none",
-                window=str(H1_EDITION),
-                outcome=self.out_k,
-                notes=[self._kebab_note()],
+        city, cfg, h1 = self.gr.city, CITY[self.gr.city], H1_EDITION
+        meta: dict = {"label": S.H1B_ROW_LABEL, "snapshot": h1, "stability": []}
+        self.h1b_meta = meta
+
+        def not_testable(reason: str):
+            meta["verdict"] = "not testable"
+            meta["reason"] = reason
+            spec["notes"] = [f"not testable: {reason}"]
+            return spec, None
+
+        if self.con is None or self.boot is None:
+            return not_testable("no warehouse connection, so the cuisine sub-type is unavailable")
+        mapping_sha = S._mapping_sha_check()
+        meta["mapping_sha"] = mapping_sha
+        cov, meta["coverage_by_snapshot"] = S._load_cuisine_coverage(self.con, city)
+        c_h1 = meta["coverage_by_snapshot"].get(int(h1))
+        if c_h1 is None or c_h1["coverage"] < S.H1B_COVERAGE_MIN:
+            shown = "no data" if c_h1 is None else f"{100 * c_h1['coverage']:.1f}%"
+            return not_testable(
+                f"cuisine-tag coverage at the H1 snapshot {h1} is {shown}, below the "
+                f"pre-registered {int(100 * S.H1B_COVERAGE_MIN)}% threshold"
+            )
+        primary_years = sorted(
+            int(y) for y in cov.index if cov.loc[y, "cuisine_tag_coverage"] >= S.H1B_COVERAGE_MIN
+        )
+        shim = SimpleNamespace(city=city, vintage=cfg.child_vintage)
+        raw_counts = S._load_ff_counts(self.con, shim, sorted(set(primary_years) | {h1}))
+        # POIs follow the panel's own child -> unit map (every child polygon, as the OA does).
+        counts = (
+            raw_counts.assign(area_code=raw_counts["area_code"].map(self.gr.poi_parent))
+            .dropna(subset=["area_code"])
+            .groupby(["area_code", "snapshot_year"], as_index=False)
+            .sum(numeric_only=True)
+        )
+        have = sorted(int(y) for y in counts["snapshot_year"].unique())
+        meta["primary_snapshots"] = [y for y in primary_years if y in have]
+        areas = pd.Series(fr.index, index=fr.index)
+        kvec = fr["K"].to_numpy(float)
+
+        def rho(x):
+            return self.boot.infer(rho_design(np.asarray(x, dtype=float), kvec, [], g))
+
+        def at(y):
+            return counts[counts["snapshot_year"] == y]
+
+        c1 = at(h1)
+        x_full = S.SuiteRun._lq_x(c1, areas, None)
+        name = f"oa_cat:{FASTFOOD_KEY}"
+        panel_oa = fr.get(name)
+        pv = panel_oa.to_numpy(float)
+        both = np.isfinite(x_full) & np.isfinite(pv)
+        assert np.allclose(x_full[both], pv[both], rtol=1e-9, atol=1e-9), (  # noqa: S101 -- R-C3
+            "recomputed Fast Food LQ differs from the matched OA"
+        )
+        self._guard(["oa_fastfood_no_kebab"], [], "K")
+        flag = S._as_flag(fr.get(f"flag_cat:{FASTFOOD_KEY}", pd.Series(True, index=fr.index)))
+        keep = (~flag & pd.Series(pv, index=fr.index).notna()).to_numpy()
+        res_full_prim = rho(pd.Series(pv, index=fr.index).where(~flag).to_numpy(float))
+        meta["unmatched_fast_food"] = int(c1["n_unmatched"].sum())
+
+        ev = S.h1b_evaluate(
+            c1, areas, rho, res_full_prim, c1.assign(n_q=lambda t: t.n_doner + t.n_qual_only)
+        )
+        vd = ev["verdict"]
+        res_nk = ev["without_s"]
+        meta.update(
+            rho_full=ev["full_s"]["estimate"],
+            rho_without=res_nk["estimate"],
+            d=vd["d"],
+            d_unmatched=ev["d_unmatched"],
+            n_matched=ev["full_s"]["n"],
+            n_full=res_full_prim["n"],
+            n_without=ev["without_u"]["n"],
+            rho_full_unmatched=res_full_prim["estimate"],
+            rho_without_unmatched=ev["without_u"]["estimate"],
+            ci_full=[ev["full_s"]["ci_low"], ev["full_s"]["ci_high"]],
+            ci_without=[res_nk["ci_low"], res_nk["ci_high"]],
+            bound_none_rho=res_nk["estimate"],
+            bound_all_rho=ev["bound_s"]["estimate"],
+            bound_all_ci=[ev["bound_s"]["ci_low"], ev["bound_s"]["ci_high"]],
+            bound_all_d=ev["d_bound"],
+            verdict=vd["verdict"],
+            reasons=vd["reasons"],
+            coverage=c_h1,
+        )
+        # D1a: diagnostic VALUES are analysis-log only (maintainer decision 2026-12-04); only the
+        # neutral note, without values, can reach an output.
+        vd_diag = S.h1b_robustness_verdict(
+            ev["full_s"], ev["diag"], ev["bound_s"], n_full=res_full_prim["n"]
+        )
+        print(
+            f"  [log-only] {city} diag_cuisine_tag_ambiguity_upper @ {h1}: "
+            f"rho={S._fmt(ev['diag']['estimate'])} d={S._fmt(vd_diag['d'])} -> {vd_diag['verdict']}",
+            flush=True,
+        )
+        if vd["verdict"] == "PASS" and vd_diag["verdict"] != "PASS":
+            print(
+                f"  [log-only] {city} ESCALATE: the primary row passes but "
+                "diag_cuisine_tag_ambiguity_upper does not; maintainer decision required before "
+                "any publication (domain D1a)",
+                flush=True,
+            )
+        for y in meta["primary_snapshots"]:  # stability table, same matched-set rule per snapshot
+            e = S.h1b_evaluate(at(y), areas, rho)
+            cy_cov = meta["coverage_by_snapshot"][y]
+            meta["stability"].append(
+                {
+                    "snapshot": y,
+                    "coverage": cy_cov["coverage"],
+                    "n_tagged": cy_cov["n_tagged"],
+                    "n_doner_kebab": cy_cov["n_doner_kebab"],
+                    "rho_full": e["full_s"]["estimate"],
+                    "rho_without": e["without_s"]["estimate"],
+                    "d": e["verdict"]["d"],
+                    "d_unmatched": e["d_unmatched"],
+                    "rho_all_untagged": e["bound_s"]["estimate"],
+                    "verdict": e["verdict"]["verdict"],
+                    "n": e["full_s"]["n"],
+                    "n_full": e["full_u"]["n"],
+                }
+            )
+        note_prose, note_short = S.h1b_broad_note(
+            vd["verdict"], vd_diag["verdict"], meta, f"matched {cfg.label}", h1, city
+        )
+        if note_prose:
+            meta["sensitivity_note"] = note_prose
+        sp = []  # D4b: unit-level cuisine-tag coverage vs K (report only, aggregate output only)
+        for y in meta["primary_snapshots"]:
+            cy = at(y).set_index("area_code")
+            cy = cy[cy["ff_n"] >= S.H1B_MIN_FF_PER_AREA]
+            covx = (cy["n_tagged"] / cy["ff_n"]).reindex(areas).to_numpy(float)
+            r = rho(np.where(keep, covx, np.nan))
+            sp.append(
+                {
+                    "snapshot": y,
+                    "rho": r["estimate"],
+                    "ci_low": r.get("ci_low"),
+                    "ci_high": r.get("ci_high"),
+                    "n_areas": r["n"],
+                    "n_blocks": r.get("n_clusters"),
+                }
+            )
+        meta["spatial_missingness"] = sp
+        # F2 (400 domain sign-off): the actual cause of a missing CI, from ci_from_draws (P354
+        # §5.3): no CI below the cluster floor MIN_BLOCKS or with fewer than half the draws defined.
+        no_ci = [r for r in sp if r["ci_low"] is None]
+        if no_ci:
+            if all((r["n_blocks"] or 0) < MIN_BLOCKS for r in no_ci):
+                meta["spatial_ci_reason"] = (
+                    f"these areas occupy too few blocks for the block bootstrap (fewer than "
+                    f"{MIN_BLOCKS}, the pre-registered cluster floor)"
+                )
+            else:
+                meta["spatial_ci_reason"] = (
+                    "fewer than half of the bootstrap draws are defined for these areas"
+                )
+        ch = f"{100 * c_h1['coverage']:.1f}%"
+        spec["notes"] = [
+            f"R3 robustness, pre-registered mapping commit {mapping_sha}, gated on the matched area set "
+            f"(n {meta['n_matched']} of {meta['n_full']}): rho_full {S._fmt(meta['rho_full'])}, "
+            f"rho without this format {S._fmt(meta['rho_without'])}, d {S._fmt(vd['d'])} "
+            f"(tolerance {S.H1B_D_TOL}); unmatched d {S._fmt(meta['d_unmatched'])} "
+            f"(n {meta['n_full']} vs {meta['n_without']}, not gated); bound, all untagged outlets "
+            f"treated as this format: rho {S._fmt(meta['bound_all_rho'])} "
+            f"(d {S._fmt(meta['bound_all_d'])}); bound, no untagged outlet is this format: rho "
+            f"{S._fmt(meta['rho_without'])} (identical to the row by construction). "
+            f"Result: {vd['verdict']}"
+            + (f" ({'; '.join(vd['reasons'])})" if vd["reasons"] else ""),
+            f"cuisine-tag coverage at {h1}: {ch} ({c_h1['n_tagged']} of {c_h1['n_fast_food']} "
+            f"fast-food outlets tagged; {c_h1['n_doner_kebab']} of this format); snapshots below "
+            f"{int(100 * S.H1B_COVERAGE_MIN)}% are descriptive only",
+            *([note_short] if note_short else []),
+            *(
+                [
+                    f"{city} {h1}: FAIL concerns the size of the association only; sign unchanged "
+                    "and the association without this format stays positive; the H1b verdict is "
+                    "not re-scored; says nothing about operators, visitors or residents."
+                ]
+                if vd["verdict"] == "FAIL"
+                and (meta["rho_full"] or 0) > 0
+                and (meta["rho_without"] or 0) > 0
+                else []
             ),
-            None,
-        )
+        ]
+        x_n = S.SuiteRun._lq_x(c1, areas, "n_doner")
+        in_s = np.isfinite(x_full) & np.isfinite(x_n)
+        return spec, rho_design(np.where(in_s, x_n, np.nan), kvec, [], g)
 
     def _no_tt_row(self, fr: pd.DataFrame, g: pd.DataFrame):
         """P354 D3b: Sport category without table tennis, LQ recomputed from type counts with
@@ -3528,7 +3724,7 @@ def run_matched(con, n_boot: int, sha: str, metadata_path: Path | None) -> tuple
             gr = fine[c] if v.grain == "fine" else grains[c]
             st = make_status(raws[c], gr, v)
             feats = (feats_f if v.grain == "fine" else feats_m)["common"]
-            b = Builder(gr, st, feats)
+            b = Builder(gr, st, feats, con=con, boot=ctx.boot)
             builders[(v.key, c)] = b
             statuses[(v.key, c)] = st
             designs[(v.key, c)] = b.core(v.hyps)
@@ -3573,10 +3769,13 @@ def run_matched(con, n_boot: int, sha: str, metadata_path: Path | None) -> tuple
 
     run_variant(PRIMARY)
     drop_sets: dict = {}
+    h1b_robustness: dict = {}
     # P354 §5.2 secondaries at the matched grain (primary run only).
     for c in CITIES:
         b = builders[("primary", c)]
-        for spec, d in b.secondaries():
+        sec = b.secondaries()
+        h1b_robustness[c] = b.h1b_meta
+        for spec, d in sec:
             row = make_row(
                 ctx, c, grains[c].name, spec, ctx.boot.infer(d), variant=PRIMARY, kind="sec"
             )
@@ -3673,6 +3872,7 @@ def run_matched(con, n_boot: int, sha: str, metadata_path: Path | None) -> tuple
     pgr_rows(ctx, raws["BER"], pgr, feats_m["common"])
     extra = checks_and_context(raws, grains, fine, statuses, builders, ctx)
     meta.update(extra)
+    meta["h1b_robustness"] = h1b_robustness  # #400: city x snapshot totals only (D5a)
     meta["diagnostic_drop_sets"] = drop_sets  # geo readings ruling 6
     meta["ge5000_population_dates"] = {  # geo readings ruling 6 / A4.1
         "BER": "31.12.2024, int_berlin_ewr_age_bands_plr2021.residents_total, balanced child PLRs",
@@ -5384,6 +5584,32 @@ def write_matched_findings(path: Path, records: list[dict], meta: dict) -> None:
             a(d)
     else:
         a("No confirmatory row changes unadjusted significance under G = 16.")
+    a("")
+    h1b = meta.get("run", {}).get("h1b_robustness") or {}
+    if h1b:
+        a(
+            "### H1b robustness on the matched grain: fast food without döner/kebab-type outlets (R3, #400)"
+        )
+        a("")
+        a(
+            "Same pre-registered rule as the per-city suite rows (`docs/epic-c/366-design-consult.md`, "
+            "mapping `seed_fast_food_cuisine_map`), applied to each city's matched units with the "
+            "matched panel's own estimator, block bootstrap and outcome K_2025. The 60% coverage gate "
+            "is evaluated per city at its own city-wide coverage. No Berlin-Hamburg difference "
+            "row is defined for this check, so each city is read on its own: a PASS in one city and "
+            "a FAIL in the other is not a tested city difference, and it says nothing about how "
+            "outlets of this format differ between the cities."
+        )
+        a("")
+        for c in CITIES:
+            m = h1b.get(c)
+            if not m:
+                continue
+            lines = S._h1b_robustness_md({f"{CITY[c].label} matched": m}, c, matched=True)
+            lines[0] = lines[0].replace(
+                "### H1b robustness check", f"#### {CITY[c].label}: H1b robustness check", 1
+            )
+            L.extend(lines)
     a("")
     a("## 6. Context (no verdict)")
     a("")

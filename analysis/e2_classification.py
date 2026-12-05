@@ -6,7 +6,8 @@ E2 thesis validation: scikit-learn classification on real POI features, per-hypo
 Replicates the 2018 Berlin gentrification thesis Weka classification (pp. 55-56, p. 91)
 using scikit-learn.  The five thesis hypotheses each map to a classification task:
 
-  H1  (p.91): POI stock → MSS status class.    Thesis AUC: 0.87
+  H1  (p.91): POI stock → MSS status class.    Thesis AUC: 0.76 (h1_plr-dc mean; PLR reference)
+                                               / 0.87 (h1_bzr SimpleLogistic_3; BZR section only)
   H2  (p.91): POI stock → future status change. Thesis AUC: 0.77
   H3a (p.91): ΔPOI leads Δstatus.              Thesis AUC: 0.72 (REJECTED — below threshold)
   H3b (p.91): Δstatus leads ΔPOI.              Thesis AUC: 0.81 (tentatively supported, Tabelle 6-16)
@@ -71,14 +72,30 @@ DUCKDB_PATH = (
 )
 OUTPUT_MD = Path(__file__).parent.parent / "docs" / "epic-e" / "E2-classification-findings.md"
 
-# Thesis per-hypothesis AUC references — reconstructed from thesis p.91 narrative.
-# No exact table in the thesis; values attributed as "reconstructed from thesis p.91 narrative".
+# Thesis per-hypothesis AUC references: the Tabelle 6-16 (PDF p. 91) headline values, located per
+# algorithm and spatial unit in Abb. 9-34 (PDF p. 172) (see the per-entry comments below).
+#
+# H1 (#391 erratum, docs/epic-b/383-distance-weighting-distortion.md §1.1, §6): the thesis's
+# headline H1 AUC 0.87 is the Bezirksregionen (BZR) result, NOT a PLR result — Abb. 9-34 (PDF
+# p. 172) row h1_bzr col [10] SimpleLogistic_3 = 0.87; §6.3.1 (PDF p. 85) "zweitbeste Klassifikator
+# für die Bezirksregion", Abb. 6-4 "H1/BZR"; BZR had no weighting (§5.2.5.2, PDF p. 74). This
+# script's main H1 task is a hard-PLR classifier (n = 436, one untuned logistic regression), and
+# the thesis never ran a hard-PLR H1 model (§6.2.4, PDF p. 83). The like-for-like thesis PLR
+# reference is therefore h1_plr-dc (Abb. 9-34, PDF p. 172): algorithm MEAN 0.76 (best 0.83 Vote
+# col [18]; SimpleLogistic_3 0.72). We benchmark against the MEAN, not the best: the best is a
+# maximum over 16 algorithms selected on the same data (optimistic), whereas this script fits a
+# single untuned model, so the mean over algorithms is the fairer yardstick.
+# NOTE (not changed here, out of #391 scope): per Abb. 9-34 (PDF p. 172), thesis H2 0.77, H3b 0.81
+# and H3c 0.71 are BZR values (h2_bzr [2], h3b_bzr [16], h3c_bzr [10]) while H3a 0.72 is plr-dc [8];
+# Tabelle 6-16 mixes spatial units, yet the E2 H2/H3 tasks run at PLR scale. Follow-up: #394.
+THESIS_AUC_H1_PLR_DC_MEAN = 0.76  # Abb. 9-34, PDF p. 172, h1_plr-dc, MEAN column
+THESIS_AUC_H1_BZR = 0.87  # Abb. 9-34, PDF p. 172, h1_bzr, col [10] SimpleLogistic_3 — BZR ONLY
 THESIS_AUC: dict[str, float] = {
-    "H1": 0.87,  # Reconstructed from thesis p.91 narrative: POI stock → status class; confirmed
-    "H2": 0.77,  # Reconstructed from thesis p.91 narrative: POI stock → future status change
-    "H3a": 0.72,  # Reconstructed from thesis p.91 narrative: ΔPOI leads Δstatus; rejected
-    "H3b": 0.81,  # Reconstructed from thesis p.91 narrative: Δstatus leads ΔPOI; confirmed
-    "H3c": 0.71,  # Reconstructed from thesis p.91 narrative: simultaneous co-movement; unclear
+    "H1": THESIS_AUC_H1_PLR_DC_MEAN,  # PLR reference (h1_plr-dc mean); BZR 0.87 kept separately
+    "H2": 0.77,  # MIXED UNIT: h2_bzr RandomForest col [2], Abb. 9-34 (BZR, not PLR). Reconstructed from thesis p.91 narrative: POI stock → future status change
+    "H3a": 0.72,  # h3a_plr-dc col [8], Abb. 9-34 (PLR). Reconstructed from thesis p.91 narrative: ΔPOI leads Δstatus; rejected
+    "H3b": 0.81,  # MIXED UNIT: h3b_bzr col [16], Abb. 9-34 (BZR, not PLR). Reconstructed from thesis p.91 narrative: Δstatus leads ΔPOI; confirmed
+    "H3c": 0.71,  # MIXED UNIT: h3c_bzr SimpleLogistic_3 col [10], Abb. 9-34 (BZR, not PLR). Reconstructed from thesis p.91 narrative: simultaneous co-movement; unclear
 }
 
 # POI feature columns used as predictors (H1/H2).
@@ -132,6 +149,8 @@ def load_h1_data(con: duckdb.DuckDBPyConnection) -> object:
         WHERE t.area_level = 'plr'
           AND t.status_class_bi IS NOT NULL
           AND p.total_poi_count IS NOT NULL
+        -- Deterministic row order: CV folds (shuffle, random_state=42) depend on row order.
+        ORDER BY t.raum_id, t.status_class_bi, t.own_idx_class_bi
     """).df()
     return df
 
@@ -180,6 +199,8 @@ def load_lead_lag_data(con: duckdb.DuckDBPyConnection) -> object:
             AND ll.edition_tk = p_tk.snapshot_year
             AND ll.area_vintage = p_tk.area_vintage
         WHERE ll.area_vintage = 'lor_2021'
+        -- Deterministic row order (CV folds depend on row order).
+        ORDER BY ll.area_code, ll.lag_k, ll.edition_t, ll.edition_tk
     """).df()
     return df
 
@@ -221,6 +242,8 @@ def load_h1_bzr_data(con: duckdb.DuckDBPyConnection, scale: str = "bzr") -> obje
             JOIN bzr_poi p ON t.raum_id = p.bzr_code
             WHERE t.status_class_bi IS NOT NULL
               AND p.total_poi_count IS NOT NULL
+            -- Deterministic row order (CV folds depend on row order; #391 fix).
+            ORDER BY t.raum_id
         """).df()
     else:
         df = con.execute("""
@@ -276,6 +299,7 @@ def load_h1_bzr_data(con: duckdb.DuckDBPyConnection, scale: str = "bzr") -> obje
                 p.poi_nightlife, p.poi_hairdresser, p.poi_clothing, p.poi_beauty
             FROM bezirk_thesis t
             JOIN bezirk_poi p ON t.bezirk_code = p.bezirk_code
+            ORDER BY t.bezirk_code
         """).df()
     return df
 
@@ -455,10 +479,12 @@ def run_cv_panel(
 # ---------------------------------------------------------------------------
 
 
-def task_h1(df) -> dict | None:
+def task_h1(df, thesis_auc: float = THESIS_AUC["H1"]) -> dict | None:
     """H1: Classify MSS status_class_bi using POI category features.
 
-    Thesis p.91 H1: POI stock predicts current social status class (AUC 0.87).
+    Thesis p.91 H1: POI stock predicts current social status class. Thesis reference AUC is
+    `thesis_auc` — default h1_plr-dc mean 0.76 (PLR scale); the BZR call passes the BZR 0.87
+    (Abb. 9-34, PDF p. 172; #391).
     Features: H1_FEATURE_COLS (POI category counts from 2018 snapshot).
     Target: status_class_bi == 'high' (above-median social status PLR).
     Note: stg_thesis_2018_result_plr.status_class_bi uses 'high'/'low' labels.
@@ -479,7 +505,7 @@ def task_h1(df) -> dict | None:
         result["task"] = "H1"
         result["target"] = "status_class_bi == 'high'"
         result["features"] = ", ".join(H1_FEATURE_COLS)
-        result["thesis_auc"] = THESIS_AUC["H1"]
+        result["thesis_auc"] = thesis_auc
         result["leakage_note"] = "None — POI counts are independent of status_class_bi"
     return result
 
@@ -734,6 +760,7 @@ def write_findings(all_results: list[dict], results_bzr: list[dict] | None = Non
         f.write("- **Task:** scikit-learn classification with POI features, per-hypothesis AUCs\n")
         f.write("- **Issue:** #65\n")
         f.write("- **Date:** 2026-06-29\n")
+        f.write("- **Regenerated:** 2026-12-02 (#391)\n")
         f.write(
             "- **Method:** 5-fold stratified cross-validation (LogisticRegression L2), leakage guard\n\n"
         )
@@ -748,11 +775,36 @@ def write_findings(all_results: list[dict], results_bzr: list[dict] | None = Non
         f.write("`LogisticRegression(C=1.0, L2)` classifier inside a `StandardScaler` pipeline.  ")
         f.write("A leakage guard (R-C3) asserts that no PLR `area_code` appears in both train ")
         f.write("and test folds of any single cross-validation split.\n\n")
-        f.write("The per-hypothesis thesis AUC reference values are reconstructed from thesis ")
-        f.write("p.91 narrative (no exact table in the thesis; attributed as ")
-        f.write("'reconstructed from thesis p.91 narrative'):\n\n")
+        f.write("The per-hypothesis thesis AUC reference values are the Tabelle 6-16 (PDF p. 91) ")
+        f.write("headline values, located per algorithm and spatial unit in Abb. 9-34 ")
+        f.write("(PDF p. 172). Their spatial units differ by hypothesis (see each bullet); ")
+        f.write("only H1 has been re-benchmarked to a PLR reference (#391), and H2/H3 ")
+        f.write("re-benchmarking is #394:\n\n")
         for hyp, auc in THESIS_AUC.items():
-            f.write(f"- **{hyp}**: thesis AUC = {auc:.2f} (reconstructed from p.91 narrative)\n")
+            if hyp == "H1":
+                f.write(
+                    f"- **H1 (PLR scale)**: thesis AUC = {auc:.2f} = `h1_plr-dc` algorithm mean "
+                    "(Abb. 9-34, PDF p. 172; best 0.83 Vote, SimpleLogistic_3 0.72). "
+                    "The mean is used, not the best, because the best is a maximum over 16 "
+                    "algorithms on the same data whereas this script fits one untuned logistic "
+                    "regression. The thesis never ran a hard-PLR H1 model (§6.2.4, PDF p. 83), "
+                    "so the only PLR reference is the distance-weighted variant (`plr-dc`). "
+                    "This script uses hard point-in-polygon counts, so the comparison spans "
+                    "hard (revival) vs distance-weighted (thesis) assignment, together with "
+                    "other differences, and cannot isolate the effect of either. "
+                    "The thesis's 0.87 is the **BZR** result (`h1_bzr` col [10], "
+                    "Abb. 9-34; §6.3.1, PDF p. 85) and is used only in the BZR section below "
+                    "(#391; `docs/epic-b/383-distance-weighting-distortion.md` §1.1).\n"
+                )
+            elif hyp == "H3a":
+                f.write(
+                    f"- **{hyp}**: thesis AUC = {auc:.2f} (h3a_plr-dc, Abb. 9-34, PDF p. 172)\n"
+                )
+            else:
+                f.write(
+                    f"- **{hyp}**: thesis AUC = {auc:.2f} (MIXED UNIT: thesis value is BZR per "
+                    "Abb. 9-34, PDF p. 172; E2 runs at PLR scale; see #394)\n"
+                )
         f.write("\n")
 
         f.write("## Results\n\n")
@@ -790,8 +842,30 @@ def write_findings(all_results: list[dict], results_bzr: list[dict] | None = Non
                         "Directional agreement: PASS — AUC >= 0.75 confirms POI stock classifies MSS status.\n\n"
                     )
                 elif best["auc_mean"] > 0.5:
+                    gap = best["auc_mean"] - best["thesis_auc"]
+                    gap_sl3 = best["auc_mean"] - 0.72  # h1_plr-dc SimpleLogistic_3 (Abb. 9-34)
+                    gap_best = best["auc_mean"] - 0.83  # h1_plr-dc best, Vote (Abb. 9-34)
                     f.write(
-                        "Partial agreement: AUC > 0.5 confirms above-chance classification; below thesis 0.87 likely reflects narrower feature set.\n\n"
+                        "Partial agreement: AUC > 0.5 confirms above-chance classification. "
+                        f"Like-for-like thesis PLR reference: `h1_plr-dc` mean {best['thesis_auc']:.2f} "
+                        "(best 0.83 Vote; SimpleLogistic_3 0.72; Abb. 9-34, PDF p. 172); "
+                        f"gap to the mean {gap:+.4f}. The thesis's 0.87 is a BZR result "
+                        "(§6.3.1, PDF p. 85), not a PLR benchmark. The comparison is not "
+                        "like-for-like in spatial assignment: this model uses hard "
+                        "point-in-polygon PLR counts, while the thesis reference uses "
+                        "distance-weighted (`plr-dc`) Offering Advantage features. The thesis never "
+                        "ran a hard-PLR H1 model (§6.2.4, PDF p. 83), so the thesis itself cannot "
+                        "separate the two. On the thesis's own data, the #383 reconstruction "
+                        "found that distance weighting raised logistic AUC by about +0.05 over "
+                        "hard PLR (0.720 → 0.771; "
+                        "`docs/epic-b/383-distance-weighting-distortion.md` §4), which is the same "
+                        "order as this gap. Feature construction (raw counts here, OA ratios in the "
+                        "thesis), POI extract, algorithm and CV scheme also differ, so no single "
+                        f"cause is asserted for the gap (#391). The gap ({gap:+.4f}) is at the "
+                        "edge of the ±0.05 band and equals one CV standard deviation "
+                        f"({best['auc_std']:.4f}), so 'within ±0.05' is a borderline, "
+                        f"reference-dependent call (gap {gap_sl3:+.3f} vs SimpleLogistic_3 0.72, "
+                        f"{gap_best:+.3f} vs best 0.83), not a demonstrated match.\n\n"
                     )
                 else:
                     f.write(
@@ -891,8 +965,10 @@ def write_findings(all_results: list[dict], results_bzr: list[dict] | None = Non
         f.write(
             "metric differencing on non-uniform MSS ordinal codes is prohibited (index-definition.md §3.3).\n"
         )
-        f.write("- **Thesis AUC attribution**: per-hypothesis AUC values attributed as ")
-        f.write("'reconstructed from thesis p.91 narrative' (no exact table verifiable).\n")
+        f.write("- **Thesis AUC attribution**: thesis AUCs are the Tabelle 6-16 (PDF p. 91) ")
+        f.write("headline values, located in Abb. 9-34 (PDF p. 172). H1 uses the `h1_plr-dc` ")
+        f.write("mean (#391); H2, H3b and H3c are BZR values and H3a is `plr-dc`, while E2 runs ")
+        f.write("at PLR scale (#394).\n")
         f.write("- Thesis used Weka J48/Random Forest; this revival uses LogisticRegression (L2) ")
         f.write("for interpretability and to reduce overfitting on the ~400-500 PLR dataset.\n")
         f.write("- H3 tests use the live MSS 2021-2025 panel (3 editions, k=1,2); the thesis ")
@@ -981,7 +1057,10 @@ def main() -> None:
 
     all_results = []
 
-    print("\n--- H1: POI stock → MSS status class (thesis p.91, AUC 0.87) ---")
+    print(
+        "\n--- H1: POI stock → MSS status class "
+        f"(thesis h1_plr-dc mean AUC {THESIS_AUC_H1_PLR_DC_MEAN:.2f}; Abb. 9-34) ---"
+    )
     r_h1 = task_h1(df_h1)
     if r_h1:
         all_results.append(r_h1)
@@ -1005,8 +1084,11 @@ def main() -> None:
     # B10 (#120): BZR scale H1 AUC
     results_bzr = []
     if run_bzr and df_bzr_h1 is not None and len(df_bzr_h1) >= 20:
-        print("\n--- H1 at BZR scale: POI stock → BZR status class (thesis p.91, AUC 0.87) ---")
-        r_h1_bzr = task_h1(df_bzr_h1)
+        print(
+            "\n--- H1 at BZR scale: POI stock → BZR status class "
+            f"(thesis h1_bzr AUC {THESIS_AUC_H1_BZR:.2f}; Abb. 9-34) ---"
+        )
+        r_h1_bzr = task_h1(df_bzr_h1, thesis_auc=THESIS_AUC_H1_BZR)
         if r_h1_bzr:
             r_h1_bzr["task"] = "H1 (BZR scale)"
             r_h1_bzr["features"] = ", ".join(H1_FEATURE_COLS) + " [BZR aggregated]"
