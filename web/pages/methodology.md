@@ -94,8 +94,9 @@ similar (though not identical) basis; see §5 for the caveats that come with com
 An extract from Berlin's resident register, published per PLR: age structure, share of foreign
 nationals, share of residents with a migration background, and how long residents have lived at their
 current address. This is **not** a social-status measure — it is a demographic snapshot. It is used
-as a **baseline covariate**: a PLR with a young, highly mobile, migrant-heavy population and few
-long-tenure residents is read (per Döring & Ulbricht 2016) as more *susceptible* to gentrification,
+as a **baseline covariate**: a PLR with a young, highly mobile population with a high share of
+residents without German citizenship and few long-tenure residents is read (per Döring & Ulbricht
+2016) as more *susceptible* to gentrification,
 not as already gentrifying. It answers "how pre-gentrification did this area look at the start?", not
 "is this area gentrifying right now?" — see §4 for why that distinction is enforced strictly in the
 model. One field, share of residents with a migration background, changed its official definition in
@@ -283,9 +284,15 @@ We would rather state these plainly than have you discover them by surprise.
   restaurants and services are a smaller part. Relative to the number of mapped points, the effect
   is similar in inner and outer districts, and it changes the area rankings only slightly. A single
   large redraw, such as a whole shopping centre redrawn in one edit, can still move one area in one
-  year. We are adding a check that reruns our lead-lag results with the redrawn places added back
-  and flags any result that depends on them
-  ([#337](https://github.com/dhelweg/gentriduck/issues/337)). A fall in an area's count is not, on
+  year. We reran our results with the redrawn places added back. This overstates the correction,
+  because it assumes every redrawn outline stays on the map
+  ([#337](https://github.com/dhelweg/gentriduck/issues/337),
+  [#401](https://github.com/dhelweg/gentriduck/issues/401)). None of the 52 main results behind the
+  findings on this site changes. 27 of 786 other results (secondary, sensitivity and exploratory
+  checks and two rows of an earlier regression analysis, and some robustness checks listed on the
+  Berlin vs Hamburg page) change their verdict label, as do 4 of 231 checks of how much each
+  business type matters. Where a result changes, we read it as undecided, not as reversed, and we
+  do not report it as a finding. A fall in an area's count is not, on
   its own, evidence that businesses closed. Nothing on this site treats a disappearing point of
   interest as a closure or as commercial displacement.
 - **Ecological fallacy — aggregate, not individual, statistics.** Every number on this site describes
