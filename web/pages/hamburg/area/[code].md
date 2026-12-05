@@ -557,7 +557,8 @@ Hamburg as a whole it's <b>{poiMixCtx.city_top_category ?? '—'}</b>.</p>
   <a href="/hamburg/poi-map">Hamburg POI map</a>), so early-year growth can reflect new mappers
   catching up rather than real commercial change. OSM coverage is also not spatially neutral:
   poorer or peripheral areas tend to be less thoroughly mapped (Haklay 2010), so a low count can be
-  a coverage gap rather than a real absence.
+  a coverage gap rather than a real absence. A fall in a count is not evidence that places closed:
+  redrawn outlines leave the point count (see the <a href="/methodology">methodology page</a>).
 </Alert>
 
 ### Offering Advantage profile

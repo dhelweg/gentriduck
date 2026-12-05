@@ -172,6 +172,11 @@ city-agnostic mart that has carried real Hamburg rows since H1 (#40).
   Offering Advantage's "change" view is less exposed to this: it is a same-year ratio to the
   citywide average, so an area-uniform coverage shift cancels out; density's raw count carries no
   such protection. Read early-year density deltas cautiously, especially before ~2014.
+  A fall in a count is not evidence that places closed. When a mapper redraws a shop as a building
+  outline, it leaves the point count. In Hamburg a large redraw falls into 2021-22: counted as
+  points, citywide core commerce falls by 86 places that year, but it would rise by about 190 if
+  the redrawn places were added back (an overstatement, because it assumes every redrawn outline
+  stays on the map). Read 2022 changes cautiously.
 </Alert>
 
 ```sql poi_map_data

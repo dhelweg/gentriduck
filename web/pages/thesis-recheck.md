@@ -463,7 +463,9 @@ For the **current** picture these hypotheses take a back seat to the live typolo
 - MSS and OSM measure different things on different schedules; a difference between them is a
   measurement story as much as a real-world one.
 - Every result counts places mapped as points in OpenStreetMap; places mapped as building outlines or
-  areas are not yet counted ([#337](https://github.com/dhelweg/gentriduck/issues/337)), and mapping
+  areas are not counted in the main results; a rerun with them added back leaves all 52 main
+  results unchanged ([#337](https://github.com/dhelweg/gentriduck/issues/337),
+  [#401](https://github.com/dhelweg/gentriduck/issues/401)), and mapping
   completeness grew over both periods.
 - There is no open small-area source on refugee accommodation, so its effect on the benefit-based
   indicators is disclosed, not corrected.
