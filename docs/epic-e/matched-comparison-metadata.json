@@ -8501,13 +8501,14 @@
         "rho_full_unmatched": 0.546371,
         "rho_without": 0.484087,
         "rho_without_unmatched": 0.484087,
-        "sensitivity_note": "For matched Berlin (2025), this PASS is close to the tolerance: on the matched set d is −0.044 against a tolerance of 0.05; on each row's own areas (130 and 125) it is −0.062, and the bound that treats every untagged outlet as this format gives −0.073 (bounds are not gated). The result is also sensitive to how broadly the format is defined: under a broader definition that also removes some outlets on the basis of a cuisine label rather than a food format, the change exceeds the pre-registered tolerance. The pre-registration rejected that broader definition before the run, because a cuisine label is not a food format, so the pre-registered result stands. This note describes a limit of the check, not a finding about any kind of outlet.",
+        "sensitivity_note": "For matched Berlin (2025), this PASS is close to the tolerance: on the matched set d is −0.044 against a tolerance of 0.05; on each row's own areas (130 and 125) it is −0.062, and the bound that treats every untagged outlet as this format gives −0.073 (bounds are not gated). 5 of the 6 matched Berlin snapshots from 2021 to 2026 pass on the matched set; 2024 does not. The result is also sensitive to how broadly the format is defined: under a broader definition that also removes some outlets on the basis of a cuisine label rather than a food format, the change exceeds the pre-registered tolerance. The pre-registration rejected that broader definition before the run, because a cuisine label is not a food format, so the pre-registered result stands. This note describes a limit of the check, not a finding about any kind of outlet.",
         "snapshot": 2025,
         "spatial_missingness": [
           {
             "ci_high": 0.193419,
             "ci_low": -0.158301,
             "n_areas": 105,
+            "n_blocks": 23,
             "rho": 0.003837,
             "snapshot": 2021
           },
@@ -8515,6 +8516,7 @@
             "ci_high": 0.128499,
             "ci_low": -0.164232,
             "n_areas": 109,
+            "n_blocks": 23,
             "rho": -0.024955,
             "snapshot": 2022
           },
@@ -8522,6 +8524,7 @@
             "ci_high": 0.147281,
             "ci_low": -0.221021,
             "n_areas": 111,
+            "n_blocks": 23,
             "rho": -0.050331,
             "snapshot": 2023
           },
@@ -8529,6 +8532,7 @@
             "ci_high": 0.148009,
             "ci_low": -0.223961,
             "n_areas": 112,
+            "n_blocks": 23,
             "rho": -0.047708,
             "snapshot": 2024
           },
@@ -8536,6 +8540,7 @@
             "ci_high": 0.29121,
             "ci_low": -0.134463,
             "n_areas": 113,
+            "n_blocks": 23,
             "rho": 0.07663,
             "snapshot": 2025
           },
@@ -8543,6 +8548,7 @@
             "ci_high": 0.20022,
             "ci_low": -0.205161,
             "n_areas": 115,
+            "n_blocks": 23,
             "rho": -0.001702,
             "snapshot": 2026
           }
@@ -8803,11 +8809,13 @@
         "rho_without": 0.592724,
         "rho_without_unmatched": 0.592724,
         "snapshot": 2025,
+        "spatial_ci_reason": "these areas occupy too few blocks for the block bootstrap (fewer than 20, the pre-registered cluster floor)",
         "spatial_missingness": [
           {
             "ci_high": null,
             "ci_low": null,
             "n_areas": 42,
+            "n_blocks": 17,
             "rho": -0.226865,
             "snapshot": 2015
           },
@@ -8815,6 +8823,7 @@
             "ci_high": null,
             "ci_low": null,
             "n_areas": 45,
+            "n_blocks": 17,
             "rho": -0.156438,
             "snapshot": 2016
           },
@@ -8822,6 +8831,7 @@
             "ci_high": null,
             "ci_low": null,
             "n_areas": 46,
+            "n_blocks": 17,
             "rho": -0.024624,
             "snapshot": 2017
           },
@@ -8829,6 +8839,7 @@
             "ci_high": null,
             "ci_low": null,
             "n_areas": 47,
+            "n_blocks": 17,
             "rho": -0.068692,
             "snapshot": 2018
           },
@@ -8836,6 +8847,7 @@
             "ci_high": null,
             "ci_low": null,
             "n_areas": 46,
+            "n_blocks": 17,
             "rho": -0.063103,
             "snapshot": 2019
           },
@@ -8843,6 +8855,7 @@
             "ci_high": null,
             "ci_low": null,
             "n_areas": 46,
+            "n_blocks": 16,
             "rho": 0.039927,
             "snapshot": 2020
           },
@@ -8850,6 +8863,7 @@
             "ci_high": null,
             "ci_low": null,
             "n_areas": 46,
+            "n_blocks": 16,
             "rho": 0.076211,
             "snapshot": 2021
           },
@@ -8857,6 +8871,7 @@
             "ci_high": null,
             "ci_low": null,
             "n_areas": 46,
+            "n_blocks": 16,
             "rho": 0.054168,
             "snapshot": 2022
           },
@@ -8864,6 +8879,7 @@
             "ci_high": null,
             "ci_low": null,
             "n_areas": 45,
+            "n_blocks": 16,
             "rho": 0.111972,
             "snapshot": 2023
           },
@@ -8871,6 +8887,7 @@
             "ci_high": null,
             "ci_low": null,
             "n_areas": 46,
+            "n_blocks": 16,
             "rho": 0.217566,
             "snapshot": 2024
           },
@@ -8878,6 +8895,7 @@
             "ci_high": null,
             "ci_low": null,
             "n_areas": 46,
+            "n_blocks": 16,
             "rho": 0.245068,
             "snapshot": 2025
           },
@@ -8885,6 +8903,7 @@
             "ci_high": null,
             "ci_low": null,
             "n_areas": 49,
+            "n_blocks": 17,
             "rho": 0.00802,
             "snapshot": 2026
           }
@@ -10020,7 +10039,7 @@
     },
     "run": {
       "n_boot": 1999,
-      "run_sha": "e8c55944c050",
+      "run_sha": "fcf27c241afc",
       "seed": 42,
       "seed_x8_hh": 43
     },

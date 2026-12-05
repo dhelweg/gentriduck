@@ -2,7 +2,7 @@
 
 > **Generated** by `analysis/thesis_hypothesis_suite.py --panel matched` from `docs/epic-e/matched-comparison-results.csv` and `docs/epic-e/matched-comparison-metadata.json` — do not hand-edit (pre-registration §9.2). Interpretation is left to the reviewers and the analyst.
 
-- **Run:** `run_sha` e8c55944c050; B = 1999 block-bootstrap draws; seed 42 (Hamburg X8 stream 43); α = 0.05; G = 24 k-means blocks per city.
+- **Run:** `run_sha` fcf27c241afc; B = 1999 block-bootstrap draws; seed 42 (Hamburg X8 stream 43); α = 0.05; G = 24 k-means blocks per city.
 - **Binding design:** `docs/methodology/371-matched-comparison-preregistration.md` (Revisions 1–3, Amendment 4, Amendment 4 revision 1, and Amendment 5 (post-results-generation, with its correction note, 4b3551bf); the M3 clarification of the §8.2 guard, ccf06121), with `docs/methodology/354-355-hypothesis-suite-preregistration.md` (Amendments 1–3) for the shared estimators. Data evidence: `docs/epic-e/371-data-checks.md`.
 - **Gate:** methodology-bearing (R-C1). Geo-DS and domain `Verdict: PASS` on these results are required before integration into `develop` or any publication.
 
@@ -743,11 +743,11 @@ G = 16 against G = 24 for the confirmatory rows (§6.2: G = 16 is promoted into 
 
 ### H1b robustness on the matched grain: fast food without döner/kebab-type outlets (R3, #400)
 
-Same pre-registered rule as the per-city suite rows (`docs/epic-c/366-design-consult.md`, mapping `seed_fast_food_cuisine_map`), applied to each city's matched units with the matched panel's own estimator, block bootstrap and outcome K_2025. The 60% coverage gate is evaluated per city at its own city-wide coverage. No Berlin-Hamburg difference row is defined for this check; each city is read on its own.
+Same pre-registered rule as the per-city suite rows (`docs/epic-c/366-design-consult.md`, mapping `seed_fast_food_cuisine_map`), applied to each city's matched units with the matched panel's own estimator, block bootstrap and outcome K_2025. The 60% coverage gate is evaluated per city at its own city-wide coverage. No Berlin-Hamburg difference row is defined for this check, so each city is read on its own: a PASS in one city and a FAIL in the other is not a tested city difference, and it says nothing about how outlets of this format differ between the cities.
 
 #### Berlin: H1b robustness check: fast food without döner/kebab-type outlets (R3)
 
-H1b robustness check: fast food without döner/kebab-type outlets. We remove one food format, spit-roast meat (döner, dürüm, kebab, shawarma, gyros), identified from the OpenStreetMap `cuisine` tag, and re-estimate H1b. Cuisine is a food-type label on the outlet; it says nothing about who runs or visits it. Cuisine tagging grew from about 37% of fast-food outlets in 2010 to about 79% in 2026 and is not random, so the primary reading uses only snapshots with at least 60% coverage, and two bounds treat untagged outlets as all or none of this format. The H1b result does not change beyond the pre-registered tolerance when this format is removed. For matched Berlin (2025), this PASS is close to the tolerance: on the matched set d is −0.044 against a tolerance of 0.05; on each row's own areas (130 and 125) it is −0.062, and the bound that treats every untagged outlet as this format gives −0.073 (bounds are not gated). The result is also sensitive to how broadly the format is defined: under a broader definition that also removes some outlets on the basis of a cuisine label rather than a food format, the change exceeds the pre-registered tolerance. The pre-registration rejected that broader definition before the run, because a cuisine label is not a food format, so the pre-registered result stands. This note describes a limit of the check, not a finding about any kind of outlet. This is a descriptive robustness check, not evidence of displacement or of any cause.
+H1b robustness check: fast food without döner/kebab-type outlets. We remove one food format, spit-roast meat (döner, dürüm, kebab, shawarma, gyros), identified from the OpenStreetMap `cuisine` tag, and re-estimate H1b. Cuisine is a food-type label on the outlet; it says nothing about who runs or visits it. Cuisine tagging grew from about 37% of fast-food outlets in 2010 to about 79% in 2026 and is not random, so the primary reading uses only snapshots with at least 60% coverage, and two bounds treat untagged outlets as all or none of this format. The H1b result does not change beyond the pre-registered tolerance when this format is removed. For matched Berlin (2025), this PASS is close to the tolerance: on the matched set d is −0.044 against a tolerance of 0.05; on each row's own areas (130 and 125) it is −0.062, and the bound that treats every untagged outlet as this format gives −0.073 (bounds are not gated). 5 of the 6 matched Berlin snapshots from 2021 to 2026 pass on the matched set; 2024 does not. The result is also sensitive to how broadly the format is defined: under a broader definition that also removes some outlets on the basis of a cuisine label rather than a food format, the change exceeds the pre-registered tolerance. The pre-registration rejected that broader definition before the run, because a cuisine label is not a food format, so the pre-registered result stands. This note describes a limit of the check, not a finding about any kind of outlet. This is a descriptive robustness check, not evidence of displacement or of any cause.
 
 **Berlin matched**, evaluated at the H1 snapshot 2025.
 
@@ -770,6 +770,8 @@ Stability over the primary snapshots (cuisine-tag coverage at least 60%):
 | 2025 | 78.9% | 1992 | 561 | 125 | 0.528 | 0.484 | -0.044 | -0.062 | 0.456 | PASS |
 | 2026 | 78.7% | 2076 | 606 | 129 | 0.536 | 0.525 | -0.010 | -0.027 | 0.466 | PASS |
 
+Snapshots are read against the same K_2025 outcome. Earlier snapshots precede it by several years and the 2026 snapshot follows it, so the table shows how stable the gated change is, not predictive ordering; the verdict is taken at 2025 only. Tagging coverage and the matched areas also change between rows, so a change in d across snapshots is not a trend in this food format.
+
 The 60% rule is applied literally: the lowest primary snapshot is 2021 (74.8%), so it counts as primary although it is close to the threshold; snapshots below 60% are descriptive only and are not interpreted.
 
 The table lists only snapshots for which the panel's own area boundaries are available for each outlet. Outlet positions are assigned to the matched units through each city's own area boundaries; earlier positions were assigned to older boundaries, and re-allocating them would need area weights rather than outlet counts.
@@ -788,6 +790,8 @@ Spatial missingness (report only, no gate): Spearman rho between area-level cuis
 #### Hamburg: H1b robustness check: fast food without döner/kebab-type outlets (R3)
 
 H1b robustness check: fast food without döner/kebab-type outlets. We remove one food format, spit-roast meat (döner, dürüm, kebab, shawarma, gyros), identified from the OpenStreetMap `cuisine` tag, and re-estimate H1b. Cuisine is a food-type label on the outlet; it says nothing about who runs or visits it. Cuisine tagging grew from about 33% of fast-food outlets in 2010 to about 74% in 2026 and is not random, so the primary reading uses only snapshots with at least 60% coverage, and two bounds treat untagged outlets as all or none of this format. The H1b result changes by more than the pre-registered tolerance when this format is removed (H1b is sensitive to removing one food format). This is a descriptive robustness check, not evidence of displacement or of any cause.
+
+Without this format the Hamburg association stays positive (rho 0.593 [0.405, 0.725], against 0.673 on the same 66 areas), but it is smaller by 0.080, more than the pre-registered tolerance of 0.05; 8 of the 12 primary snapshots give the same reading. The FAIL concerns the size of the association, not its direction, and it does not re-score H1b: the H1b verdict in §2 is read from the primary row, and the SUPPORTED entry for this row in the sensitivity table means only that the association without this format is still positive. The status measure here is the matched index K, built from unemployment, transfer receipt and child poverty (§1). Like any area index, K moves together with other characteristics of the same areas, so this check cannot say which of them the change relates to. The result says nothing about who runs, works at or visits these outlets, or about the people who live in these areas, and it is not a reading of any single area.
 
 **Hamburg matched**, evaluated at the H1 snapshot 2025.
 
@@ -816,6 +820,8 @@ Stability over the primary snapshots (cuisine-tag coverage at least 60%):
 | 2025 | 73.7% | 752 | 190 | 66 | 0.673 | 0.593 | -0.080 | -0.090 | 0.524 | FAIL |
 | 2026 | 73.9% | 807 | 206 | 67 | 0.681 | 0.605 | -0.076 | -0.083 | 0.550 | FAIL |
 
+Snapshots are read against the same K_2025 outcome. Earlier snapshots precede it by several years and the 2026 snapshot follows it, so the table shows how stable the gated change is, not predictive ordering; the verdict is taken at 2025 only. Tagging coverage and the matched areas also change between rows, so a change in d across snapshots is not a trend in this food format.
+
 The 60% rule is applied literally: the lowest primary snapshot is 2015 (60.9%), so it counts as primary although it is close to the threshold; snapshots below 60% are descriptive only and are not interpreted.
 
 The table lists only snapshots for which the panel's own area boundaries are available for each outlet. Outlet positions are assigned to the matched units through each city's own area boundaries; earlier positions were assigned to older boundaries, and re-allocating them would need area weights rather than outlet counts.
@@ -836,6 +842,8 @@ Spatial missingness (report only, no gate): Spearman rho between area-level cuis
 | 2024 | 0.218 | – | – | 46 |
 | 2025 | 0.245 | – | – | 46 |
 | 2026 | 0.008 | – | – | 49 |
+
+From 2021 to 2026, cuisine-tag coverage is higher in Stadtteile with a higher K, that is, more disadvantage (rho +0.01 to +0.25, 45 to 49 areas). No confidence interval is shown for these rows: these areas occupy too few blocks for the block bootstrap (fewer than 20, the pre-registered cluster floor). Differences in tagging between areas may therefore contribute to the FAIL; the check cannot separate them from differences in where outlets of this format actually are. The Hamburg rows rest on few areas (58 to 67 matched), so they are imprecise. None of this says anything about who runs, works at or visits these outlets.
 
 
 ## 6. Context (no verdict)
