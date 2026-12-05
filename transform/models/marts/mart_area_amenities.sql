@@ -20,23 +20,8 @@
 -- poi_type_h values already ingested by C1 (ingest_osm_history.py); no schema
 -- change needed for these (they predate I20).
 --
--- Dominant gastro-type summary: `cuisine` is a NEW column (I20 #252) added to
--- the C1/H1 ingestor's OUTPUT_SCHEMA + threaded through stg_osm_poi ->
--- int_osm_poi_harmonized -> int_osm_poi_plr unchanged. Only re-extracted
--- snapshot years carry non-NULL cuisine (older parquet files predate the
--- column and resolve to NULL via read_parquet's union_by_name=true) --
--- dominant_cuisine intentionally reads whichever years have cuisine data;
--- gastro POIs without a cuisine tag (or from a pre-I20 snapshot) are excluded
--- from the numerator/denominator of the dominant-cuisine share, not coalesced
--- to a fake "unknown" bucket.
---
--- "Interestingness" thresholds (dominant cuisine only shown where the
--- underlying sample is large enough to be meaningful) are a CURATION-RULES
--- concern (I20 slice 2, #253, docs/epic-i/I20-poi-curation-rules.md) applied
--- in the web layer -- this mart exposes the full ranked cuisine breakdown
--- (gastro_poi_count as the sample-size denominator) so the web slice can apply
--- whatever n >= threshold rule the curation doc lands on, without re-querying
--- OSM data.
+-- Cuisine labels are not exposed at area level (#398 domain F3; OA-D0 B.3; #366
+-- D5a/D5d).
 --
 -- Bench-class / low-signal categories (I20's "stop spamming every area with
 -- equally-weighted, uninteresting POI counts") are NOT modeled here at all --
@@ -51,11 +36,7 @@
 --
 -- ROLLUP RULE: infra counts are extensive (SUM across constituent PLRs) --
 -- same rule class as residents_total in mart_area_demographics (#243) and
--- int_mss_bzr_aggregate (#120). gastro POI counts (total + per-cuisine) are
--- likewise summed. dominant_cuisine / dominant_cuisine_share are RECOMPUTED
--- from the rolled-up per-cuisine sums at each level (never averaged from PLR-
--- level dominant shares) -- same "recompute from summed numerators, don't
--- average shares" discipline as I19's rollup.
+-- int_mss_bzr_aggregate (#120). gastro POI counts are likewise summed.
 --
 -- LEVEL DERIVATION (city-agnostic since 2026-10-26, Hamburg parity):
 -- Berlin  -- LOR codes nest by string prefix (PLR 8-digit superset of BZR
@@ -96,8 +77,7 @@ with
             lpad(area_code, 8, '0') as area_code,
             area_vintage,
             poi_domain_h,
-            poi_type_h,
-            cuisine
+            poi_type_h
         from {{ ref("int_osm_poi_plr") }}
         where area_code is not null
     ),
@@ -110,7 +90,6 @@ with
             p.area_vintage,
             p.poi_domain_h,
             p.poi_type_h,
-            p.cuisine,
             h1.parent_area_code as subarea_l1_code,
             h2.parent_area_code as district_code
         from {{ ref("int_osm_poi_hamburg") }} as p
@@ -136,8 +115,7 @@ with
             'plr' as area_level,
             area_code as level_code,
             poi_domain_h,
-            poi_type_h,
-            cuisine
+            poi_type_h
         from berlin_poi
         union all
         select
@@ -147,8 +125,7 @@ with
             'bzr' as area_level,
             substr(area_code, 1, 6) as level_code,
             poi_domain_h,
-            poi_type_h,
-            cuisine
+            poi_type_h
         from berlin_poi
         union all
         select
@@ -158,8 +135,7 @@ with
             'pgr' as area_level,
             substr(area_code, 1, 4) as level_code,
             poi_domain_h,
-            poi_type_h,
-            cuisine
+            poi_type_h
         from berlin_poi
         union all
         select
@@ -169,8 +145,7 @@ with
             'bezirk' as area_level,
             substr(area_code, 1, 2) as level_code,
             poi_domain_h,
-            poi_type_h,
-            cuisine
+            poi_type_h
         from berlin_poi
         union all
         select
@@ -180,8 +155,7 @@ with
             'subarea_l2' as area_level,
             area_code as level_code,
             poi_domain_h,
-            poi_type_h,
-            cuisine
+            poi_type_h
         from hamburg_poi
         union all
         select
@@ -191,8 +165,7 @@ with
             'subarea_l1' as area_level,
             subarea_l1_code as level_code,
             poi_domain_h,
-            poi_type_h,
-            cuisine
+            poi_type_h
         from hamburg_poi
         where subarea_l1_code is not null
         union all
@@ -203,8 +176,7 @@ with
             'district' as area_level,
             district_code as level_code,
             poi_domain_h,
-            poi_type_h,
-            cuisine
+            poi_type_h
         from hamburg_poi
         where district_code is not null
     ),
@@ -221,44 +193,8 @@ with
             case when poi_type_h = 'Supermarket' then 1 else 0 end as is_supermarket,
             case when poi_type_h = 'Playground' then 1 else 0 end as is_playground,
             case when poi_type_h = 'Stop' then 1 else 0 end as is_transit_stop,
-            case when poi_domain_h = 'Gastronomy' then 1 else 0 end as is_gastro,
-            case
-                when poi_domain_h = 'Gastronomy' and cuisine is not null then 1 else 0
-            end as is_gastro_with_cuisine
+            case when poi_domain_h = 'Gastronomy' then 1 else 0 end as is_gastro
         from poi_levels
-    ),
-
-    cuisine_counts as (
-        select
-            city_code,
-            area_vintage,
-            snapshot_year,
-            area_level,
-            level_code,
-            cuisine,
-            count(*) as cuisine_count
-        from flagged
-        where is_gastro_with_cuisine = 1
-        group by city_code, area_vintage, snapshot_year, area_level, level_code, cuisine
-    ),
-
-    dominant_cuisine as (
-        select
-            city_code,
-            area_vintage,
-            snapshot_year,
-            level_code,
-            area_level,
-            cuisine as dominant_cuisine,
-            cuisine_count as dominant_cuisine_count
-        from cuisine_counts
-        qualify
-            row_number() over (
-                partition by
-                    city_code, area_vintage, snapshot_year, level_code, area_level
-                order by cuisine_count desc, cuisine asc
-            )
-            = 1
     ),
 
     infra_agg as (
@@ -276,8 +212,7 @@ with
             sum(is_supermarket) as n_supermarkets,
             sum(is_playground) as n_playgrounds,
             sum(is_transit_stop) as n_transit_stops,
-            sum(is_gastro) as gastro_poi_count,
-            sum(is_gastro_with_cuisine) as gastro_poi_with_cuisine_count
+            sum(is_gastro) as gastro_poi_count
         from flagged
         group by city_code, area_vintage, snapshot_year, area_level, level_code
     )
@@ -296,17 +231,5 @@ select
     ia.n_supermarkets,
     ia.n_playgrounds,
     ia.n_transit_stops,
-    ia.gastro_poi_count,
-    ia.gastro_poi_with_cuisine_count,
-    dc.dominant_cuisine,
-    dc.dominant_cuisine_count,
-    dc.dominant_cuisine_count
-    / nullif(ia.gastro_poi_with_cuisine_count, 0) as dominant_cuisine_share
+    ia.gastro_poi_count
 from infra_agg as ia
-left join
-    dominant_cuisine as dc
-    on ia.city_code = dc.city_code
-    and ia.area_vintage = dc.area_vintage
-    and ia.snapshot_year = dc.snapshot_year
-    and ia.area_level = dc.area_level
-    and ia.level_code = dc.level_code

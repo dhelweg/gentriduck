@@ -1,7 +1,7 @@
 -- test_mart_area_amenities_bzr_reconciliation.sql
 -- #252 (I20 slice 1): same reconciliation discipline as I19's
 -- test_mart_area_demographics_bzr_reconciliation.sql -- independently
--- re-derives the BZR-level infra counts and gastro/cuisine totals for EVERY
+-- re-derives the BZR-level infra counts and gastro totals for EVERY
 -- (bzr_code, area_vintage, snapshot_year) by hand-summing the mart's own PLR
 -- rows, and asserts it matches the mart's 'bzr' rows exactly -- every BZR row
 -- is reconciled, not just one hand-picked example.
@@ -9,8 +9,7 @@
 -- All checked columns are extensive (SUM across constituent PLRs, per
 -- mart_area_amenities.sql's ROLLUP RULE) so exact-match (not tolerance-band)
 -- comparison is correct: n_schools, n_transit_stops (infra counts) and
--- gastro_poi_count / gastro_poi_with_cuisine_count (gastro totals feeding the
--- dominant-cuisine share).
+-- gastro_poi_count (gastro total).
 --
 -- Returns rows that FAIL reconciliation. Zero rows = test passes.
 with
@@ -22,8 +21,7 @@ with
             snapshot_year,
             n_schools,
             n_transit_stops,
-            gastro_poi_count,
-            gastro_poi_with_cuisine_count
+            gastro_poi_count
         from {{ ref("mart_area_amenities") }}
         where area_level = 'plr'
     ),
@@ -36,8 +34,7 @@ with
             snapshot_year,
             sum(n_schools) as expected_n_schools,
             sum(n_transit_stops) as expected_n_transit_stops,
-            sum(gastro_poi_count) as expected_gastro_poi_count,
-            sum(gastro_poi_with_cuisine_count) as expected_gastro_poi_with_cuisine_count
+            sum(gastro_poi_count) as expected_gastro_poi_count
         from plr_rows
         group by city_code, bzr_code, area_vintage, snapshot_year
     ),
@@ -50,8 +47,7 @@ with
             snapshot_year,
             n_schools as mart_n_schools,
             n_transit_stops as mart_n_transit_stops,
-            gastro_poi_count as mart_gastro_poi_count,
-            gastro_poi_with_cuisine_count as mart_gastro_poi_with_cuisine_count
+            gastro_poi_count as mart_gastro_poi_count
         from {{ ref("mart_area_amenities") }}
         where area_level = 'bzr'
     )
@@ -66,9 +62,7 @@ select
     h.expected_n_transit_stops,
     m.mart_n_transit_stops,
     h.expected_gastro_poi_count,
-    m.mart_gastro_poi_count,
-    h.expected_gastro_poi_with_cuisine_count,
-    m.mart_gastro_poi_with_cuisine_count
+    m.mart_gastro_poi_count
 from hand_summed as h
 inner join
     mart_bzr as m
@@ -80,5 +74,3 @@ where
     coalesce(h.expected_n_schools, 0) != coalesce(m.mart_n_schools, 0)
     or coalesce(h.expected_n_transit_stops, 0) != coalesce(m.mart_n_transit_stops, 0)
     or coalesce(h.expected_gastro_poi_count, 0) != coalesce(m.mart_gastro_poi_count, 0)
-    or coalesce(h.expected_gastro_poi_with_cuisine_count, 0)
-    != coalesce(m.mart_gastro_poi_with_cuisine_count, 0)

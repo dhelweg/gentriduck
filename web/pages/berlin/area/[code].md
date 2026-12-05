@@ -1033,16 +1033,14 @@ for the neighbourhood.
   Hard framing conditions from docs/epic-i/I20-domain-signoff.md (Verdict: PASS, 5 binding
   conditions), honoured here:
   (1) "most common cuisine" wording used throughout (never "dominant") in reader-facing copy --
-      the underlying `dominant_cuisine` mart column name is unchanged, only prose differs;
+      moot since #398 F3 (no cuisine label is shown);
   (2) district comparison renders as co-equal counts, same format, no colour/sort/highlight of
       above-vs-below;
   (3) denylist honoured -- no area-ranking, "livability", investment-adjacent, or
       possessive/recommending language anywhere in this block;
   (4) the completeness caveat (curation rules §3, geo-DS-confirmed) renders directly adjacent to
       the infrastructure table, every time the block is shown;
-  (5) interestingness thresholds from docs/epic-i/I20-poi-curation-rules.md §2 applied verbatim --
-      a "most common cuisine" line only renders when gastro_poi_with_cuisine_count >= 8 AND
-      dominant_cuisine_share >= 0.15; below either floor, an honest null state renders instead.
+  (5) withdrawn by #398 domain F3: no cuisine label is shown at area level.
 
   Bench-class / low-signal POI categories (benches, waste baskets, etc.) are not in
   `mart_area_amenities` at all, by construction (see that mart's header comment) -- nothing to
@@ -1057,9 +1055,7 @@ select
     snapshot_year,
     n_schools, n_kindergartens, n_doctors, n_dentists, n_pharmacies, n_supermarkets,
     n_playgrounds, n_transit_stops,
-    gastro_poi_count, gastro_poi_with_cuisine_count,
-    replace(replace(dominant_cuisine, chr(59), ' / '), '_', ' ') as dominant_cuisine,
-    dominant_cuisine_share
+    gastro_poi_count
 from gentriduck_marts.mart_area_amenities
 where city_code = 'BER' and area_level = 'plr' and area_code = '${params.code}'
 order by snapshot_year desc
@@ -1138,21 +1134,6 @@ No amenity data is available for this area yet.
   more complete counts than less-mapped ones. See the <a href="/open-data">open-data</a> page for
   more on this project's data-completeness caveats generally.
 </Alert>
-
-<p>
-{#if amenities_current[0]?.snapshot_year && amenities_current[0].gastro_poi_with_cuisine_count >= 8 && amenities_current[0].dominant_cuisine_share >= 0.15}
-Among <b>{amenities_current[0].gastro_poi_with_cuisine_count}</b> restaurants/cafes with cuisine
-data tagged in this area, the <b>most common cuisine</b> is
-<b>{amenities_current[0].dominant_cuisine}</b>
-({Math.round(amenities_current[0].dominant_cuisine_share * 100)}% of cuisine-tagged restaurants/cafes).
-{:else if amenities_current[0]?.snapshot_year && amenities_current[0].gastro_poi_with_cuisine_count >= 8}
-Cuisine is tagged for <b>{amenities_current[0].gastro_poi_with_cuisine_count}</b> restaurants/cafes
-here, but no single cuisine reaches 15% of them, so none is named.
-{:else}
-There isn't enough tagged cuisine data in this area yet to identify a most-common cuisine (OpenStreetMap
-tagging of restaurant/cafe cuisine is incomplete for smaller or less-mapped areas).
-{/if}
-</p>
 
 <p>
 This block is a plain inventory, not a recommendation — it never ranks or scores this area against

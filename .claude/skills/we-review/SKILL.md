@@ -22,6 +22,11 @@ report findings for the coder to fix.
      stays gitignored, not committed.
    - Deploy config still targets `main` only (ADR-0011); `develop` may produce a preview build but
      is never wired as the production source.
+   - **D5d standing check (#398 F4):** no page, built data file or schema under `web/` shows a
+     cuisine label. Column names must not match `cuisine|kebab|doner|döner` (outside code
+     comments), and no built text value may match
+     `\b(turkish|arab\w*|kebab|d[öo]ner|migrant|ethnic)\b` (case-insensitive). The dbt test
+     `test_no_area_level_cuisine_labels` guards the serving parquets; check `web/build` too.
    - Any new tool/library/source beyond ADR-0012's named stack was cleared via an ADR.
 4. **Verdict (JSON):**
    ```json
