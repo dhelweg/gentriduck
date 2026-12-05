@@ -1,0 +1,55 @@
+{
+  "tree": "d51e89481d7b9009e651895037a6867cc1b92807",
+  "commit": "67c4869543127bef14d753c6e4d2a28c568753f8",
+  "built_at": "2026-12-05T08:10:25Z",
+  "dirty": false,
+  "dirty_count": 0,
+  "inputs": "b160d85322c42b89eb4130bc47e019cb8148caafb5b75bd4ac87216440ab3eea",
+  "exports": {
+    "serving": {
+      "warehouse": {
+        "tree": "d51e89481d7b9009e651895037a6867cc1b92807",
+        "commit": "67c4869543127bef14d753c6e4d2a28c568753f8",
+        "clean": true,
+        "recorded_at": "2026-12-05T07:35:55Z",
+        "complete": true
+      },
+      "source": "data/.warehouse-source",
+      "exported_at": "2026-12-05T07:36:11Z"
+    },
+    "geo": {
+      "warehouse": {
+        "tree": "d51e89481d7b9009e651895037a6867cc1b92807",
+        "commit": "67c4869543127bef14d753c6e4d2a28c568753f8",
+        "clean": true,
+        "recorded_at": "2026-12-05T07:35:55Z",
+        "complete": true
+      },
+      "source": "data/serving/.export-source",
+      "exported_at": "2026-12-05T07:36:21Z"
+    }
+  },
+  "sources": {
+    "complete": true,
+    "started_at": "2026-12-05T07:36:21Z",
+    "recorded_at": "2026-12-05T07:37:13Z",
+    "tree": "d51e89481d7b9009e651895037a6867cc1b92807",
+    "commit": "67c4869543127bef14d753c6e4d2a28c568753f8",
+    "dirty": false,
+    "dirty_count": 0,
+    "serving": "e136f71333bd7eec2aa17b278c483e85728f3b51105457a5858e5876d1afba05",
+    "serving_export": {
+      "warehouse": {
+        "tree": "d51e89481d7b9009e651895037a6867cc1b92807",
+        "commit": "67c4869543127bef14d753c6e4d2a28c568753f8",
+        "clean": true,
+        "recorded_at": "2026-12-05T07:35:55Z",
+        "complete": true
+      },
+      "source": "data/.warehouse-source",
+      "exported_at": "2026-12-05T07:36:11Z"
+    },
+    "extracted": "4581a5b4370eeed185586c40192f8527d916eb68aa23da6553c753ad31b3288a"
+  },
+  "sources_problem": null
+}
