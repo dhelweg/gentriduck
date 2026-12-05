@@ -22,6 +22,11 @@ report findings for the coder to fix.
      normalization, spatial method), verify a citation appears in the SQL/Python comment naming
      the thesis section, codebook entry, or literature source. Flag any uncited methodology change
      as `high` severity in the verdict.
+   - **D5d standing check (#398 F4):** no published artefact carries a cuisine label. Confirm
+     `transform/tests/test_no_area_level_cuisine_labels.sql` still passes and covers every
+     serving export. Pattern: no column name matching `cuisine|kebab|doner|döner`, and no text
+     value (lower-cased) matching `\b(turkish|arab\w*|kebab|d[öo]ner|migrant|ethnic)\b`. The only
+     exception is the internal cuisine-map seed rationale column, which is not exported.
 4. **Verdict (JSON):**
    ```json
    { "verdict": "approve" | "changes",

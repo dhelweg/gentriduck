@@ -41,6 +41,12 @@ inventing thresholds ad hoc in a component.
   count, including zero. The only caveat these need is the completeness one (§3), not a sample-size
   floor.
 
+> Withdrawn 2026-12 (#398 domain F3): the most-common-cuisine line is no longer shown. Most OSM
+> cuisine values name a national or regional origin, so an area-level modal cuisine is a
+> cuisine-typed concentration figure, which OA-D0 B.3 bars from public, displacement-adjacent
+> pages. Any future gastronomy summary uses format categories (café / restaurant / fast food) only
+> and needs a domain copy check.
+
 ## 3. Completeness caveat (geo-DS consult, not a full sign-off)
 
 OSM tagging completeness is uneven across categories and areas — a PLR showing `n_doctors = 0` may
