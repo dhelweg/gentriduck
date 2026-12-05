@@ -172,10 +172,12 @@ analysis = { sequence = [
     # docs/epic-e/E1c-matched-comparison-findings.md (maintainer call M1); it never rewrites the
     # outputs of the two runs above. Deterministic (seed 42, Hamburg X8 stream 43, B = 1999).
     "python analysis/thesis_hypothesis_suite.py --panel matched",
-], default_item_type = "cmd" }
+# #399: force UTF-8 I/O so the scripts' non-ASCII console output (e.g. arrows) does not
+# crash on a Windows cp1252 console; a no-op on Linux/macOS, where UTF-8 is the default.
+], default_item_type = "cmd", env = { PYTHONUTF8 = "1" } }
 # B2: back-test harness — validates live index against MSS classes and known hotspot/coldspot PLRs.
 # Run after `poe build`. Results written to docs/methodology/backtest.md.
-backtest = "python analysis/backtest_index.py"
+backtest = { cmd = "python analysis/backtest_index.py", env = { PYTHONUTF8 = "1" } }  # #399
 # #274 (G2-oa-publish-gates, ADR-0017 D5 C-4): OA-specific bandwidth-fragility sweep
 # ({500,1000,1500}m). NOT part of the `analysis` sequence above -- unlike its siblings this
 # script itself invokes `dbt run` with `--vars` overrides three times (see its module
@@ -183,14 +185,14 @@ backtest = "python analysis/backtest_index.py"
 # exiting, so it is heavier and mutates/restores build state rather than only reading it.
 # Run after `poe build`. Results written to data/analysis/oa_bandwidth_sweep.csv; findings
 # write-up in docs/epic-g/G2-oa-bandwidth-sweep-findings.md.
-oa-bandwidth-sweep = "python analysis/oa_bandwidth_sweep.py"
+oa-bandwidth-sweep = { cmd = "python analysis/oa_bandwidth_sweep.py", env = { PYTHONUTF8 = "1" } }  # #399
 # OA-D3c (#280, ADR-0025): Getis-Ord Gi* analysis->mart precompute. NOT part of the
 # `analysis` sequence above -- unlike its siblings this script's OUTPUT feeds a dbt mart
 # (mart_poi_oa_hotspots via stg_oa_getis_ord), so it needs a two-pass build: `poe build`
 # (populates int_poi_offering_advantage_arealevel) -> this task (writes the parquet) ->
 # `poe build` again (materializes the mart with the fresh precompute). See the script's
 # module docstring for the full build-order rationale.
-oa-getis-ord = "python analysis/f_oa_getis_ord.py"
+oa-getis-ord = { cmd = "python analysis/f_oa_getis_ord.py", env = { PYTHONUTF8 = "1" } }  # #399
 # #292: the re-materialize half of `oa-getis-ord`'s two-pass build (see stg_oa_getis_ord.sql's
 # BUILD-ORDER NOTE) -- scoped `dbt build --select stg_oa_getis_ord+` rather than a second full
 # `poe build`, since only that staging model and its downstream mart (mart_poi_oa_hotspots)
