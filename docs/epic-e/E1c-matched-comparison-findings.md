@@ -2,7 +2,7 @@
 
 > **Generated** by `analysis/thesis_hypothesis_suite.py --panel matched` from `docs/epic-e/matched-comparison-results.csv` and `docs/epic-e/matched-comparison-metadata.json` — do not hand-edit (pre-registration §9.2). Interpretation is left to the reviewers and the analyst.
 
-- **Run:** `run_sha` fcf27c241afc; B = 1999 block-bootstrap draws; seed 42 (Hamburg X8 stream 43); α = 0.05; G = 24 k-means blocks per city.
+- **Run:** `run_sha` e68801273c0c; B = 1999 block-bootstrap draws; seed 42 (Hamburg X8 stream 43); α = 0.05; G = 24 k-means blocks per city.
 - **Binding design:** `docs/methodology/371-matched-comparison-preregistration.md` (Revisions 1–3, Amendment 4, Amendment 4 revision 1, and Amendment 5 (post-results-generation, with its correction note, 4b3551bf); the M3 clarification of the §8.2 guard, ccf06121), with `docs/methodology/354-355-hypothesis-suite-preregistration.md` (Amendments 1–3) for the shared estimators. Data evidence: `docs/epic-e/371-data-checks.md`.
 - **Gate:** methodology-bearing (R-C1). Geo-DS and domain `Verdict: PASS` on these results are required before integration into `develop` or any publication.
 

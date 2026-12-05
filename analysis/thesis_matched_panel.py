@@ -2709,11 +2709,12 @@ class Builder:
         return CITY[self.gr.city]
 
     def _kebab_note(self) -> str:
-        t = self.gr.types
-        types = sorted(set(t.loc[t["poi_category_h"] == "Fast Food", "poi_type_h"].dropna()))
+        # #398 domain F7 (docs/epic-c/398-design-consult.md): the N2 row is closed, not pending.
         return (
-            "not testable: the taxonomy carries no döner/kebab type "
-            f"(Fast Food types at 2025: {', '.join(types) or 'none'})"
+            "not estimated (closed, #398): N2 is a change hypothesis, and removing one food "
+            "format from a change score would mostly track the growth of OpenStreetMap cuisine "
+            "tagging rather than change on the ground. The format check is done "
+            "cross-sectionally in the H1b row instead."
         )
 
     def _no_kebab_row(self, fr: pd.DataFrame, g: pd.DataFrame):
