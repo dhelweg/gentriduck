@@ -2893,7 +2893,7 @@
       "n_verdict_changed": 2,
       "reference": "8215450ee",
       "reference_path": "docs/epic-e/matched-comparison-results.csv",
-      "reference_rows_missing": 0,
+      "reference_rows_missing": 2,
       "reference_sha256": "404fb322cd46785a11d9537e71471ac654ac36a3d0fe72479e90cd83dd79fcb4",
       "rows": [
         {
@@ -3295,6 +3295,15 @@
           "row": "Delta = theta_BER - theta_HH (spearman; Spearman(g(c)_W, dK_W), same window, W1-W3 pooled)"
         },
         {
+          "change": "row not in the reference",
+          "city": "BER",
+          "cluster_unit": "spatial_block_k24",
+          "family": "none",
+          "hypothesis": "H1b",
+          "role": "sensitivity",
+          "row": "Fast Food without döner/kebab-type outlets (robustness, R3)"
+        },
+        {
           "ci_high": [
             "0.603674",
             "0.613238"
@@ -3421,6 +3430,15 @@
           ],
           "role": "sensitivity",
           "row": "Spearman(Sports and Recreation POIs per 1,000 residents (31.12.2024, all children), K_2025"
+        },
+        {
+          "change": "row not in the reference",
+          "city": "HH",
+          "cluster_unit": "spatial_block_k24",
+          "family": "none",
+          "hypothesis": "H1b",
+          "role": "sensitivity",
+          "row": "Fast Food without döner/kebab-type outlets (robustness, R3)"
         },
         {
           "ci_high": [
@@ -8324,6 +8342,727 @@
         }
       }
     },
+    "h1b_robustness": {
+      "BER": {
+        "bound_all_ci": [
+          0.2708,
+          0.609753
+        ],
+        "bound_all_d": -0.072753,
+        "bound_all_rho": 0.455658,
+        "bound_none_rho": 0.484087,
+        "ci_full": [
+          0.365167,
+          0.681667
+        ],
+        "ci_without": [
+          0.306089,
+          0.630958
+        ],
+        "coverage": {
+          "coverage": 0.789223,
+          "n_doner_kebab": 561,
+          "n_fast_food": 2524,
+          "n_tagged": 1992
+        },
+        "coverage_by_snapshot": {
+          "2008": {
+            "coverage": 0.0,
+            "n_doner_kebab": 0,
+            "n_fast_food": 13,
+            "n_tagged": 0
+          },
+          "2009": {
+            "coverage": 0.083916,
+            "n_doner_kebab": 3,
+            "n_fast_food": 143,
+            "n_tagged": 12
+          },
+          "2010": {
+            "coverage": 0.371882,
+            "n_doner_kebab": 40,
+            "n_fast_food": 441,
+            "n_tagged": 164
+          },
+          "2011": {
+            "coverage": 0.536735,
+            "n_doner_kebab": 118,
+            "n_fast_food": 980,
+            "n_tagged": 526
+          },
+          "2012": {
+            "coverage": 0.564605,
+            "n_doner_kebab": 183,
+            "n_fast_food": 1277,
+            "n_tagged": 721
+          },
+          "2013": {
+            "coverage": 0.595661,
+            "n_doner_kebab": 220,
+            "n_fast_food": 1521,
+            "n_tagged": 906
+          },
+          "2014": {
+            "coverage": 0.627223,
+            "n_doner_kebab": 246,
+            "n_fast_food": 1631,
+            "n_tagged": 1023
+          },
+          "2015": {
+            "coverage": 0.637059,
+            "n_doner_kebab": 270,
+            "n_fast_food": 1700,
+            "n_tagged": 1083
+          },
+          "2016": {
+            "coverage": 0.657982,
+            "n_doner_kebab": 294,
+            "n_fast_food": 1804,
+            "n_tagged": 1187
+          },
+          "2017": {
+            "coverage": 0.670526,
+            "n_doner_kebab": 341,
+            "n_fast_food": 1900,
+            "n_tagged": 1274
+          },
+          "2018": {
+            "coverage": 0.677866,
+            "n_doner_kebab": 361,
+            "n_fast_food": 2024,
+            "n_tagged": 1372
+          },
+          "2019": {
+            "coverage": 0.687117,
+            "n_doner_kebab": 372,
+            "n_fast_food": 2119,
+            "n_tagged": 1456
+          },
+          "2020": {
+            "coverage": 0.734608,
+            "n_doner_kebab": 412,
+            "n_fast_food": 2144,
+            "n_tagged": 1575
+          },
+          "2021": {
+            "coverage": 0.748165,
+            "n_doner_kebab": 450,
+            "n_fast_food": 2180,
+            "n_tagged": 1631
+          },
+          "2022": {
+            "coverage": 0.761359,
+            "n_doner_kebab": 476,
+            "n_fast_food": 2267,
+            "n_tagged": 1726
+          },
+          "2023": {
+            "coverage": 0.776972,
+            "n_doner_kebab": 499,
+            "n_fast_food": 2345,
+            "n_tagged": 1822
+          },
+          "2024": {
+            "coverage": 0.78072,
+            "n_doner_kebab": 523,
+            "n_fast_food": 2417,
+            "n_tagged": 1887
+          },
+          "2025": {
+            "coverage": 0.789223,
+            "n_doner_kebab": 561,
+            "n_fast_food": 2524,
+            "n_tagged": 1992
+          },
+          "2026": {
+            "coverage": 0.78696,
+            "n_doner_kebab": 606,
+            "n_fast_food": 2638,
+            "n_tagged": 2076
+          }
+        },
+        "d": -0.044323,
+        "d_unmatched": -0.062284,
+        "label": "Fast Food without döner/kebab-type outlets (robustness, R3)",
+        "mapping_sha": "2932d7a8c",
+        "n_full": 130,
+        "n_matched": 125,
+        "n_without": 125,
+        "primary_snapshots": [
+          2021,
+          2022,
+          2023,
+          2024,
+          2025,
+          2026
+        ],
+        "reasons": [],
+        "rho_full": 0.52841,
+        "rho_full_unmatched": 0.546371,
+        "rho_without": 0.484087,
+        "rho_without_unmatched": 0.484087,
+        "sensitivity_note": "For matched Berlin (2025), this PASS is close to the tolerance: on the matched set d is −0.044 against a tolerance of 0.05; on each row's own areas (130 and 125) it is −0.062, and the bound that treats every untagged outlet as this format gives −0.073 (bounds are not gated). The result is also sensitive to how broadly the format is defined: under a broader definition that also removes some outlets on the basis of a cuisine label rather than a food format, the change exceeds the pre-registered tolerance. The pre-registration rejected that broader definition before the run, because a cuisine label is not a food format, so the pre-registered result stands. This note describes a limit of the check, not a finding about any kind of outlet.",
+        "snapshot": 2025,
+        "spatial_missingness": [
+          {
+            "ci_high": 0.193419,
+            "ci_low": -0.158301,
+            "n_areas": 105,
+            "rho": 0.003837,
+            "snapshot": 2021
+          },
+          {
+            "ci_high": 0.128499,
+            "ci_low": -0.164232,
+            "n_areas": 109,
+            "rho": -0.024955,
+            "snapshot": 2022
+          },
+          {
+            "ci_high": 0.147281,
+            "ci_low": -0.221021,
+            "n_areas": 111,
+            "rho": -0.050331,
+            "snapshot": 2023
+          },
+          {
+            "ci_high": 0.148009,
+            "ci_low": -0.223961,
+            "n_areas": 112,
+            "rho": -0.047708,
+            "snapshot": 2024
+          },
+          {
+            "ci_high": 0.29121,
+            "ci_low": -0.134463,
+            "n_areas": 113,
+            "rho": 0.07663,
+            "snapshot": 2025
+          },
+          {
+            "ci_high": 0.20022,
+            "ci_low": -0.205161,
+            "n_areas": 115,
+            "rho": -0.001702,
+            "snapshot": 2026
+          }
+        ],
+        "stability": [
+          {
+            "coverage": 0.748165,
+            "d": -0.043194,
+            "d_unmatched": -0.061201,
+            "n": 121,
+            "n_doner_kebab": 450,
+            "n_full": 125,
+            "n_tagged": 1631,
+            "rho_all_untagged": 0.419577,
+            "rho_full": 0.524502,
+            "rho_without": 0.481308,
+            "snapshot": 2021,
+            "verdict": "PASS"
+          },
+          {
+            "coverage": 0.761359,
+            "d": -0.027376,
+            "d_unmatched": -0.052889,
+            "n": 124,
+            "n_doner_kebab": 476,
+            "n_full": 131,
+            "n_tagged": 1726,
+            "rho_all_untagged": 0.427799,
+            "rho_full": 0.538519,
+            "rho_without": 0.511143,
+            "snapshot": 2022,
+            "verdict": "PASS"
+          },
+          {
+            "coverage": 0.776972,
+            "d": -0.034203,
+            "d_unmatched": -0.058911,
+            "n": 123,
+            "n_doner_kebab": 499,
+            "n_full": 129,
+            "n_tagged": 1822,
+            "rho_all_untagged": 0.416101,
+            "rho_full": 0.544921,
+            "rho_without": 0.510718,
+            "snapshot": 2023,
+            "verdict": "PASS"
+          },
+          {
+            "coverage": 0.78072,
+            "d": -0.053603,
+            "d_unmatched": -0.068723,
+            "n": 123,
+            "n_doner_kebab": 523,
+            "n_full": 128,
+            "n_tagged": 1887,
+            "rho_all_untagged": 0.397248,
+            "rho_full": 0.5458,
+            "rho_without": 0.492197,
+            "snapshot": 2024,
+            "verdict": "FAIL"
+          },
+          {
+            "coverage": 0.789223,
+            "d": -0.044323,
+            "d_unmatched": -0.062284,
+            "n": 125,
+            "n_doner_kebab": 561,
+            "n_full": 130,
+            "n_tagged": 1992,
+            "rho_all_untagged": 0.455658,
+            "rho_full": 0.52841,
+            "rho_without": 0.484087,
+            "snapshot": 2025,
+            "verdict": "PASS"
+          },
+          {
+            "coverage": 0.78696,
+            "d": -0.010482,
+            "d_unmatched": -0.026614,
+            "n": 129,
+            "n_doner_kebab": 606,
+            "n_full": 133,
+            "n_tagged": 2076,
+            "rho_all_untagged": 0.465971,
+            "rho_full": 0.535885,
+            "rho_without": 0.525403,
+            "snapshot": 2026,
+            "verdict": "PASS"
+          }
+        ],
+        "unmatched_fast_food": 0,
+        "verdict": "PASS"
+      },
+      "HH": {
+        "bound_all_ci": [
+          0.298475,
+          0.676279
+        ],
+        "bound_all_d": -0.148925,
+        "bound_all_rho": 0.52404,
+        "bound_none_rho": 0.592724,
+        "ci_full": [
+          0.480379,
+          0.801438
+        ],
+        "ci_without": [
+          0.405382,
+          0.724676
+        ],
+        "coverage": {
+          "coverage": 0.736533,
+          "n_doner_kebab": 190,
+          "n_fast_food": 1021,
+          "n_tagged": 752
+        },
+        "coverage_by_snapshot": {
+          "2008": {
+            "coverage": 0.0,
+            "n_doner_kebab": 0,
+            "n_fast_food": 10,
+            "n_tagged": 0
+          },
+          "2009": {
+            "coverage": 0.111111,
+            "n_doner_kebab": 0,
+            "n_fast_food": 90,
+            "n_tagged": 10
+          },
+          "2010": {
+            "coverage": 0.327103,
+            "n_doner_kebab": 20,
+            "n_fast_food": 214,
+            "n_tagged": 70
+          },
+          "2011": {
+            "coverage": 0.431884,
+            "n_doner_kebab": 36,
+            "n_fast_food": 345,
+            "n_tagged": 149
+          },
+          "2012": {
+            "coverage": 0.453368,
+            "n_doner_kebab": 38,
+            "n_fast_food": 386,
+            "n_tagged": 175
+          },
+          "2013": {
+            "coverage": 0.529032,
+            "n_doner_kebab": 50,
+            "n_fast_food": 465,
+            "n_tagged": 246
+          },
+          "2014": {
+            "coverage": 0.571157,
+            "n_doner_kebab": 53,
+            "n_fast_food": 527,
+            "n_tagged": 301
+          },
+          "2015": {
+            "coverage": 0.609294,
+            "n_doner_kebab": 63,
+            "n_fast_food": 581,
+            "n_tagged": 354
+          },
+          "2016": {
+            "coverage": 0.637026,
+            "n_doner_kebab": 84,
+            "n_fast_food": 686,
+            "n_tagged": 437
+          },
+          "2017": {
+            "coverage": 0.624842,
+            "n_doner_kebab": 90,
+            "n_fast_food": 789,
+            "n_tagged": 493
+          },
+          "2018": {
+            "coverage": 0.632406,
+            "n_doner_kebab": 97,
+            "n_fast_food": 827,
+            "n_tagged": 523
+          },
+          "2019": {
+            "coverage": 0.6374,
+            "n_doner_kebab": 109,
+            "n_fast_food": 877,
+            "n_tagged": 559
+          },
+          "2020": {
+            "coverage": 0.695409,
+            "n_doner_kebab": 148,
+            "n_fast_food": 893,
+            "n_tagged": 621
+          },
+          "2021": {
+            "coverage": 0.709402,
+            "n_doner_kebab": 160,
+            "n_fast_food": 936,
+            "n_tagged": 664
+          },
+          "2022": {
+            "coverage": 0.738749,
+            "n_doner_kebab": 170,
+            "n_fast_food": 911,
+            "n_tagged": 673
+          },
+          "2023": {
+            "coverage": 0.75054,
+            "n_doner_kebab": 175,
+            "n_fast_food": 926,
+            "n_tagged": 695
+          },
+          "2024": {
+            "coverage": 0.743063,
+            "n_doner_kebab": 178,
+            "n_fast_food": 973,
+            "n_tagged": 723
+          },
+          "2025": {
+            "coverage": 0.736533,
+            "n_doner_kebab": 190,
+            "n_fast_food": 1021,
+            "n_tagged": 752
+          },
+          "2026": {
+            "coverage": 0.739011,
+            "n_doner_kebab": 206,
+            "n_fast_food": 1092,
+            "n_tagged": 807
+          }
+        },
+        "d": -0.08024,
+        "d_unmatched": -0.089648,
+        "label": "Fast Food without döner/kebab-type outlets (robustness, R3)",
+        "mapping_sha": "2932d7a8c",
+        "n_full": 67,
+        "n_matched": 66,
+        "n_without": 66,
+        "primary_snapshots": [
+          2015,
+          2016,
+          2017,
+          2018,
+          2019,
+          2020,
+          2021,
+          2022,
+          2023,
+          2024,
+          2025,
+          2026
+        ],
+        "reasons": [
+          "abs(d) > 0.05"
+        ],
+        "rho_full": 0.672965,
+        "rho_full_unmatched": 0.682372,
+        "rho_without": 0.592724,
+        "rho_without_unmatched": 0.592724,
+        "snapshot": 2025,
+        "spatial_missingness": [
+          {
+            "ci_high": null,
+            "ci_low": null,
+            "n_areas": 42,
+            "rho": -0.226865,
+            "snapshot": 2015
+          },
+          {
+            "ci_high": null,
+            "ci_low": null,
+            "n_areas": 45,
+            "rho": -0.156438,
+            "snapshot": 2016
+          },
+          {
+            "ci_high": null,
+            "ci_low": null,
+            "n_areas": 46,
+            "rho": -0.024624,
+            "snapshot": 2017
+          },
+          {
+            "ci_high": null,
+            "ci_low": null,
+            "n_areas": 47,
+            "rho": -0.068692,
+            "snapshot": 2018
+          },
+          {
+            "ci_high": null,
+            "ci_low": null,
+            "n_areas": 46,
+            "rho": -0.063103,
+            "snapshot": 2019
+          },
+          {
+            "ci_high": null,
+            "ci_low": null,
+            "n_areas": 46,
+            "rho": 0.039927,
+            "snapshot": 2020
+          },
+          {
+            "ci_high": null,
+            "ci_low": null,
+            "n_areas": 46,
+            "rho": 0.076211,
+            "snapshot": 2021
+          },
+          {
+            "ci_high": null,
+            "ci_low": null,
+            "n_areas": 46,
+            "rho": 0.054168,
+            "snapshot": 2022
+          },
+          {
+            "ci_high": null,
+            "ci_low": null,
+            "n_areas": 45,
+            "rho": 0.111972,
+            "snapshot": 2023
+          },
+          {
+            "ci_high": null,
+            "ci_low": null,
+            "n_areas": 46,
+            "rho": 0.217566,
+            "snapshot": 2024
+          },
+          {
+            "ci_high": null,
+            "ci_low": null,
+            "n_areas": 46,
+            "rho": 0.245068,
+            "snapshot": 2025
+          },
+          {
+            "ci_high": null,
+            "ci_low": null,
+            "n_areas": 49,
+            "rho": 0.00802,
+            "snapshot": 2026
+          }
+        ],
+        "stability": [
+          {
+            "coverage": 0.609294,
+            "d": -0.021017,
+            "d_unmatched": -0.037642,
+            "n": 58,
+            "n_doner_kebab": 63,
+            "n_full": 60,
+            "n_tagged": 354,
+            "rho_all_untagged": 0.435574,
+            "rho_full": 0.487984,
+            "rho_without": 0.466966,
+            "snapshot": 2015,
+            "verdict": "PASS"
+          },
+          {
+            "coverage": 0.637026,
+            "d": -0.034376,
+            "d_unmatched": -0.046491,
+            "n": 60,
+            "n_doner_kebab": 84,
+            "n_full": 61,
+            "n_tagged": 437,
+            "rho_all_untagged": 0.544237,
+            "rho_full": 0.599416,
+            "rho_without": 0.56504,
+            "snapshot": 2016,
+            "verdict": "PASS"
+          },
+          {
+            "coverage": 0.624842,
+            "d": -0.025045,
+            "d_unmatched": -0.025045,
+            "n": 61,
+            "n_doner_kebab": 90,
+            "n_full": 61,
+            "n_tagged": 493,
+            "rho_all_untagged": 0.592338,
+            "rho_full": 0.661166,
+            "rho_without": 0.636121,
+            "snapshot": 2017,
+            "verdict": "PASS"
+          },
+          {
+            "coverage": 0.632406,
+            "d": -0.028891,
+            "d_unmatched": -0.028891,
+            "n": 60,
+            "n_doner_kebab": 97,
+            "n_full": 60,
+            "n_tagged": 523,
+            "rho_all_untagged": 0.580282,
+            "rho_full": 0.643825,
+            "rho_without": 0.614934,
+            "snapshot": 2018,
+            "verdict": "PASS"
+          },
+          {
+            "coverage": 0.6374,
+            "d": -0.050619,
+            "d_unmatched": -0.050619,
+            "n": 61,
+            "n_doner_kebab": 109,
+            "n_full": 61,
+            "n_tagged": 559,
+            "rho_all_untagged": 0.600978,
+            "rho_full": 0.688546,
+            "rho_without": 0.637928,
+            "snapshot": 2019,
+            "verdict": "FAIL"
+          },
+          {
+            "coverage": 0.695409,
+            "d": -0.05606,
+            "d_unmatched": -0.070062,
+            "n": 63,
+            "n_doner_kebab": 148,
+            "n_full": 64,
+            "n_tagged": 621,
+            "rho_all_untagged": 0.614244,
+            "rho_full": 0.696702,
+            "rho_without": 0.640643,
+            "snapshot": 2020,
+            "verdict": "FAIL"
+          },
+          {
+            "coverage": 0.709402,
+            "d": -0.079547,
+            "d_unmatched": -0.093015,
+            "n": 65,
+            "n_doner_kebab": 160,
+            "n_full": 66,
+            "n_tagged": 664,
+            "rho_all_untagged": 0.573433,
+            "rho_full": 0.699287,
+            "rho_without": 0.619741,
+            "snapshot": 2021,
+            "verdict": "FAIL"
+          },
+          {
+            "coverage": 0.738749,
+            "d": -0.0669,
+            "d_unmatched": -0.080337,
+            "n": 65,
+            "n_doner_kebab": 170,
+            "n_full": 66,
+            "n_tagged": 673,
+            "rho_all_untagged": 0.563832,
+            "rho_full": 0.699939,
+            "rho_without": 0.633039,
+            "snapshot": 2022,
+            "verdict": "FAIL"
+          },
+          {
+            "coverage": 0.75054,
+            "d": -0.052432,
+            "d_unmatched": -0.067617,
+            "n": 65,
+            "n_doner_kebab": 175,
+            "n_full": 66,
+            "n_tagged": 695,
+            "rho_all_untagged": 0.599982,
+            "rho_full": 0.660897,
+            "rho_without": 0.608465,
+            "snapshot": 2023,
+            "verdict": "FAIL"
+          },
+          {
+            "coverage": 0.743063,
+            "d": -0.074535,
+            "d_unmatched": -0.089343,
+            "n": 65,
+            "n_doner_kebab": 178,
+            "n_full": 66,
+            "n_tagged": 723,
+            "rho_all_untagged": 0.553872,
+            "rho_full": 0.669311,
+            "rho_without": 0.594777,
+            "snapshot": 2024,
+            "verdict": "FAIL"
+          },
+          {
+            "coverage": 0.736533,
+            "d": -0.08024,
+            "d_unmatched": -0.089648,
+            "n": 66,
+            "n_doner_kebab": 190,
+            "n_full": 67,
+            "n_tagged": 752,
+            "rho_all_untagged": 0.52404,
+            "rho_full": 0.672965,
+            "rho_without": 0.592724,
+            "snapshot": 2025,
+            "verdict": "FAIL"
+          },
+          {
+            "coverage": 0.739011,
+            "d": -0.0756,
+            "d_unmatched": -0.082724,
+            "n": 67,
+            "n_doner_kebab": 206,
+            "n_full": 68,
+            "n_tagged": 807,
+            "rho_all_untagged": 0.549525,
+            "rho_full": 0.680789,
+            "rho_without": 0.605189,
+            "snapshot": 2026,
+            "verdict": "FAIL"
+          }
+        ],
+        "unmatched_fast_food": 0,
+        "verdict": "FAIL"
+      }
+    },
     "h2_delta_excludes_zero": {
       "BER": false,
       "HH": false
@@ -9281,7 +10020,7 @@
     },
     "run": {
       "n_boot": 1999,
-      "run_sha": "23b03f67bb56",
+      "run_sha": "e8c55944c050",
       "seed": 42,
       "seed_x8_hh": 43
     },
