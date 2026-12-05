@@ -2880,9 +2880,23 @@ class Builder:
                     "ci_low": r.get("ci_low"),
                     "ci_high": r.get("ci_high"),
                     "n_areas": r["n"],
+                    "n_blocks": r.get("n_clusters"),
                 }
             )
         meta["spatial_missingness"] = sp
+        # F2 (400 domain sign-off): the actual cause of a missing CI, from ci_from_draws (P354
+        # §5.3): no CI below the cluster floor MIN_BLOCKS or with fewer than half the draws defined.
+        no_ci = [r for r in sp if r["ci_low"] is None]
+        if no_ci:
+            if all((r["n_blocks"] or 0) < MIN_BLOCKS for r in no_ci):
+                meta["spatial_ci_reason"] = (
+                    f"these areas occupy too few blocks for the block bootstrap (fewer than "
+                    f"{MIN_BLOCKS}, the pre-registered cluster floor)"
+                )
+            else:
+                meta["spatial_ci_reason"] = (
+                    "fewer than half of the bootstrap draws are defined for these areas"
+                )
         ch = f"{100 * c_h1['coverage']:.1f}%"
         spec["notes"] = [
             f"R3 robustness, pre-registered mapping commit {mapping_sha}, gated on the matched area set "
@@ -2899,6 +2913,17 @@ class Builder:
             f"fast-food outlets tagged; {c_h1['n_doner_kebab']} of this format); snapshots below "
             f"{int(100 * S.H1B_COVERAGE_MIN)}% are descriptive only",
             *([note_short] if note_short else []),
+            *(
+                [
+                    f"{city} {h1}: FAIL concerns the size of the association only; sign unchanged "
+                    "and the association without this format stays positive; the H1b verdict is "
+                    "not re-scored; says nothing about operators, visitors or residents."
+                ]
+                if vd["verdict"] == "FAIL"
+                and (meta["rho_full"] or 0) > 0
+                and (meta["rho_without"] or 0) > 0
+                else []
+            ),
         ]
         x_n = S.SuiteRun._lq_x(c1, areas, "n_doner")
         in_s = np.isfinite(x_full) & np.isfinite(x_n)
@@ -5570,7 +5595,9 @@ def write_matched_findings(path: Path, records: list[dict], meta: dict) -> None:
             "mapping `seed_fast_food_cuisine_map`), applied to each city's matched units with the "
             "matched panel's own estimator, block bootstrap and outcome K_2025. The 60% coverage gate "
             "is evaluated per city at its own city-wide coverage. No Berlin-Hamburg difference "
-            "row is defined for this check; each city is read on its own."
+            "row is defined for this check, so each city is read on its own: a PASS in one city and "
+            "a FAIL in the other is not a tested city difference, and it says nothing about how "
+            "outlets of this format differ between the cities."
         )
         a("")
         for c in CITIES:

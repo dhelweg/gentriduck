@@ -3724,6 +3724,20 @@ def _h1b_coverage_phrase(metas: Sequence[dict]) -> str:
     return "Cuisine tagging grew over time"
 
 
+def _h1b_failing_snapshots_sentence(name: str, stab: list[dict]) -> str:
+    """#400 domain F3: when the stability table is not all PASS, the neutral note names the
+    snapshot(s) that do not pass (symmetric disclosure; no d value, the table carries it)."""
+    if not stab:
+        return ""
+    bad = [str(r["snapshot"]) for r in stab if r.get("verdict") != "PASS"]
+    ok = len(stab) - len(bad)
+    return (
+        f" {ok} of the {len(stab)} {name} snapshots from {stab[0]['snapshot']} to "
+        f"{stab[-1]['snapshot']} pass on the matched set; {', '.join(bad)} "
+        f"{'does' if len(bad) == 1 else 'do'} not."
+    )
+
+
 def h1b_broad_note(primary_verdict, diag_verdict, meta: dict, name: str, year, city: str):
     """(prose, short) sensitivity note for the H1b robustness row; ("", "") unless the primary
     row PASSes while the broader-definition diagnostic does not (maintainer decision on the
@@ -3740,7 +3754,7 @@ def h1b_broad_note(primary_verdict, diag_verdict, meta: dict, name: str, year, c
         f" Every {name} snapshot from {stab[0]['snapshot']} to {stab[-1]['snapshot']} passes on "
         "the matched set."
         if all_pass
-        else ""
+        else _h1b_failing_snapshots_sentence(name, stab)
     )
     prose = (
         f"For {name} ({year}), this PASS is close to the tolerance: on the matched set d is "
@@ -3823,7 +3837,7 @@ def _h1b_spatial_text(m: dict, city: str | None) -> str:
     if not rows or any(r["rho"] <= 0 for r in rows):
         return ""
     cis = [(r["ci_low"], r["ci_high"]) for r in rows if r["ci_low"] is not None]
-    ci0 = all(lo <= 0 <= hi for lo, hi in cis)
+    ci0 = bool(cis) and all(lo <= 0 <= hi for lo, hi in cis)  # #400 F2: empty list is not "all"
     missing = len(cis) < len(rows)
     ns = [r["n"] for r in m.get("stability", []) if r.get("n")]
     na = [r["n_areas"] for r in rows]
@@ -3832,7 +3846,13 @@ def _h1b_spatial_text(m: dict, city: str | None) -> str:
         f"{ct['unit']} with a more disadvantaged status class (rho "
         f"+{min(r['rho'] for r in rows):.2f} to +{max(r['rho'] for r in rows):.2f}, {min(na)} to "
         f"{max(na)} areas; "
-        + ("every reported CI includes 0" if ci0 else "some reported CIs exclude 0")
+        + (
+            "no confidence interval is available for these rows"
+            if not cis
+            else "every reported CI includes 0"
+            if ci0
+            else "some reported CIs exclude 0"
+        )
         + (", and some snapshots have too few clusters for a CI" if missing else "")
         + "). Differences in tagging between areas may therefore contribute to the FAIL; the check "
         "cannot separate them from differences in where outlets of this format actually are. "
@@ -3844,6 +3864,106 @@ def _h1b_spatial_text(m: dict, city: str | None) -> str:
         )
         + "None of this says anything about who runs, works at or visits these outlets."
     )
+
+
+_H1B_MATCHED_TEXT = {
+    "BER": {"name": "Berlin", "unit": "Bezirksregionen"},
+    "HH": {"name": "Hamburg", "unit": "Stadtteile"},
+}
+
+
+def _h1b_fail_text_matched(m: dict, city: str | None) -> str:
+    """#400 domain F1 (D4c / R8 at the matched grain): construct statement and non-attribution
+    guard for a FAILing matched row with a positive association. Every value comes from the
+    metadata. K is the matched index (unemployment, transfer receipt, child poverty)."""
+    ct = _H1B_MATCHED_TEXT.get(city or "")
+    if not ct or not m or m.get("verdict") != "FAIL":
+        return ""
+    rf, rw, ci, d = m.get("rho_full"), m.get("rho_without"), m.get("ci_without"), m.get("d")
+    if rf is None or rw is None or not ci or ci[0] is None or d is None or rf <= 0 or rw <= 0:
+        return ""
+    stab = m.get("stability") or []
+    nfail = sum(1 for r in stab if r.get("verdict") == "FAIL")
+    if stab and nfail == len(stab):
+        same = "every primary snapshot gives the same reading"
+    elif stab:
+        same = f"{nfail} of the {len(stab)} primary snapshots give the same reading"
+    else:
+        same = "the stability table gives the per-snapshot reading"
+    return (
+        f"Without this format the {ct['name']} association stays positive (rho {rw:.3f} "
+        f"[{ci[0]:.3f}, {ci[1]:.3f}], against {rf:.3f} on the same {m['n_matched']} areas), but "
+        f"it is smaller by {abs(d):.3f}, more than the pre-registered tolerance of {H1B_D_TOL:g}; "
+        f"{same}. The FAIL concerns the size of the association, not its direction, and it does "
+        "not re-score H1b: the H1b verdict in §2 is read from the primary row, and the SUPPORTED "
+        "entry for this row in the sensitivity table means only that the association without "
+        "this format is still positive. The status measure here is the matched index K, built "
+        "from unemployment, transfer receipt and child poverty (§1). Like any area index, K "
+        "moves together with other characteristics of the same areas, so this check cannot say "
+        "which of them the change relates to. The result says nothing about who runs, works at "
+        "or visits these outlets, or about the people who live in these areas, and it is not a "
+        "reading of any single area."
+    )
+
+
+def _h1b_spatial_text_matched(m: dict, city: str | None) -> str:
+    """#400 domain F2: D4b disclosure under the matched spatial-missingness table. Only for a
+    FAILing row whose recent (>= H1B_RECENT_FROM) coverage-K association is positive in every
+    snapshot. The CI wording follows what exists: none, all, or some snapshots."""
+    ct = _H1B_MATCHED_TEXT.get(city or "")
+    if not ct or not m or m.get("verdict") != "FAIL":
+        return ""
+    rows = [
+        r
+        for r in m.get("spatial_missingness", [])
+        if r["snapshot"] >= H1B_RECENT_FROM and r["rho"] is not None
+    ]
+    if not rows or any(r["rho"] <= 0 for r in rows):
+        return ""
+    cis = [(r["ci_low"], r["ci_high"]) for r in rows if r.get("ci_low") is not None]
+    na = [r["n_areas"] for r in rows]
+    ns = [r["n"] for r in m.get("stability", []) if r.get("n")]
+    if not cis:
+        reason = m.get("spatial_ci_reason") or "the pre-registered cluster floor is not met"
+        ci_txt = f" No confidence interval is shown for these rows: {reason}."
+        paren = ")"
+    else:
+        ci0 = all(lo <= 0 <= hi for lo, hi in cis)
+        paren = (
+            "; "
+            + ("every reported CI includes 0" if ci0 else "some reported CIs exclude 0")
+            + (
+                ", and some snapshots have too few clusters for a CI"
+                if len(cis) < len(rows)
+                else ""
+            )
+            + ")"
+        )
+        ci_txt = ""
+    return (
+        f"From {rows[0]['snapshot']} to {rows[-1]['snapshot']}, cuisine-tag coverage is higher in "
+        f"{ct['unit']} with a higher K, that is, more disadvantage (rho "
+        f"+{min(r['rho'] for r in rows):.2f} to +{max(r['rho'] for r in rows):.2f}, {min(na)} to "
+        f"{max(na)} areas{paren}.{ci_txt} Differences in tagging between areas may therefore "
+        "contribute to the FAIL; the check cannot separate them from differences in where "
+        "outlets of this format actually are. "
+        + (
+            f"The {ct['name']} rows rest on few areas ({min(ns)} to {max(ns)} matched), so they "
+            "are imprecise. "
+            if ns
+            else ""
+        )
+        + "None of this says anything about who runs, works at or visits these outlets."
+    )
+
+
+_H1B_MATCHED_STABILITY_NOTE = (
+    "Snapshots are read against the same K_2025 outcome. Earlier snapshots precede it by "
+    "several years and the 2026 snapshot follows it, so the table shows how stable the gated "
+    "change is, not predictive ordering; the verdict is taken at 2025 only. Tagging coverage and "
+    "the matched areas also change between rows, so a change in d across snapshots is not a "
+    "trend in this food format."
+)
 
 
 def _h1b_robustness_md(
@@ -3859,7 +3979,11 @@ def _h1b_robustness_md(
     a("")
     a(_h1b_d3_text(list(metas.values())))
     a("")
-    fail_txt = "" if matched else _h1b_fail_text(list(metas.values()), city)
+    fail_txt = (
+        _h1b_fail_text_matched(next(iter(metas.values()), {}), city)
+        if matched
+        else _h1b_fail_text(list(metas.values()), city)
+    )
     if fail_txt:
         a(fail_txt)
         a("")
@@ -3920,6 +4044,9 @@ def _h1b_robustness_md(
                 f"| {_f(r['d_unmatched'])} | {_f(r['rho_all_untagged'])} | {r['verdict']} |"
             )
         a("")
+        if matched:
+            a(_H1B_MATCHED_STABILITY_NOTE)
+            a("")
         cb = {int(k): v for k, v in (m.get("coverage_by_snapshot") or {}).items()}
         prim = list(m.get("primary_snapshots", []))
         lowp = min(prim, key=lambda y: cb[y]["coverage"]) if prim else None
@@ -3959,7 +4086,7 @@ def _h1b_robustness_md(
                 f"| {r['snapshot']} | {_f(r['rho'])} | {_f(r['ci_low'])} | {_f(r['ci_high'])} | {r['n_areas']} |"
             )
         a("")
-        sp_txt = "" if matched else _h1b_spatial_text(m, city)
+        sp_txt = _h1b_spatial_text_matched(m, city) if matched else _h1b_spatial_text(m, city)
         if sp_txt:
             a(sp_txt)
             a("")

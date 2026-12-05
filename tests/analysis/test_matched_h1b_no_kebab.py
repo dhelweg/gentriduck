@@ -196,3 +196,122 @@ def test_h1b_evaluate_is_the_one_shared_matched_set_rule():
     assert ev["verdict"]["d"] == pytest.approx(
         ev["without_s"]["estimate"] - ev["full_s"]["estimate"]
     )
+
+
+def test_matched_row_below_80_percent_matched_set_is_not_comparable(monkeypatch):
+    """Reviewer F3: S < 80% of the full n -> 'not comparable', never PASS."""
+    fr, counts, child_unit = _frames(coverage=0.75)
+    counts = counts.copy()
+    half = counts["area_code"].str[1:3].astype(int) % 2 == 0
+    # removing the format drops these units' Gastronomy base below 10 -> they leave S
+    counts.loc[half, "n_doner"] = counts.loc[half, "dom_n"] - 3
+    counts.loc[half, "ff_n"] = counts.loc[half, "dom_n"]
+    unit = (
+        counts.assign(area_code=counts["area_code"].map(child_unit))
+        .groupby(["area_code", "snapshot_year"], as_index=False)
+        .sum(numeric_only=True)
+    )
+    x = S.SuiteRun._lq_x(unit, pd.Series(fr.index), None)
+    fr[f"oa_cat:{M.FASTFOOD_KEY}"] = x
+    fr[f"flag_cat:{M.FASTFOOD_KEY}"] = ~np.isfinite(x)
+    b, groups = _builder(fr, child_unit, 0.75, monkeypatch)
+    b.spec = lambda hyp, op, est, **kw: M.Builder.spec(b, hyp, op, est, **kw)
+    b._guard = lambda *a, **k: None
+    monkeypatch.setattr(S, "_load_ff_counts", lambda con, shim, years: counts)
+    b._no_kebab_row(fr, groups)
+    m = b.h1b_meta
+    assert m["n_matched"] < S.H1B_MIN_MATCHED_SHARE * m["n_full"]
+    assert m["verdict"] == "not comparable"
+
+
+_FAIL_META = {
+    "verdict": "FAIL",
+    "rho_full": 0.673,
+    "rho_without": 0.593,
+    "ci_without": [0.405, 0.725],
+    "d": -0.080,
+    "n_matched": 66,
+    "stability": [{"verdict": "PASS", "n": 58}] * 4 + [{"verdict": "FAIL", "n": 66}] * 8,
+    "spatial_missingness": [
+        {"snapshot": y, "rho": 0.05 + 0.01 * i, "ci_low": None, "ci_high": None, "n_areas": 45 + i}
+        for i, y in enumerate(range(2021, 2027))
+    ],
+    "spatial_ci_reason": "too few blocks",
+}
+
+
+def test_matched_fail_text_has_construct_statement_and_guard():
+    t = S._h1b_fail_text_matched(_FAIL_META, "HH")
+    assert "8 of the 12 primary snapshots" in t and "not re-score" in t
+    assert "who runs, works at or visits" in t and "smaller by 0.080" in t
+    assert not BANNED.search(t)
+    assert S._h1b_fail_text_matched({**_FAIL_META, "verdict": "PASS"}, "HH") == ""
+    assert S._h1b_fail_text_matched({**_FAIL_META, "rho_without": -0.1}, "HH") == ""
+
+
+def test_matched_spatial_text_does_not_claim_cis_when_none_exist():
+    t = S._h1b_spatial_text_matched(_FAIL_META, "HH")
+    assert "No confidence interval is shown for these rows: too few blocks" in t
+    assert "every reported CI" not in t
+    assert "Stadtteile with a higher K" in t
+    # shared suite text: the empty-CI bug (all([]) is True) no longer yields "every reported CI"
+    m = {
+        **_FAIL_META,
+        "spatial_missingness": [
+            {**r, "snapshot": r["snapshot"], "rho": r["rho"]}
+            for r in _FAIL_META["spatial_missingness"]
+        ],
+    }
+    assert "every reported CI includes 0" not in S._h1b_spatial_text(m, "HH")
+
+
+def test_broad_note_names_failing_snapshots_only_when_not_all_pass():
+    meta = {
+        "d": -0.044,
+        "d_unmatched": -0.06,
+        "bound_all_d": -0.07,
+        "n_full": 130,
+        "n_without": 125,
+    }
+    ok = [{"snapshot": y, "verdict": "PASS"} for y in (2021, 2022)]
+    mixed = [*ok, {"snapshot": 2024, "verdict": "FAIL"}]
+    p_all, _ = S.h1b_broad_note("PASS", "FAIL", {**meta, "stability": ok}, "x", 2025, "BER")
+    assert "Every x snapshot from 2021 to 2022 passes on the matched set." in p_all
+    p_mix, _ = S.h1b_broad_note("PASS", "FAIL", {**meta, "stability": mixed}, "x", 2025, "BER")
+    assert (
+        "2 of the 3 x snapshots from 2021 to 2024 pass on the matched set; 2024 does not." in p_mix
+    )
+
+
+def test_stability_note_only_in_matched_findings():
+    m = {
+        **_FAIL_META,
+        "snapshot": 2025,
+        "mapping_sha": "x",
+        "n_full": 67,
+        "n_without": 66,
+        "d_unmatched": -0.09,
+        "bound_all_rho": 0.5,
+        "bound_all_d": -0.1,
+        "reasons": [],
+        "coverage_by_snapshot": {"2025": {"coverage": 0.7}},
+        "primary_snapshots": [],
+        "stability": [
+            {
+                "snapshot": 2025,
+                "coverage": 0.7,
+                "n_tagged": 1,
+                "n_doner_kebab": 1,
+                "n": 66,
+                "rho_full": 0.6,
+                "rho_without": 0.5,
+                "d": -0.1,
+                "d_unmatched": -0.1,
+                "rho_all_untagged": 0.4,
+                "verdict": "FAIL",
+            }
+        ],
+    }
+    t = "\n".join(S._h1b_robustness_md({"HH matched": m}, "HH", matched=True))
+    assert "not predictive ordering" in t and "not a trend in this food format" in t
+    assert "not predictive ordering" not in "\n".join(S._h1b_robustness_md({"HH": m}, "HH"))
