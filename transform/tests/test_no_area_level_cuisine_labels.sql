@@ -1,4 +1,5 @@
 -- test_no_area_level_cuisine_labels.sql
+-- Source: docs/epic-c/398-design-consult.md, "Domain decisions" F3a/F4/F5.
 -- #398 domain F4 (guards F3; OA-D0 B.3; #366 D5a/D5d): reintroduction guard. No
 -- serving export
 -- may carry a cuisine label. Scans EVERY mart (transform/models/marts/*.sql, the same
